@@ -208,10 +208,12 @@ def read_inputs(get: StateGetter, cfg: Mapping[str, Any]) -> Inputs:
     pv_id = _txt(cfg, CONF_PV_POWER)
     grid_id = _txt(cfg, CONF_GRID_POWER)
     export_id = _txt(cfg, CONF_GRID_EXPORT_SENSOR)
+    # (option 1): the user's own choice always wins; HPVC's sensor only fills in a source left empty
+    # (HPVC's solar sensor is the part HPVC controls, e.g. only the Hoymiles, not the total).
     if cfg.get(CONF_USE_HPVC_SOURCES, False):
-        pv_id = _helper(r, HPVC_PV_HELPER) or pv_id
+        pv_id = pv_id or _helper(r, HPVC_PV_HELPER)
         hpvc_grid = _helper(r, HPVC_GRID_HELPER)
-        if hpvc_grid:
+        if hpvc_grid and not grid_id:
             grid_id, export_id = hpvc_grid, ""
 
     grid = r.pw(grid_id)

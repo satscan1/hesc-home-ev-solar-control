@@ -194,3 +194,13 @@ class ChargeNow(HescEntity, RestoreEntity, SelectEntity):
         else:
             with self._car():
                 self.coordinator.start_charge_now(int(option.rstrip("%")))
+
+
+# HESC's contract settings (shared codebase with Batterijplan Pro)
+from . import contract_entities as _ce  # noqa: E402
+_hesc_setup_before_contract = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_before_contract(hass, entry, async_add_entities)
+    _ce.add_platform(hass, entry, async_add_entities, "select")

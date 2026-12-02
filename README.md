@@ -1,8 +1,8 @@
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/hesc-v4-logo.png" width="160" alt="HESC v4"></p>
 
-<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
+<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-v4&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open HESC v4 in HACS"></a></p>
+<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-home-ev-solar-control&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open HESC v4 in HACS"></a></p>
 
 # HESC v4 — Smart EV Charging Management
 
@@ -16,11 +16,11 @@ up, with its own panel in Home Assistant and with **two cars and two chargers**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-en.png" width="100%" alt="HESC v4 at a glance"></p>
 
-> **Release candidate (RC1).** HESC v4 is the successor of the HESC v3 series. Switching from v3 and back is always possible, see [Install](#1-install).
+> **New in 4.1.0.** HESC now switches the charger itself. Read [before you update](RELEASE_NOTES_4.1.0.md) first.
 
 The panel follows the language of your Home Assistant profile: Dutch, German, and English for every other language.
 
-![Overview](docs/images/v4/en/en-01-overview.jpg)
+![Overview](docs/images/v4/en/en-01-overview.png)
 
 ## Contents
 
@@ -33,19 +33,15 @@ The panel follows the language of your Home Assistant profile: Dutch, German, an
 7. [Settings](#7-settings)
 8. [HESC on, off and shadow](#8-hesc-on-off-and-shadow)
 9. [Costs, solar forecast and report](#9-costs-solar-forecast-and-report)
-10. [Not ready yet](#not-ready-yet)
+10. [Charger control, energy contract and EMS](#10-charger-control-energy-contract-and-ems)
+11. [Not ready yet](#not-ready-yet)
 
 ## 1. Install
 
-1. Search for **HESC** in HACS and install the newest version. Restart Home Assistant.
+1. Home Assistant 2026.11 or newer: **Settings → Marketplace**, search for **HESC v4** and install it. (Not found? **Add from link** → `satscan1/hesc-home-ev-solar-control`.) Still on 2026.10: the same search in HACS. Restart Home Assistant.
 2. *Settings → Devices & services → Add integration → HESC v4*.
 3. One question: **Install HESC v4?** With HESC v3 installed you can also take over v3's settings.
 4. **HESC v4** appears in the sidebar. The first start begins there.
-
-**From v3 to v4, and back.** HESC v4 is installed next to v3; nothing is removed. When you take over
-v3's settings, v4 then pauses v3, so only one of them ever controls the charger. To go back:
-*Settings › Expert › Notifications › Back to v3* turns v3 on again and pauses v4. If v3 is no longer in
-HACS, pick a v3 version there first.
 
 After installing, HESC is in **shadow mode**: it calculates and shows what it would do, but switches
 nothing. Shadow mode can only be switched off once the first start is done.
@@ -70,9 +66,9 @@ With a Wallbox and one car this is about 9 taps.
 | Charger | Wallbox, Peblar, Alfen, go-e, Wattpilot, SMA, evcc, Ohme | Zappi and Easee ask a little more; *Other* all by hand |
 | Solar power, smart meter | usually found; HESC makes a **suggestion** | when the suggestion is wrong |
 | Solar forecast | Solcast and other forecasts are found | — |
-| Prices | your country first, then that country's sources: Grid Clock, EnergyZero/ANWB, EasyEnergy, Tibber, Zonneplan, Nord Pool, EPEX Spot, ENTSO-e, PVPC, OMIE, Energi Data Service, Octopus Energy, Amber Electric | *Own sensor with a price list*: pick the sensor |
+| Prices | Grid Clock, EnergyZero/ANWB, EasyEnergy, Tibber, Nord Pool, EPEX Spot, ENTSO-e, Energi Data Service, Octopus Energy, Amber, Zonneplan, PVPC, OMIE | *Price list in a sensor*: pick the sensor |
 | Battery capacity | when the car reports it | otherwise you type it |
-| Home battery | HESC finds your batteries and makes a suggestion | confirm step by step (per battery, or one total sensor) |
+| Home battery | HESC makes a suggestion | always your choice (per battery, or one total sensor) |
 | Weather station | — | switch it on yourself and pick the sensor |
 
 Every setting has a small **(i)** with one or two sentences of explanation.
@@ -93,7 +89,7 @@ Adding and removing is done in *Settings › Basic › Cars and chargers*:
 
 ## 5. The panel
 
-At the top a row of buttons: **Live** (shadow mode), the planning per car, **Costs**,
+At the top a row of buttons: **Steer** (shadow mode), the planning per car, **Costs**,
 **Solar forecast**, **Settings**, **Report** and **Guide**.
 
 **Today and tomorrow** — on the left a short letter per car (when it charges, from sun or grid, to what
@@ -102,73 +98,66 @@ At the top a row of buttons: **Live** (shadow mode), the planning per car, **Cos
 
 ## 6. Planning
 
-![Planning](docs/images/v4/en/en-02-planning.jpg)
+![Planning BYD](docs/images/v4/en/en-02-planning-byd.png)
+![Planning BMW](docs/images/v4/en/en-02-planning-bmw.png)
 
 - **Rhythm** — a standard ready time and battery %, per weekday on or off, or with its own time or %.
 - **This time only** — skip the next time, another time or %, or **charge now**.
-- **Calendar** — single days off or extra, and a vacation (drag from the first to the last day).
-- **Own day** — double-tap a day (an empty one too) for its own time and battery goal.
-- **Reminder: not plugged in** — a reminder when the car is not plugged in in the evening; not when the
-  car reported a level that is high enough within the last hour.
-- **On your phone** — month and rhythm are pages of their own; you can let HESC open on the month.
+- **Calendar** — single days off or extra, and a vacation (drag from the first to the last day). Double tap a day to give an extra day its own time or battery %. On a phone: **+ Holiday**, then tap the first and the last day.
+- **Reminder: not plugged in** — a reminder when the car is not plugged in in the evening.
 
 **Charge now is protected.** The arrows only choose the goal. HESC charges from the grid only after
 **Start** and the confirmation. Stopping is always possible.
 
 ## 7. Settings
 
-Three tabs:
+Three tabs, all as tiles; tap a tile to open it:
 
-- **Basic** — charger, car(s), prices, HESC on/off and *Cars and chargers*. With two cars they are
-  side by side. The **⏻** tag at a car switches HESC on or off for that car.
-- **Standard** — tiles: Charger 1 (and 2), Sun and grid, Home battery, Notifications, Back-up and Cheap
-  chances. A tile shows whether all is fine (✓) or what is missing (⚠); tap it for the details.
-  Sun and grid, Home battery, Cheap chances and Notifications have **Set up step by step**: one question
-  per screen, HESC's suggestion already ticked, live values and a summary before saving.
-- **Expert** — tiles for the finer tuning: Charger, Sun: start and keep charging (with the
-  weather station), Times and release, HPVC, Advice and Notifications. What you change often is on the tile itself.
-  Under *Notifications* are also **Run the first start again** and **Back to v3**.
-
-**Prices.** Pick your country first; it also sets the currency. Then you only see that country's price
-sources that are installed on your system, one tap to choose. HESC names what is still missing.
-
-**Phases.** With 3 phases and a meter per phase, *Sun and grid* shows how your sun is spread over the
-phases, now and on average (for example 40% · 38% · 22%). *Expert › Advice › Phase overview* shows per
-phase whether it gets enough sun for your charger, and what you can do about it.
-
-![Settings › Basic](docs/images/v4/en/en-05-settings-basic.jpg)
-![Settings › Standard](docs/images/v4/en/en-06-settings-standard.jpg)
+- **Basic** — energy contract, charger, car(s), prices, HESC on/off and *Cars and chargers*. The **⏻** tag at a car switches HESC on or off for that car.
+- **Standard** — Charger 1 (and 2), Cheap chances, Move the cable, Sun and grid, Home battery, Notifications and Back-up.
+- **Expert** — the finer tuning: Charger, Sun: start and keep charging (with the weather station), Times and release, HPVC, Advice, Notifications (also: run the first start again) and Contract model.
 
 **Picking sensors.** Tap a sensor field: you get a short list, with the current choice and HESC's
 **suggestion** on top. After OK, HESC saves it at once. The modes of your charger for *charging on sun* and *no car* are ticked.
+
+![Settings as tiles](docs/images/v4/en/en-16-settings.png)
 
 ## 8. HESC on, off and shadow
 
 | Switch | What it does |
 |---|---|
 | **HESC is on** (Basic) | Main switch. Off = HESC does nothing. |
-| **Shadow mode** (Basic and *Live*) | HESC calculates and shows what it would do, but controls nothing. |
+| **Shadow mode** (Basic and *Steer*) | HESC calculates and shows what it would do, but controls nothing. |
 | **⏻ per car** (Basic, at the car) | Off = HESC still plans for that car, but does not control that car and its own charger. Another car carries on. |
 
 ## 9. Costs, solar forecast and report
 
-- **Costs** — what charging cost, per day, week, month and year, from sun and from the grid; with two
-  cars per car. *Export charging costs* puts the costs in two CSV files in the hesc_v4 folder; *Download charging costs* gives them to you.
+- **Costs** — what charging cost, per day, week, month, quarter and year, from sun and from the grid; with two cars per car. The month is shown as a calendar. The value of the sun is the feed-in price of your energy contract. Charging outside the plan is shown apart. **Export to spreadsheet (CSV)** downloads the period you see.
 - **Solar forecast** — expected sun against actual, and when the car can charge on solar power.
 - **Report** — the **charging report** (how charging on sun went, per day, with advice), and **keep or
-  share**: full back-up, anonymous to share, or short for a bug report. The full back-up is kept in a
-  folder of its own (`/config/hesc_backup`), so it stays when you remove HESC.
+  share**: full back-up (in `/config/hesc_backup/`), anonymous to share, or short for a bug report.
 
-![Costs](docs/images/v4/en/en-03-costs.jpg)
-![Solar forecast](docs/images/v4/en/en-04-solar-forecast.jpg)
+![Costs](docs/images/v4/en/en-15-costs.png)
+![Solar forecast](docs/images/v4/en/en-04-solar-forecast.png)
+![Report](docs/images/v4/en/en-13-report.png)
+
+## 10. Charger control, energy contract and EMS
+
+**Charger control.** With a start/stop switch and a solar mode, HESC switches both in a fixed order: solar mode first, then start; solar mode off, then pause. Charging from the grid runs with the solar mode off, at night at full current. Outside charging by HESC the charger is paused. Switching it on by hand is respected until the car is unplugged or the next planned quarter. A pause or resume that does not work is retried and reported on your phone.
+
+**Charging on sun** with such a charger is released by HESC; the Kickstart switch is not needed for it. The switch *Charge on sun* (on by default) turns it off; the plan then counts no sun. With a home battery: when the sun left today is more than the home battery still needs and the forecast for now reaches *Forecast power to start*; at most *Kickstarts per day (max)* releases a day (default 1). Without a home battery (no sensors and no size set): as soon as that forecast reaches *Forecast power to start*, with no daily maximum. There are always 30 minutes between two releases. Without any solar forecast (all forecast fields empty) and without a home battery, HESC goes by the measured solar power, or by the irradiance of your weather station. With a home battery the forecast for today is needed. If you chose a forecast for today, choose *Solar forecast now* too.
+
+**Energy contract** (*Basic › Contract*, details in *Expert › Contract model*): dynamic or fixed, supplier profiles and feed-in rules. All prices in planning and costs are what you really pay. With Batterijplan Pro and the EMS connection on both, the contract is entered once, in Pro.
+
+**Connect to EMS** (off by default) shares the charge state, energy still needed, value of charging now, charge plan, price per day and price forecast with other SatScan apps. It works directly between the apps; no extra app is needed. The switch sits in the button row next to *Steer*. Its dot shows whether sharing works (grey off, green all fine, orange something blocked or no other SatScan app found, red nothing shared); hover over the switch or tap the dot for the explanation. Turning it off asks for confirmation.
+
+![Connect to EMS](docs/images/v4/en/en-17-ems-connection.png)
 
 ## Not ready yet
 
-- Names of your own devices and sensors come from Home Assistant, in the language you use there.
-- The new price sources (EPEX Spot, PVPC, OMIE, Energi Data Service, Octopus Energy, Amber Electric, Zonneplan,
-  ENTSO-e) are tested with their list shape, not yet on a real installation. If your source does not work, please report it.
+- In English and German some texts may still need polishing; names of your own devices come from Home Assistant.
 
-Screenshots (from beta.1): test board with demo data (invented cars, prices and charging history). Also in
+Screenshots: test board with demo data (invented cars, prices and charging history). Also in
 [Dutch](docs/images/v4/nl/) and [German](docs/images/v4/de/).
 
 ## Support this project

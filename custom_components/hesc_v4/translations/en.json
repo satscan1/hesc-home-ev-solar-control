@@ -56,7 +56,7 @@
           "solar_today_sensor": "Optional. Solcast (detailedForecast attribute) or Open-Meteo Solar Forecast (watts attribute).",
           "solar_tomorrow_sensor": "Optional.",
           "irradiance_sensor": "W/m², or a lux meter (lx is converted, about 120 lx per W/m²); needed when the weather station is used.",
-          "forecast_now_sensor": "Optional. Leave empty when you have no solar forecast: HESC then plans on prices and charges on measured sun.",
+          "forecast_now_sensor": "Optional. Without any solar forecast, leave every forecast field empty: HESC then plans on prices and charges on measured sun. If you chose a forecast for today, choose this one too, or HESC does not release charging on sun for a charger whose solar mode it switches. With a home battery such a charger also needs the forecast for today.",
           "grid_power_l1_sensor": "Optional, for the phase advice: the grid power of each phase from your meter (W or kW, net). HESC works out the sign itself.",
           "grid_power_l2_sensor": "Optional, see phase 1.",
           "grid_power_l3_sensor": "Optional, see phase 1."
@@ -322,6 +322,9 @@
       },
       "car_setup": {
         "name": "Setup"
+      },
+      "contract_bron": {
+        "name": "Contract source"
       }
     },
     "binary_sensor": {
@@ -435,6 +438,9 @@
       "kick_enabled": {
         "name": "Home battery and EV (kickstart)"
       },
+      "sun_charging": {
+        "name": "Charge on sun"
+      },
       "costs_all_in": {
         "name": "Costs: price is all-in"
       },
@@ -494,6 +500,33 @@
       },
       "car_controlled": {
         "name": "HESC controls this car"
+      },
+      "contract_bonus_auto": {
+        "name": "Daytime bonus: from sunrise to sunset (automatic)"
+      },
+      "contract_vlaanderen": {
+        "name": "Flemish capacity tariff"
+      },
+      "contract_bonus_aan": {
+        "name": "Feed-in bonus in percent: on"
+      },
+      "contract_bonus_alleen_positief": {
+        "name": "Bonus only when the basis is positive"
+      },
+      "contract_bonus_ook_batterij": {
+        "name": "Bonus also for power from the battery"
+      },
+      "contract_teruglever_bodem_aan": {
+        "name": "Floor on the feed-in price: on"
+      },
+      "contract_eeg_geen_bij_negatief": {
+        "name": "No compensation at a negative market price (new installations)"
+      },
+      "contract_nettarief_aan": {
+        "name": "Time-dependent network tariff: on"
+      },
+      "contract_alles_tonen": {
+        "name": "Show every block of the contract"
       }
     },
     "number": {
@@ -537,7 +570,7 @@
         "name": "EV full at battery level"
       },
       "plan_opportunity_price": {
-        "name": "Charge plan opportunity price"
+        "name": "Charge plan opportunity price (all-in)"
       },
       "min_charge_soc": {
         "name": "Minimum charge level"
@@ -592,6 +625,90 @@
       },
       "house_amps": {
         "name": "House connection: amps per phase"
+      },
+      "contract_prijs_vast": {
+        "name": "Price per kWh"
+      },
+      "contract_prijs_dag": {
+        "name": "Normal rate price per kWh"
+      },
+      "contract_prijs_nacht": {
+        "name": "Off-peak rate price per kWh"
+      },
+      "contract_terugleverprijs_vast": {
+        "name": "Feed-in price (EUR/kWh)"
+      },
+      "contract_btw": {
+        "name": "VAT"
+      },
+      "contract_opslag": {
+        "name": "Purchase mark-up of the supplier per kWh excl. VAT"
+      },
+      "contract_energiebelasting": {
+        "name": "Energy tax per kWh excl. VAT (0 = already in the price)"
+      },
+      "contract_teruglever_opslag_pct": {
+        "name": "Feed-in = market price plus a percentage (%, 0 = none)"
+      },
+      "contract_teruglever_toeslag": {
+        "name": "Feed-in add-on (EUR/kWh)"
+      },
+      "contract_teruglever_bonus": {
+        "name": "Daytime feed-in bonus"
+      },
+      "contract_bonus_van": {
+        "name": "Daytime from (hour)"
+      },
+      "contract_bonus_tot": {
+        "name": "Daytime until (hour)"
+      },
+      "contract_teruglever_vast": {
+        "name": "Fixed feed-in tariff, Germany only (EUR/kWh)"
+      },
+      "contract_teruglever_maandindex": {
+        "name": "Monthly index for feed-in (EUR/kWh)"
+      },
+      "contract_toeslag_trap_kwh": {
+        "name": "Add-on counts up to this feed-in per year (kWh, 0 = one add-on)"
+      },
+      "contract_toeslag_boven": {
+        "name": "Add-on above that (EUR/kWh, negative = costs)"
+      },
+      "contract_bonus_max_kwh": {
+        "name": "Bonus up to this feed-in per year (kWh, 0 = no limit)"
+      },
+      "contract_bonus_max_basis": {
+        "name": "Bonus over the basis up to (EUR/kWh, 0 = no maximum)"
+      },
+      "contract_teruglever_bodem": {
+        "name": "Feed-in price never below (EUR/kWh, 0 = never negative)"
+      },
+      "contract_teruglever_beginstand_kwh": {
+        "name": "Already fed in this year (kWh)"
+      },
+      "contract_nettarief_hoog": {
+        "name": "Network tariff inside the hours (EUR/kWh excl. VAT)"
+      },
+      "contract_nettarief_laag": {
+        "name": "Network tariff outside the hours (EUR/kWh excl. VAT)"
+      },
+      "contract_nettarief_van": {
+        "name": "Network tariff hours: from (h)"
+      },
+      "contract_nettarief_tot": {
+        "name": "Network tariff hours: until (h)"
+      },
+      "contract_vaste_kosten_maand": {
+        "name": "Fixed fee per month (EUR, shown only)"
+      },
+      "contract_invoedgrens_pct": {
+        "name": "Feed-in limit (% of the peak power of the panels)"
+      },
+      "contract_zon_kwp": {
+        "name": "Peak power of the panels (kWp)"
+      },
+      "contract_capaciteitstarief": {
+        "name": "Capacity tariff (EUR/kW/year)"
       }
     },
     "select": {
@@ -742,6 +859,66 @@
           "pink": "Pink",
           "copper": "Copper"
         }
+      },
+      "contract_contract_soort": {
+        "name": "Contract",
+        "state": {
+          "vast": "Fixed",
+          "dynamisch": "Dynamic"
+        }
+      },
+      "contract_tarief": {
+        "name": "Rate",
+        "state": {
+          "enkel": "Single rate",
+          "dubbel": "Dual rate (normal / off-peak)"
+        }
+      },
+      "contract_prijs_basis": {
+        "name": "What the price contains",
+        "state": {
+          "excl": "Excluding VAT",
+          "incl": "Including VAT",
+          "all-in": "All-in (everything included)"
+        }
+      },
+      "contract_prijs_land": {
+        "name": "Country (prices and off-peak hours)",
+        "state": {
+          "auto": "Automatic (from Home Assistant)",
+          "nl": "Netherlands",
+          "be": "Belgium",
+          "de": "Germany",
+          "at": "Austria",
+          "fr": "France",
+          "es": "Spain",
+          "fi": "Finland"
+        }
+      },
+      "contract_vast_soort": {
+        "name": "Fixed contract: kind",
+        "state": {
+          "vast": "Fixed (one price for the term)",
+          "variabel": "Variable (the supplier changes the price)"
+        }
+      },
+      "contract_teruglever_basis": {
+        "name": "Feed-in: what you are paid on",
+        "state": {
+          "automatisch": "Automatic (follows your country)",
+          "markt": "Market price",
+          "markt_opslag": "Market price plus add-on",
+          "vast": "Fixed amount",
+          "maandindex": "Monthly index",
+          "afname_zonder_eb": "Purchase price without energy tax"
+        }
+      },
+      "contract_bonus_jaar": {
+        "name": "The year of that limit",
+        "state": {
+          "kalender": "Calendar year",
+          "contract": "Contract year"
+        }
       }
     },
     "text": {
@@ -765,6 +942,12 @@
       },
       "car_plug_sensor": {
         "name": "Car's own plugged-in sensor"
+      },
+      "contract_contract_start": {
+        "name": "Start date of the energy contract (DD/MM/YYYY, empty = unknown)"
+      },
+      "contract_leverancier": {
+        "name": "Energy supplier (only shown)"
       }
     }
   },

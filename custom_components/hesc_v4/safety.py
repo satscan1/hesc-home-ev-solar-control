@@ -28,18 +28,21 @@ def is_installer_setting(entity_id: str) -> bool:
     return bool(_INSTALLER.search(entity_id or ""))
 
 
-def allowed_targets(domain: str, entity_ids: Iterable[str], current_entities: Iterable[str]) -> tuple[list[str], list[str]]:
+def allowed_targets(domain: str, entity_ids: Iterable[str], current_entities: Iterable[str],
+                    own: Iterable[str] = ()) -> tuple[list[str], list[str]]:
     """Split a command's targets into (allowed, refused).
 
     Refused: every installer/house setting, and every `number` that is not a chosen charging-current
-    control or one of HESC's own numbers (a charger number HESC was not set up to change)."""
+    control or one of HESC's own numbers (a charger number HESC was not set up to change). ``own``: the real ids of HESC's
+    entities (ids.py), which can differ from ``number.hesc_v4_…``."""
     current = {e for e in current_entities if e}
+    mine = set(own)
     ok: list[str] = []
     refused: list[str] = []
     for eid in entity_ids:
         if is_installer_setting(eid):
             refused.append(eid)
-        elif domain == "number" and eid not in current and not eid.startswith("number.hesc_v4_"):
+        elif domain == "number" and eid not in current and eid not in mine and not eid.startswith("number.hesc_v4_"):
             refused.append(eid)
         else:
             ok.append(eid)

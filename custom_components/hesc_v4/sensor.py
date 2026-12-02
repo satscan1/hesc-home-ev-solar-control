@@ -168,7 +168,7 @@ class ComputedSensor(HescEntity, SensorEntity):
     """A v2 template/Node-RED sensor, computed by v3 (same state and attributes as v2's)."""
 
     # large lists that change often: shown, not stored in the recorder
-    _unrecorded_attributes = frozenset({"raw_today", "raw_tomorrow", "plan", "planning", "forecast", "dates", "days", "months", "phones", "profile", "last_difference"})
+    _unrecorded_attributes = frozenset({"raw_today", "raw_tomorrow", "plan", "planning", "forecast", "dates", "days", "months", "outside_days", "outside_months", "phones", "profile", "last_difference"})
 
     def __init__(self, coordinator: HescCoordinator, key: str, v2_id: str, ev: str = "ev1") -> None:
         super().__init__(coordinator, key, ev)
@@ -318,3 +318,18 @@ class SummarySensor(HescEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {**self._calc()[1], "car_name": model.ev_name(self.coordinator.nested, self._ev)}
+
+
+# 4.1.0 (21-11-2026): shared EMS values live in ems.py. Wrapped here so the setup above stays untouched.
+from . import ems as _ems  # noqa: E402
+from . import contract_store as _cs  # noqa: E402
+
+_hesc_setup_sensors = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_sensors(hass, entry, async_add_entities)
+    _cs.register(hass, entry.entry_id)
+    from . import contract_entities as _ce
+    _ce.add_platform(hass, entry, async_add_entities, "sensor")
+    _ems.register_sensor_platform(hass, entry, async_add_entities)

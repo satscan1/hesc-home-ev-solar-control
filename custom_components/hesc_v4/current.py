@@ -1,5 +1,8 @@
 """Charging current control: while HESC charges from the grid, let the current follow the sun.
 
+Since 25-11-2026 13:17 (choice B): following the sun only while the sun is up. With the sun down the plan
+charges from the grid at full current (the entity's max, 16 A), and afterwards the current goes back as before.
+
 Design (replaces the earlier idea "charge plan at 6 A"): where the charger lets HESC set its charging current, HESC may lower it to
 get more sun into the car — also during a planned grid-charging quarter — as long as the car is
 still full in time. First Wallbox only. No switch and no phase setting — it is
@@ -150,6 +153,12 @@ def run(S: Any, context: dict[str, Any] | None, now_ms: float) -> Result:
     elif after_other and plan_owns:
         if ctx.get("saved") is not None:
             target, why = ctx["saved"], "full current: the other car waits"
+    elif plan_owns and charging and grid is not None and cur is not None and _st(S, "sun.sun") == "below_horizon":
+        # no sun, nothing to follow. Grid charging at night at full current (16 A),
+        # not at the 6 A minimum; afterwards back to the current from before, as always.
+        target, why = hi, "full current: no sun"
+        if not shadow and abs(hi - cur) >= 1:
+            ctx.setdefault("saved", cur)
     elif plan_owns and charging and grid is not None and cur is not None:
         ok, tight = _in_time(S, now)
         if ok and not phases:
@@ -204,7 +213,7 @@ def run(S: Any, context: dict[str, Any] | None, now_ms: float) -> Result:
         why = "putting back HESC's own change"
     res.actions.append({"payload": payload})
     ctx["lastAt"] = now_ms
-    if restoring:
-        ctx.pop("saved", None)
+    # "saved" is only dropped once the charger shows the current again (the branch above): a cloud that refused the
+    # command (seen with a cloud charger) would otherwise leave the charger at HESC's lowered current for good.
     res.status = ("[shadow] " if shadow else "") + f"{target:.0f} A · {why}"
     return res

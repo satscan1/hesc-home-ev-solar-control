@@ -56,12 +56,21 @@ const boot = () => {
       "No data yet. HESC starts counting as soon as the EV charges.": "Nog geen gegevens. HESC begint te tellen zodra de auto laadt.",
       "Week": "Week", "this month": "deze maand", "last 12 weeks": "laatste 12 weken", "last 12 months": "laatste 12 maanden",
       "last 4 quarters": "laatste 4 kwartalen", "this year": "dit jaar", "Totals": "Totalen", "counting since": "geteld sinds",
-      "Charged": "Geladen", "From sun": "Van de zon", "From grid": "Van het net", "Grid cost": "Kosten net",
+      "Charged": "Geladen", "Charged outside the plan": "Geladen buiten plan", "not in the totals above": "niet in de totalen hierboven", "From sun": "Van de zon", "From grid": "Van het net", "Grid cost": "Kosten net",
       "Solar value (feed-in)": "Waarde zon (teruglevering)", "Average": "Gemiddeld",
       "price as given by the price source (all-in)": "prijs zoals de prijsbron hem geeft (all-in)", "mark-up": "opslag", "VAT": "btw",
       "Grid": "Net", "sun": "zon",
       "kWh from the grid without a known price (counted without energy price)": "kWh van het net zonder bekende prijs (geteld zonder energieprijs)",
       "Days": "Dagen", "Weeks": "Weken", "Months": "Maanden", "Quarters": "Kwartalen", "Year": "Jaar",
+      "Costs": "Kosten", "Bar: green = sun, grey = grid.": "Balk: groen = zon, grijs = net.",
+      "▲ more expensive than the period before · ▼ cheaper · = about the same. Bar: kWh compared with the biggest period shown.": "▲ duurder dan de periode ervoor · ▼ goedkoper · = ongeveer gelijk. Balk: kWh vergeleken met de grootste getoonde periode.",
+      "Export to spreadsheet (CSV)": "Exporteren naar spreadsheet (CSV)", "One line per day, the last 100 days. Downloaded to this device.": "Eén regel per dag, de laatste 100 dagen. Wordt gedownload naar dit apparaat.",
+      "Downloaded:": "Gedownload:", "Date": "Datum", "Sun kWh": "Zon kWh", "Grid kWh": "Net kWh", "Sun value": "Waarde zon",
+      "Outside the plan kWh": "Buiten plan kWh", "Outside the plan cost": "Buiten plan kosten",
+      "Period": "Periode", "lines": "regels", "feed-in price of the contract": "terugleverprijs van het contract", "Exports what you see above:": "Exporteert wat hierboven staat:",
+      "Downloaded to this device.": "Wordt gedownload naar dit apparaat.", "One line per day of this month": "Eén regel per dag van deze maand",
+      "One line per week, the last 12 weeks": "Eén regel per week, de laatste 12 weken", "One line per month, the last 12 months": "Eén regel per maand, de laatste 12 maanden",
+      "One line per quarter, the last 4 quarters": "Eén regel per kwartaal, de laatste 4 kwartalen", "One line per year": "Eén regel per jaar",
       "HESC is not ready": "HESC is nog niet klaar",
       "This dashboard comes from the HESC integration. Install HESC (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
         "Dit dashboard komt uit de integratie HESC. Installeer HESC (HACS → HESC v3), voeg het toe bij *Instellingen → Apparaten & diensten*, herstart Home Assistant en open deze pagina opnieuw.",
@@ -82,12 +91,21 @@ const boot = () => {
     "No data yet. HESC starts counting as soon as the EV charges.": "Noch keine Daten. HESC beginnt zu zählen, sobald das Auto lädt.",
     "Week": "Woche", "this month": "dieser Monat", "last 12 weeks": "letzte 12 Wochen", "last 12 months": "letzte 12 Monate",
     "last 4 quarters": "letzte 4 Quartale", "this year": "dieses Jahr", "Totals": "Summen", "counting since": "gezählt seit",
-    "Charged": "Geladen", "From sun": "Von der Sonne", "From grid": "Aus dem Netz", "Grid cost": "Kosten Netz",
+    "Charged": "Geladen", "Charged outside the plan": "Außerhalb des Plans geladen", "not in the totals above": "nicht in den Summen oben", "From sun": "Von der Sonne", "From grid": "Aus dem Netz", "Grid cost": "Kosten Netz",
     "Solar value (feed-in)": "Wert Sonne (Einspeisung)", "Average": "Durchschnitt",
     "price as given by the price source (all-in)": "Preis, wie ihn die Preisquelle liefert (Endpreis)", "mark-up": "Aufschlag", "VAT": "MwSt.",
     "Grid": "Netz", "sun": "Sonne",
     "kWh from the grid without a known price (counted without energy price)": "kWh aus dem Netz ohne bekannten Preis (ohne Strompreis gezählt)",
     "Days": "Tage", "Weeks": "Wochen", "Months": "Monate", "Quarters": "Quartale", "Year": "Jahr",
+    "Costs": "Kosten", "Bar: green = sun, grey = grid.": "Balken: grün = Sonne, grau = Netz.",
+    "▲ more expensive than the period before · ▼ cheaper · = about the same. Bar: kWh compared with the biggest period shown.": "▲ teurer als der Zeitraum davor · ▼ günstiger · = etwa gleich. Balken: kWh im Vergleich zum größten gezeigten Zeitraum.",
+    "Export to spreadsheet (CSV)": "In Tabelle exportieren (CSV)", "One line per day, the last 100 days. Downloaded to this device.": "Eine Zeile pro Tag, die letzten 100 Tage. Wird auf dieses Gerät heruntergeladen.",
+    "Downloaded:": "Heruntergeladen:", "Date": "Datum", "Sun kWh": "Sonne kWh", "Grid kWh": "Netz kWh", "Sun value": "Wert Sonne",
+    "Outside the plan kWh": "Außerhalb des Plans kWh", "Outside the plan cost": "Außerhalb des Plans Kosten",
+    "Period": "Zeitraum", "lines": "Zeilen", "feed-in price of the contract": "Einspeisepreis des Vertrags", "Exports what you see above:": "Exportiert, was oben steht:",
+    "Downloaded to this device.": "Wird auf dieses Gerät heruntergeladen.", "One line per day of this month": "Eine Zeile pro Tag dieses Monats",
+    "One line per week, the last 12 weeks": "Eine Zeile pro Woche, die letzten 12 Wochen", "One line per month, the last 12 months": "Eine Zeile pro Monat, die letzten 12 Monate",
+    "One line per quarter, the last 4 quarters": "Eine Zeile pro Quartal, die letzten 4 Quartale", "One line per year": "Eine Zeile pro Jahr",
     "HESC is not ready": "HESC ist noch nicht bereit",
     "This dashboard comes from the HESC integration. Install HESC (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
       "Dieses Dashboard kommt aus der Integration HESC. Installiere HESC (HACS → HESC v3), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
@@ -121,7 +139,8 @@ const boot = () => {
       this._last = null;
       if (this._hass) this._render(true);
     }
-    set hass(hass) {
+    set hass(raw) {
+      const hass = window.hescHass ? window.hescHass(raw) : raw;  // HESC's own entities under another id (hesc-ids.js)
       this._hass = hass;
       LANG = langOf(hass);
       const key = LANG + "|" + this._watch().map((id) => (hass.states[id] || {}).last_updated || "").join("|");
@@ -726,29 +745,36 @@ const boot = () => {
       const A = (states[this.id("costs")] || {}).attributes || {};
       const sv = (id) => Number((states[id] || {}).state) || 0;
       const allIn = (states[this.id("costs_all_in")] || {}).state === "on";
-      const feed = sv(this.id("feed_in"));
+      const feed = Number(A.feed_in_now) || 0;  // the contract's feed-in price now (no separate HESC setting)
       const mk = allIn ? 0 : sv(this.id("costs_markup"));
       const vat = allIn ? 0 : sv(this.id("costs_vat"));
       const since = A.since ? new Date(A.since + "T00:00:00") : null;
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      const conv = (r, dateStr) => ({ d: new Date(dateStr + "T12:00:00"), sun: Number(r[1]) || 0, grid: Number(r[2]) || 0,
-        gridCost: ((Number(r[3]) || 0) + (Number(r[2]) || 0) * mk) * (1 + vat / 100), sunValue: (Number(r[1]) || 0) * feed, noPrice: Number(r[4]) || 0 });
+      // 13-11-2026: o = the row of "outside the plan" for that day/month (outside_days / outside_months: date, kWh, raw cost, kWh without price)
+      const conv = (r, dateStr, o) => ({ d: new Date(dateStr + "T12:00:00"), sun: Number(r[1]) || 0, grid: Number(r[2]) || 0,
+        gridCost: (r.length > 5 && r[5] !== null && isFinite(Number(r[5]))) ? Number(r[5]) : ((Number(r[3]) || 0) + (Number(r[2]) || 0) * mk) * (1 + vat / 100),  /* 21-11-2026: contract cost */ sunValue: (r.length > 6 && r[6] !== null && isFinite(Number(r[6]))) ? Number(r[6]) : (Number(r[1]) || 0) * feed /* 25-11-2026: contract feed-in */, noPrice: Number(r[4]) || 0,
+        out: o ? Number(o[1]) || 0 : 0, outCost: o ? ((Number(o[2]) || 0) + (Number(o[1]) || 0) * mk) * (1 + vat / 100) : 0 });
       // decision 07-11-2026 23:31: with a second car its costs are added, and every total keeps the share per car
       const id2 = (this._config.entities || {}).costs2 || "sensor.hesc_v4_ev2_charging_costs";
       const A2 = states[id2] && (states[id2].attributes || {}).days ? states[id2].attributes : null;
       const carOf = (k) => ({ name: (states["text.hesc_v4_" + k + "_car_name"] || {}).state || k.toUpperCase(),
         col: ((states["select.hesc_v4_" + k + "_colour"] || {}).attributes || {}).hex || (k === "ev1" ? "#06B6D4" : "#3fc8f4") });
       const CARS = A2 ? [carOf("ev1"), carOf("ev2")] : null;
-      const listOf = (X) => ({ days: (X.days || []).map((r) => conv(r, r[0])), months: (X.months || []).map((r) => Object.assign(conv(r, r[0] + "-15"), { key: r[0] })) });
+      const listOf = (X) => { const od = {}, om = {};
+        (X.outside_days || []).forEach((r) => { od[r[0]] = r; }); (X.outside_months || []).forEach((r) => { om[r[0]] = r; });
+        const withOut = (rows, o) => { const have = new Set(rows.map((r) => r[0])); const all = rows.slice();
+          Object.keys(o).forEach((k) => { if (!have.has(k)) all.push([k, 0, 0, 0, 0]); }); return all.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); };
+        return { days: withOut(X.days || [], od).map((r) => conv(r, r[0], od[r[0]])),
+          months: withOut(X.months || [], om).map((r) => Object.assign(conv(r, r[0] + "-15", om[r[0]]), { key: r[0] })) }; };
       const merge = (lists, keyOf) => { const m = new Map();
-        lists.forEach((L, ci) => L.forEach((x) => { const k = keyOf(x); const y = m.get(k) || { d: x.d, key: x.key, sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, parts: lists.map(() => null) };
-          ["sun", "grid", "gridCost", "sunValue", "noPrice"].forEach((f) => { y[f] += x[f] || 0; }); y.parts[ci] = x; m.set(k, y); }));
+        lists.forEach((L, ci) => L.forEach((x) => { const k = keyOf(x); const y = m.get(k) || { d: x.d, key: x.key, sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0, parts: lists.map(() => null) };
+          ["sun", "grid", "gridCost", "sunValue", "noPrice", "out", "outCost"].forEach((f) => { y[f] += x[f] || 0; }); y.parts[ci] = x; m.set(k, y); }));
         return [...m.values()].sort((a, b) => a.d - b.d); };
       const L1 = listOf(A), L2 = A2 ? listOf(A2) : null;
       const days = L2 ? merge([L1.days, L2.days], (x) => x.d.toDateString()) : L1.days;
       const months = L2 ? merge([L1.months, L2.months], (x) => x.key) : L1.months;
       const sum = (list) => list.reduce((a, x) => ({ sun: a.sun + x.sun, grid: a.grid + x.grid, gridCost: a.gridCost + x.gridCost, sunValue: a.sunValue + x.sunValue,
-        noPrice: a.noPrice + (x.noPrice || 0) }), { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0 });
+        noPrice: a.noPrice + (x.noPrice || 0), out: a.out + (x.out || 0), outCost: a.outCost + (x.outCost || 0) }), { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0 });
       const PA = (states[this.id("prices")] || {}).attributes || {};
       const SYM = PA.symbol || "€", MIN = PA.minor || "ct";
       const DEC = PA.decimal === "." ? "." : ",";
@@ -774,9 +800,11 @@ const boot = () => {
           '<div style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--secondary-text-color)">' + trend(a, prev) + "<span>" + label + "</span></div>" +
           bar(a, max) + '<div style="font-size:16px;font-weight:600;color:var(--primary-text-color)">' + (t > 0 ? eur(cost(a)) : "–") + "</div>" +
           '<div style="font-size:11px;color:var(--secondary-text-color)">' + (t > 0 ? n1(t) + " kWh · " + pct +
-            '% <ha-icon icon="hesc:zon" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' : (emptyText !== undefined ? emptyText : tr("not charged"))) + "</div></div>"; };
+            '% <ha-icon icon="hesc:zon" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' : ((a.out || 0) > 0 ? "" : (emptyText !== undefined ? emptyText : tr("not charged")))) +
+          ((a.out || 0) > 0 ? '<div style="color:#f59e0b">' + tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + "</div>" : "") + "</div></div>"; };
       const ZERO = { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0 };
       const P = (states[this.id("costs_period")] || {}).state || "Days";
+      if (this._config.view === "window") { this._window(P, A, days, months, sum, eur, n1, bar, cost, trend, isoWeek, MONTHS, since, today, L1, L2, CARS, feed, allIn, mk, vat, MIN, DEC); return; }
       let out = "";
       if (this._config.view === "tiles") {
         if (!A.days) { this._body.innerHTML = '<div style="color:var(--secondary-text-color)">' + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>"; return; }
@@ -787,12 +815,14 @@ const boot = () => {
           const byDay = {}; days.forEach((x) => { if (x.d.getFullYear() === y && x.d.getMonth() === m) byDay[x.d.getDate()] = x; });
           const list = Object.values(byDay); const max = Math.max(...list.map((x) => x.sun + x.grid), 1);
           out += '<div style="font-size:14px;font-weight:600;margin-bottom:8px">' + MONTHS[m] + " " + y + "</div>";
-          out += '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">';  // all seven days also in a narrow column (decision 07-11-2026)
-          weekdays().forEach((w) => { out += '<div style="text-align:center;font-size:11px;color:var(--secondary-text-color)">' + w + "</div>"; });
-          for (let i = 0; i < off; i++) out += "<div></div>";
-          for (let dd = 1; dd <= nDays; dd++) { const dt = new Date(y, m, dd); const x = byDay[dd];
-            const before = since && dt < since; const future = dt > today;
-            out += x ? tile(String(dd), x, max, byDay[dd - 1], false) : tile(String(dd), ZERO, max, null, true, before ? tr("no data yet") : (future ? "" : tr("not charged"))); }
+          // (voorstel A, replaces the 7-column calendar of 07-11-2026): the days of this month up
+          // to today as the same tiles as Weeks/Months (at least 130 px wide), newest first, label "wo 25-11"
+          out += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">';
+          const p2 = (v) => String(v).padStart(2, "0");
+          const lastDay = Math.min(nDays, today.getFullYear() === y && today.getMonth() === m ? today.getDate() : nDays);
+          for (let dd = lastDay; dd >= 1; dd--) { const dt = new Date(y, m, dd); const x = byDay[dd];
+            const before = since && dt < since; const label = dayShort(dt) + " " + p2(dd) + "-" + p2(m + 1);
+            out += x ? tile(label, x, max, byDay[dd - 1], false) : tile(label, ZERO, max, null, true, before ? tr("no data yet") : tr("not charged")); }
           out += "</div>";
         } else {
           const map = new Map();
@@ -828,7 +858,7 @@ const boot = () => {
       const avg = tot > 0 ? (a.gridCost + a.sunValue) / tot * 100 : 0;
       const box = (label, value, colour) => '<div style="flex:1;min-width:110px"><div style="font-size:11px;color:var(--secondary-text-color)">' + label +
         '</div><div style="font-size:20px;font-weight:700;color:' + colour + '">' + value + "</div></div>";
-      const how = allIn ? tr("price as given by the price source (all-in)") : ("(" + lc(tr("Price")) + " + " + eur(mk) + " " + tr("mark-up") + ") × " + (1 + vat / 100).toFixed(3).replace(".", DEC) + " " + tr("VAT"));
+      const how = (A.days || []).some((r) => r.length > 5) ? ({ nl: "energiecontract (all-in)", de: "Energievertrag (Endpreis)" }[String((this._hass.language || "en")).slice(0, 2)] || "energy contract (all-in)") /* 22-11-2026 */ : allIn ? tr("price as given by the price source (all-in)") : ("(" + lc(tr("Price")) + " + " + eur(mk) + " " + tr("mark-up") + ") × " + (1 + vat / 100).toFixed(3).replace(".", DEC) + " " + tr("VAT"));
       this._body.innerHTML = '<div style="font-size:12px;color:var(--secondary-text-color);margin-bottom:6px">' + tr("Totals") + " · " + scope +
         (since ? " · " + tr("counting since") + " " + since.toLocaleDateString(LANG === "de" ? "de-DE" : "nl-NL") : "") + "</div>" +
         '<div style="display:flex;flex-wrap:wrap;gap:12px">' +
@@ -836,12 +866,115 @@ const boot = () => {
         box(tr("From grid"), n1(a.grid) + " kWh", "#94a3b8") + box(tr("Grid cost"), eur(a.gridCost), "var(--primary-text-color)") +
         box(tr("Solar value (feed-in)"), eur(a.sunValue), "#22c55e") + box(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh", "var(--primary-text-color)") +
         "</div>" + bar(a, tot) +
+        (a.out > 0 ? '<div style="font-size:13px;margin:6px 0;color:#f59e0b"><ha-icon icon="hesc:waarschuwing" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' +
+          tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + ' <span style="color:var(--secondary-text-color);font-size:11px">(' + tr("not in the totals above") + ")</span></div>" : "") +
         (perCar ? '<div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 12px;font-size:12px;margin:6px 0">' + perCar.map((x, ci) => {
           const t = x.sun + x.grid; return '<b style="color:' + CARS[ci].col + '">' + esc(CARS[ci].name) + "</b><span>" + n1(t) + " kWh · " + (t > 0 ? Math.round(x.sun / t * 100) : 0) + "% " + lc(tr("sun")) +
             "</span><span>" + n1(x.grid) + " kWh " + lc(tr("Grid")) + '</span><b style="text-align:right">' + eur(x.gridCost + x.sunValue) + "</b>"; }).join("") + "</div>" : "") +
         '<div style="font-size:11px;color:var(--secondary-text-color)">' + tr("Grid") + ": " + how + " · " + tr("sun") + ": " + eur(feed) + "/kWh" +
         (a.noPrice > 0 ? ' · <ha-icon icon="hesc:waarschuwing" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' + n1(a.noPrice) +
           " " + tr("kWh from the grid without a known price (counted without energy price)") : "") + "</div>";
+    }
+    // the Kosten window in the house style of Batterijplan Pro's window "Opbrengst"
+    // (batterijplan-pro2-cards.js, BpOpbrengst): period buttons over the full width, Totals in one row of 5, the month
+    // as a calendar Mon-Sun, compact tiles (arrow + day, bar, amount), the arrows and bar explained below, export at
+    // the bottom. Layout and CSS 1-to-1 from Pro; the content is HESC's (kWh, sun %, costs, charged outside the plan).
+    _window(P, A, days, months, sum, eur, n1, bar, cost, trend, isoWeek, MONTHS, since, today, L1, L2, CARS, feed, allIn, mk, vat, MIN, DEC) {
+      const css = "<style>.pp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 10px}" +
+        ".pk{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--divider-color);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);padding:8px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+        ".pk.on{background:#66bb6a;border-color:#66bb6a;color:#0b1220}.tot{border:1px solid var(--divider-color);border-radius:10px;padding:10px 12px;margin-bottom:10px}" +
+        ".tot .k{font-size:12px;color:var(--secondary-text-color);margin-bottom:6px}.bxs{display:flex;flex-wrap:wrap;gap:8px}.bx{flex:1 1 auto;min-width:96px}.bx .l{font-size:11px;color:var(--secondary-text-color)}.bx .w{font-size:18px;font-weight:700;white-space:nowrap}" +  // 96 px / 18 px (Pro 110 / 20): five values in one row in a 640 px window
+        ".vt{font-size:11px;color:var(--secondary-text-color)}" +
+        ".kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.wd{text-align:center;font-size:11px;color:var(--secondary-text-color)}.tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}" +
+        ".tl{border:1px solid var(--divider-color);border-radius:10px;padding:8px 10px;min-width:0}.tl.dim{opacity:.35}.tl .h{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--secondary-text-color)}" +
+        ".tl .w{font-size:16px;font-weight:600;white-space:nowrap}.tl .s{font-size:11px;color:var(--secondary-text-color);min-height:14px}.tl .o{font-size:11px;color:#f59e0b}" +
+        ".mnd{font-size:14px;font-weight:600;margin-bottom:8px}.exp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}" +
+        ".exp button{font:inherit;font-size:13px;border-radius:999px;border:1.5px solid var(--primary-color);background:none;color:var(--primary-text-color);padding:7px 16px;cursor:pointer}" +
+        "@media (max-width:600px){.kal .tl{padding:5px 4px}.kal .tl .w{font-size:11px}.kal .tl .s,.kal .tl .o{display:none}.pk{font-size:11px}}</style>";
+      const knop = ["Days", "Weeks", "Months", "Quarters", "Year"];
+      const kop = "<div class='pp'>" + knop.map((k) => "<button class='pk" + (k === P ? " on" : "") + "' data-per='" + k + "'>" + esc(tr(k)) + "</button>").join("") + "</div>";
+      if (!A.days) { this._body.innerHTML = css + kop + "<div class='vt'>" + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>"; this._wireW(); return; }
+      const ZERO = { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0 };
+      // a tile: arrow + label, bar (sun green / grid grey, or the cars' colours), amount, one short line; outside the plan in orange
+      const vak = (label, a, max, prev, dim, onder, lang) => { const t = a.sun + a.grid, pct = t > 0 ? Math.round(a.sun / t * 100) : 0;
+        const s = t > 0 ? n1(t) + " kWh" + (lang ? " · " + pct + "% " + lc(tr("sun")) : "") : (onder || "");
+        const o = (a.out || 0) > 0 ? (lang ? tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) : "⚠ " + n1(a.out) + " kWh") : "";
+        return "<div class='tl" + (dim ? " dim" : "") + "'" + ((a.out || 0) > 0 ? " title='" + esc(tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost)) + "'" : "") + "><div class='h'>" +
+          (dim ? "<span>•</span>" : trend(a, prev)) + "<span>" + esc(label) + "</span></div>" + bar(a, max) +
+          "<div class='w'>" + (t > 0 && !dim ? esc(eur(cost(a))) : "–") + "</div><div class='s'>" + esc(s) + "</div>" + (o ? "<div class='o'>" + esc(o) + "</div>" : "") + "</div>"; };
+      let raster = "";
+      if (P === "Days") {
+        const jr = today.getFullYear(), mn = today.getMonth(), nDag = new Date(jr, mn + 1, 0).getDate(), off = (new Date(jr, mn, 1).getDay() + 6) % 7;
+        const perDag = {}; days.forEach((x) => { if (x.d.getFullYear() === jr && x.d.getMonth() === mn) perDag[x.d.getDate()] = x; });
+        const max = Math.max(...Object.values(perDag).map((x) => x.sun + x.grid), 1);
+        raster = "<div class='mnd'>" + esc(MONTHS[mn] + " " + jr) + "</div><div class='kal'>" + weekdays().map((w) => "<div class='wd'>" + esc(w) + "</div>").join("") + "<div></div>".repeat(off);
+        for (let dd = 1; dd <= nDag; dd++) { const dt = new Date(jr, mn, dd), x = perDag[dd], voor = since && dt < since, later = dt > today;
+          raster += x && x.sun + x.grid + (x.out || 0) > 0 ? vak(String(dd), x, max, perDag[dd - 1], false, "")
+            : vak(String(dd), x || ZERO, max, null, true, voor ? tr("no data yet") : later ? "" : tr("not charged")); }
+        raster += "</div>";
+        this._csvRows = Object.keys(perDag).map(Number).filter((dd) => new Date(jr, mn, dd) <= today).sort((p, q) => p - q)
+          .map((dd) => ({ label: jr + "-" + pad(mn + 1) + "-" + pad(dd), a: perDag[dd] }));
+      } else {
+        const groep = new Map(), bron = P === "Weeks" ? days : months;
+        bron.forEach((x) => { let k, label;
+          if (P === "Weeks") { const w = isoWeek(x.d); k = w.y * 100 + w.w; label = tr("Week") + " " + w.w + " · " + w.y; }
+          else if (P === "Months") { k = x.d.getFullYear() * 100 + x.d.getMonth(); label = MONTHS[x.d.getMonth()] + " " + x.d.getFullYear(); }
+          else if (P === "Quarters") { const kw = Math.floor(x.d.getMonth() / 3) + 1; k = x.d.getFullYear() * 10 + kw; label = "Q" + kw + " " + x.d.getFullYear(); }
+          else { k = x.d.getFullYear(); label = String(k); }
+          if (!groep.has(k)) groep.set(k, { label, items: [] }); groep.get(k).items.push(x); });
+        const sl = [...groep.keys()].sort((p, q) => q - p), neem = { Weeks: 12, Months: 12, Quarters: 4, Year: 5 }[P] || 12;
+        const rijen = sl.slice(0, neem + 1).map((k) => ({ label: groep.get(k).label, a: sum(groep.get(k).items) })), toon = rijen.slice(0, neem);
+        const max = Math.max(...toon.map((r) => r.a.sun + r.a.grid), 1);
+        this._csvRows = toon.slice().reverse();
+        raster = toon.length ? "<div class='tls'>" + toon.map((r, i) => vak(r.label, r.a, max, rijen[i + 1] ? rijen[i + 1].a : null, false, "", true)).join("") + "</div>"
+          : "<div class='vt'>" + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>";
+      }
+      // totals over the same scope as the tiles (as the totals view)
+      let scope = "";
+      const inScope = (D, M) => {
+        if (P === "Days") { scope = tr("this month"); return sum(D.filter((x) => x.d.getFullYear() === today.getFullYear() && x.d.getMonth() === today.getMonth())); }
+        if (P === "Weeks") { const from = new Date(today); from.setDate(from.getDate() - 7 * 12 + 1); scope = tr("last 12 weeks"); return sum(D.filter((x) => x.d >= from)); }
+        if (P === "Months") { const from = new Date(today.getFullYear(), today.getMonth() - 11, 1); scope = tr("last 12 months"); return sum(M.filter((x) => x.d >= from)); }
+        if (P === "Quarters") { const from = new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3 - 9, 1); scope = tr("last 4 quarters"); return sum(M.filter((x) => x.d >= from)); }
+        scope = tr("this year"); return sum(M.filter((x) => x.d.getFullYear() === today.getFullYear()));
+      };
+      const a = inScope(days, months), perCar = L2 ? [inScope(L1.days, L1.months), inScope(L2.days, L2.months)] : null;
+      if (perCar) a.parts = perCar;
+      const tot = a.sun + a.grid, pct = tot > 0 ? Math.round(a.sun / tot * 100) : 0, avg = tot > 0 ? cost(a) / tot * 100 : 0;
+      const bx = (l, w, sub, kl) => "<div class='bx'><div class='l'>" + esc(l) + "</div><div class='w'" + (kl ? " style='color:" + kl + "'" : "") + ">" + esc(w) + "</div>" + (sub ? "<div class='vt'>" + esc(sub) + "</div>" : "") + "</div>";
+      const how = (A.days || []).some((r) => r.length > 5 && r[5] !== null) ? ({ nl: "energiecontract (all-in)", de: "Energievertrag (Endpreis)" }[LANG] || "energy contract (all-in)")
+        : allIn ? tr("price as given by the price source (all-in)") : ("(" + lc(tr("Price")) + " + " + eur(mk) + " " + tr("mark-up") + ") × " + (1 + vat / 100).toFixed(3).replace(".", DEC) + " " + tr("VAT"));
+      const totalen = "<div class='tot'><div class='k'>" + esc(tr("Totals") + " · " + scope + (since ? " · " + tr("counting since") + " " + since.toLocaleDateString(LANG === "de" ? "de-DE" : LANG === "en" ? "en-GB" : "nl-NL") : "")) + "</div><div class='bxs'>" +
+        bx(tr("Charged"), n1(tot) + " kWh") + bx(tr("From sun"), n1(a.sun) + " kWh", pct + "%", "#22c55e") + bx(tr("From grid"), n1(a.grid) + " kWh", "", "#94a3b8") +
+        bx(tr("Costs"), eur(cost(a)), tr("Grid") + " " + eur(a.gridCost) + " · " + lc(tr("sun")) + " " + eur(a.sunValue)) +
+        bx(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh") + "</div>" + bar(a, tot) +
+        ((a.out || 0) > 0 ? "<div class='vt' style='color:#f59e0b;font-size:12px'>⚠ " + esc(tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + " (" + tr("not in the totals above") + ")") + "</div>" : "") +
+        (perCar ? perCar.map((x, ci) => { const t = x.sun + x.grid; return "<div class='vt'><b style='color:" + CARS[ci].col + "'>" + esc(CARS[ci].name) + "</b> " +
+          esc(n1(t) + " kWh · " + (t > 0 ? Math.round(x.sun / t * 100) : 0) + "% " + lc(tr("sun")) + " · " + eur(x.gridCost + x.sunValue)) + "</div>"; }).join("") : "") +
+        "<div class='vt'>" + esc((CARS ? "" : tr("Bar: green = sun, grey = grid.") + " ") + tr("Grid") + ": " + how + " · " + lc(tr("sun")) + ": " + tr("feed-in price of the contract") + " (" + eur(feed) + "/kWh)") +
+        (a.noPrice > 0 ? esc(" · ⚠ " + n1(a.noPrice) + " " + tr("kWh from the grid without a known price (counted without energy price)")) : "") + "</div></div>";
+      const voet = "<div class='vt' style='margin-top:8px'>" + esc(tr("▲ more expensive than the period before · ▼ cheaper · = about the same. Bar: kWh compared with the biggest period shown.")) + "</div>";
+      // the button exports exactly the period chosen above, one line per tile
+      const per = { Days: "One line per day of this month", Weeks: "One line per week, the last 12 weeks", Months: "One line per month, the last 12 months", Quarters: "One line per quarter, the last 4 quarters", Year: "One line per year" }[P];
+      this._csvName = "hesc-laadkosten-" + lc(tr(P)) + ".csv";
+      const exp = "<div class='exp'><button data-csv='1'>" + esc(tr("Export to spreadsheet (CSV)")) + "</button><span class='vt'>" + esc(this._csvMsg || (tr("Exports what you see above:") + " " + lc(tr(per)) + ". " + tr("Downloaded to this device."))) + "</span></div>";
+      this._body.innerHTML = css + kop + totalen + raster + voet + exp;
+      this._wireW();
+    }
+    _wireW() {
+      this._body.querySelectorAll("[data-per]").forEach((b) => b.addEventListener("click", () =>
+        { this._csvMsg = ""; this._hass.callService("select", "select_option", { entity_id: this.id("costs_period"), option: b.dataset.per }); }));
+      const c = this._body.querySelector("[data-csv]");
+      if (c) c.addEventListener("click", () => {
+        const sep = LANG === "en" ? "," : ";", dec = (v) => (LANG === "en" ? v.toFixed(3) : v.toFixed(3).replace(".", ","));
+        const rijen = (this._csvRows || []).map((r) => { const x = r.a; return r.label + sep +
+          [x.sun, x.grid, x.gridCost, x.sunValue, x.gridCost + x.sunValue, x.out || 0, x.outCost || 0].map(dec).join(sep); });
+        const head = ["Period", "Sun kWh", "Grid kWh", "Grid cost", "Sun value", "Costs", "Outside the plan kWh", "Outside the plan cost"].map((h) => tr(h)).join(sep);
+        const naam = this._csvName || "hesc-laadkosten.csv";
+        const url = URL.createObjectURL(new Blob(["﻿" + [head].concat(rijen).join("\r\n")], { type: "text/csv;charset=utf-8" })), el = document.createElement("a");
+        el.href = url; el.download = naam; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+        this._csvMsg = "✓ " + tr("Downloaded:") + " " + naam + " (" + rijen.length + " " + tr("lines") + ")"; this._last = null; this.hass = this._hass;
+      });
     }
   }
 

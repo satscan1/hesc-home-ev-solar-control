@@ -76,6 +76,9 @@ class PlanNumber(PlanSettingEntity, RestoreNumber):
         if self._spec.key == "soc_entered":  # v4 step 4E: cleared by the logic at unplug
             with self._car():
                 self.coordinator.soc_entity = self
+        if self._spec.key == "plan_opportunity_price":  # 23-11-2026: converted once to all-in (contract_store)
+            from . import contract_store as _cs
+            _cs.get_store(self.hass, self.coordinator.config_entry.entry_id).add_opportunity_entity(self)
 
     async def async_set_native_value(self, value: float) -> None:
         self.set_from_logic(value)
@@ -84,3 +87,13 @@ class PlanNumber(PlanSettingEntity, RestoreNumber):
         self._attr_native_value = value
         self._store(float(value))
         self.async_write_ha_state()
+
+
+# HESC's contract settings (shared codebase with Batterijplan Pro)
+from . import contract_entities as _ce  # noqa: E402
+_hesc_setup_before_contract = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_before_contract(hass, entry, async_add_entities)
+    _ce.add_platform(hass, entry, async_add_entities, "number")

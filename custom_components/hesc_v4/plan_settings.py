@@ -95,6 +95,8 @@ SETTINGS: Final[tuple[Setting, ...]] = (
     # No first-install automation sets these in v2, so the defaults are the helpers' own (minimum / off /
     # first option / empty).
     Setting("kick_enabled", "input_boolean.hesc_kick_enabled", "switch", False),
+    # Charging on sun where HESC switches the charger's solar mode itself; on by default (decision 30-11-2026)
+    Setting("sun_charging", "input_boolean.hesc_sun_charging", "switch", True),
     Setting("home_battery_soc_sensors", "input_text.hesc_home_battery_soc_sensors", "text", ""),
     Setting("home_battery_power_sensors", "input_text.hesc_home_battery_power_sensors", "text", ""),
     Setting("home_battery_kwh", "input_number.hesc_home_battery_kwh", "number", 0, minimum=0, maximum=100, step=0.01, unit="kWh"),

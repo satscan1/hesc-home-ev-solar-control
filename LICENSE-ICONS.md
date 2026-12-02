@@ -7,7 +7,9 @@ You may use them as part of HESC, unchanged, including in screenshots and in pos
 For any other use, ask first through an issue in this repository.
 
 Files:
-- `custom_components/hesc/frontend/hesc-logo.png`
-- `custom_components/hesc/frontend/hesc-icons.js`
-- `custom_components/hesc/frontend/seizoen/` (season pictures)
-- `custom_components/hesc/brand/`
+- `custom_components/hesc_v4/frontend/hesc-logo.png`
+- `custom_components/hesc_v4/frontend/hesc-logo-neon-ademend.webp`
+- `custom_components/hesc_v4/frontend/hesc-icons.js`
+- `custom_components/hesc_v4/frontend/img/` (icons of the settings tiles)
+- `custom_components/hesc_v4/frontend/seizoen/` (season pictures)
+- `custom_components/hesc_v4/brand/`

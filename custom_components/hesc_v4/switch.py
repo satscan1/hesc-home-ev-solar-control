@@ -240,3 +240,24 @@ class HpvcSourcesSwitch(SetupChoiceSwitch):
 
     def __init__(self, coordinator: HescCoordinator) -> None:
         super().__init__(coordinator, "pv_and_grid_from_hpvc")
+
+
+# 4.1.0 (21-11-2026): switch "Connect to EMS" (ems.py), off by default. Wrapped so the setup above stays untouched.
+from . import ems as _ems  # noqa: E402
+
+_hesc_setup_switches = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_switches(hass, entry, async_add_entities)
+    async_add_entities([_ems.EmsSwitch(hass, entry)])
+
+
+# HESC's contract settings (shared codebase with Batterijplan Pro)
+from . import contract_entities as _ce  # noqa: E402
+_hesc_setup_before_contract = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_before_contract(hass, entry, async_add_entities)
+    _ce.add_platform(hass, entry, async_add_entities, "switch")

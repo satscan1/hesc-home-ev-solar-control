@@ -48,9 +48,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         async_setup_websocket(hass)  # since 3.0.0: the one-click dashboard (strategy) asks HESC for its config
     from .setup_wizard import async_setup_websocket as setup_ws
 
+    from homeassistant.components import websocket_api
+
+    from .ids import ws_ids
     from .switch_v3 import async_setup_websocket as switch_ws
 
     switch_ws(hass)  # RC1 (11-11): back to v3 from Expert
+    websocket_api.async_register_command(hass, ws_ids)  # the cards ask which of HESC's ids differ from the default ones
     setup_ws(hass)  # v4 (01-11): the first start in HESC's own panel (registered also before the websocket loads)
     async_setup_services(hass)  # since 3.0.0: set_charge_plan / charge_plan_off (phones, Siri, Watch)
     # frontend and http are after-dependencies: loaded first when present (always in a normal HA);
@@ -64,10 +68,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     from homeassistant.components.frontend import add_extra_js_url
     from homeassistant.components.http import StaticPathConfig
 
+    ids_js = ICONS_DIR / "hesc-ids.js"
     js = ICONS_DIR / "hesc-icons.js"
     version = await hass.async_add_executor_job(lambda: hashlib.sha256(js.read_bytes()).hexdigest()[:8])
     await hass.http.async_register_static_paths([StaticPathConfig(ICONS_URL, str(ICONS_DIR), True)])
     add_extra_js_url(hass, f"{ICONS_URL}/hesc-icons.js?v={version}")
+    # HESC's own entities under another id (an area in front of it): every card looks them up through this file (ids.py)
+    ids_version = await hass.async_add_executor_job(lambda: hashlib.sha256(ids_js.read_bytes()).hexdigest()[:8])
+    add_extra_js_url(hass, f"{ICONS_URL}/hesc-ids.js?v={ids_version}")
     # Kiosk screen: reload once after an HA restart so the icons are there again.
     kiosk_js = ICONS_DIR / "hesc-kiosk-reload.js"
     kiosk_version = await hass.async_add_executor_job(lambda: hashlib.sha256(kiosk_js.read_bytes()).hexdigest()[:8])
@@ -76,6 +84,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     cards_js = ICONS_DIR / "hesc-cards.js"
     cards_version = await hass.async_add_executor_job(lambda: hashlib.sha256(cards_js.read_bytes()).hexdigest()[:8])
     add_extra_js_url(hass, f"{ICONS_URL}/hesc-cards.js?v={cards_version}")
+    # The settings tiles in the house style. HESC has its own file, element names and icons (frontend/img/): it works without
+    # any other app (decision 30-11-2026).
+    tegels_js = ICONS_DIR / "hesc-v4-tegelkaart.js"
+    tegels_version = await hass.async_add_executor_job(lambda: hashlib.sha256(tegels_js.read_bytes()).hexdigest()[:8])
+    add_extra_js_url(hass, f"{ICONS_URL}/hesc-v4-tegelkaart.js?v={tegels_version}")
     # v4 (decision 01-11-2026 12:44 "B"): the first start in HESC's own panel
     fs_js = ICONS_DIR / "hesc-first-start.js"
     fs_version = await hass.async_add_executor_job(lambda: hashlib.sha256(fs_js.read_bytes()).hexdigest()[:8])

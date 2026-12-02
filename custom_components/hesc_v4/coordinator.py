@@ -47,6 +47,8 @@ from . import (
     advisor,
     charge_now,
     charge_plan,
+    charger_guard,
+    charger_order,
     charger_specs,
     compare,
     costs,
@@ -101,7 +103,7 @@ from .const import (
     UPDATE_INTERVAL,
     VERSION,
 )
-from . import cars, export, fleet, learn, model, planning, safety
+from . import cars, export, fleet, ids as hesc_ids, learn, model, planning, safety
 from .inputs import Inputs, _Reader, read_inputs
 from .jscompat import iso, js_json
 from .phase_advice import PhaseStats
@@ -152,6 +154,8 @@ REPORT_WEBHOOK = DOMAIN + "_report_viewed"
 # v2 helpers the logic switches itself; v3 keeps them (live mode only)
 OWN_FLAGS = ("input_boolean.hesc_plan_owns_charging",)
 COMMAND_TIMEOUT = 30  # seconds per action (one round)
+LATE_CMD_S = 600  # a cloud charger can carry out a resume up to minutes late; an on within this long after a HESC RESUME is not by hand (after a HESC pause: 180 s, as before)
+PLUG_IN_GRACE_S = 300  # BUG-2026-11-24: the first off -> on within 5 minutes after plugging in is the charger itself, not a push by hand
 _V2_HELPER = re.compile(r"^input_[a-z]+\.hesc_")
 
 # setup choice -> v2 text helper that holds it
@@ -307,6 +311,8 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         self.no_soc_over: dict[str, dict[str, Any]] = {}
         self.current_path = Path(hass.config.path(DOMAIN, "current_control.json"))
         self._commands: list[tuple[str, str, dict[str, Any], dict[str, Any] | None]] = []
+        # 13-11-2026 (charger_guard.py): the last error of a failed command per entity, for the notification
+        self._cmd_errors: dict[str, dict[str, Any]] = {}
         self._sending = False
         self.last_result: Result | None = None
         self.history_path = Path(hass.config.path(DOMAIN, "history.jsonl"))
@@ -587,10 +593,10 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             for helper, cur in ((HPVC_PV_HELPER, "pv"), (HPVC_GRID_HELPER, "grid")):
                 s = self.hass.states.get(helper)
                 v = s.state.strip() if s is not None else ""
-                if v not in ("", "unknown", "unavailable"):
-                    if cur == "pv":
+                if v not in ("", "unknown", "unavailable"):  # 26-11-2026 option 1: only where the user chose nothing
+                    if cur == "pv" and not pv:
                         pv = v
-                    else:
+                    elif cur == "grid" and not grid:
                         grid = v
         put("input_text.hesc_pv_power_sensor", pv)
         put("input_text.hesc_grid_power_sensor", grid)
@@ -602,6 +608,8 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         put("input_boolean.hesc_shadow_mode", "on" if self.shadow or not self.car_controlled() else "off")
         put("input_boolean.hesc_charger_on_by_hand", "on" if self._charger_by_hand() else "off")
         put("input_boolean.hesc_plan_leads", "on")  # v4 08-11 (decision 09:32): the plan leads (charge_plan.py)
+        # BUG-2026-11-24: HESC switches the charger's solar mode itself (charger_order.py)
+        put("input_boolean.hesc_charger_mode_by_hesc", "on" if self._order_setup() else "off")
         # v3 never owns HPVC-off (plan B is not in v3); the grid-charging flag is v3's own
         put("input_boolean.hesc_owns_hpvc_off", "off")
         for eid in OWN_FLAGS:  # like v2's input_boolean: also visible in shadow mode
@@ -959,13 +967,125 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                     with self.as_car(now_ev):
                         back = str(self.settings.get(CONF_CHARGER_RESUME) or "").strip()
                         pause = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
-                        if back:
+                        if back and self._charger_in_solar_mode():
                             action = "button.press" if back.startswith("button.") else back.split(".")[0] + ".turn_on"
                             self._command({"action": action, "target": {"entity_id": [back]}, "data": {}})
-                        elif pause:
+                        elif pause:  # BUG-2026-11-24: not in solar mode, "back" would charge from the grid: pause
                             self._command({"action": pause.split(".")[0] + ".turn_off",
                                            "target": {"entity_id": [pause]}, "data": {}})
             self.attached[ch] = now_ev
+
+    def _charger_in_solar_mode(self) -> bool:
+        """BUG-2026-11-24: is the (current car's) charger in its own solar mode? Only then is handing it
+        back to its own mode charging on sun; otherwise it is charging at full power from the grid."""
+        mode = str(self.settings.get(CONF_CHARGER_MODE) or "").strip()
+        if not mode:
+            return False
+        st = self.hass.states.get(mode)
+        raw = self.settings.get(CONF_CHARGER_ECO_VALUES) or "eco_mode"
+        vals = [str(x).strip().lower() for x in (raw if isinstance(raw, list) else str(raw).split(",")) if str(x).strip()]
+        sw = str(self.settings.get(CONF_CHARGER_SOLAR_SWITCH) or "").strip()
+        sw_st = self.hass.states.get(sw) if sw else None
+        return (st is not None and st.state.strip().lower() in vals
+                and (not sw or (sw_st is not None and sw_st.state == "on")))
+
+    def _order_setup(self) -> dict[str, str] | None:
+        """BUG-2026-11-24: HESC switches the charger itself in a fixed order
+        (charger_order.py) when the charger has a start/stop switch and a solar-mode entity with a solar value
+        and an "off" value. Otherwise None: the charger is switched as before."""
+        sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+        mode = str(self.settings.get(CONF_CHARGER_MODE) or "").strip()
+        if not sw or sw.split(".")[0] not in ("switch", "input_boolean") or not mode:
+            return None
+        st = self.hass.states.get(mode)
+        if st is None:
+            return None
+        raw = self.settings.get(CONF_CHARGER_ECO_VALUES) or "eco_mode"
+        vals = [str(x).strip() for x in (raw if isinstance(raw, list) else str(raw).split(",")) if str(x).strip()]
+        on_val, off_val = charger_order.pick_values(st.attributes.get("options"), vals)
+        if not on_val or not off_val:
+            return None
+        return {"sw": sw, "mode": mode, "on": on_val, "off": off_val,
+                "back": str(self.settings.get(CONF_CHARGER_RESUME) or "").strip()}
+
+    def _order_want(self) -> str | None:
+        """BUG-2026-11-24: RUN while HESC charges (grid charging of the plan, solar release of the kickstart), REST
+        otherwise; None when the charger order does not apply (not set up, shadow mode, a car HESC does not control,
+        the car that is not on its shared charger, or a push by hand)."""
+        if not self._order_setup() or self.shadow or not self.car_controlled() or self._away_states():
+            return None
+        flow = self.plan_flow
+        if "hescByHand" in flow:
+            return None
+        inp = self._round_inputs
+        plugged = bool(inp is not None and inp.ev_connected)
+        grid = ((flow.get("hescPlan") or {}).get("charging")) is True
+        release = bool((self.kick_flow.get("hescKick") or {}).get("release"))
+        return charger_order.RUN if plugged and (grid or release) else charger_order.REST
+
+    def _order_drop_contrary_wish(self, want: str) -> None:
+        """BUG-2026-11-24: an open guard wish against the order's want (a resume still being retried while HESC
+        stopped, e.g. "charge now" on and off within 2 minutes) is dropped, or the guard would switch the charger on
+        with the solar mode off: charging from the grid."""
+        wish = self.plan_flow.get("hescGuard")
+        contrary = charger_guard.PAUSE if want == charger_order.RUN else charger_guard.RESUME
+        if wish and wish.get("kind") == contrary:
+            self.plan_flow.pop("hescGuard", None)
+
+    def _run_charger_order(self) -> None:
+        """BUG-2026-11-24 (decision 15:09-15:11): every round, for the car this round works
+        for. HESC charges (grid charging of the plan, or a solar release of the kickstart): solar mode on, then the
+        charger on. Otherwise: solar mode off, then the charger paused - also without a plan. A push by hand in
+        Home Assistant or the app (hescByHand) is left alone until the car is unplugged or the next planned quarter."""
+        order = self._order_setup()
+        flow = self.plan_flow
+        want = self._order_want()
+        if want is None:
+            flow.pop("hescOrder", None)
+            return
+        self._order_drop_contrary_wish(want)
+        inp = self._round_inputs
+        plugged = bool(inp is not None and inp.ev_connected)
+        grid = ((flow.get("hescPlan") or {}).get("charging")) is True
+        release = bool((self.kick_flow.get("hescKick") or {}).get("release"))
+        st = flow.setdefault("hescOrder", {})
+        mode_st = self.hass.states.get(order["mode"])
+        r = self._guard_readings()
+        at_rest = charger_guard.at_rest(r["status"], r["power_w"], r["active_w"], r["house_w"])
+        running = r["power_w"] is not None and r["power_w"] >= r["active_w"] and not charger_guard.is_paused_text(r["status"])
+        # solar mode on only for solar charging (solar release); grid charging (plan,
+        # "charge now"), day and night: solar mode off
+        day = release and not grid
+        s = charger_order.step(st, want=want, now=dt_util.utcnow().timestamp(), mode=mode_st.state if mode_st else None,
+                               on_val=order["on"], off_val=order["off"], plugged=plugged, at_rest=at_rest, running=running,
+                               sw_cmd_at=flow.get("hescSwCmd"), day=day)
+        if s.event:
+            extra = {"reason": "grid charging" if grid else ("solar release" if release else "not charging by HESC"),
+                     "mode": mode_st.state if mode_st else None}
+            if s.event == "order_run":
+                extra["solar_mode"] = bool(st.get("day", True))
+            extra.update(s.detail)
+            self._guard_history(s.event, r, **extra)
+        for what, val in s.commands:
+            if what == "mode":
+                self._command({"action": order["mode"].split(".")[0] + ".select_option",
+                               "target": {"entity_id": [order["mode"]]}, "data": {"option": val}, "order": True})
+            else:
+                self._command({"action": order["sw"].split(".")[0] + ".turn_" + val,
+                               "target": {"entity_id": [order["sw"]]}, "data": {}, "order": True})
+        if s.notify:
+            title, msg = charger_order.notice(want, mode_st.state if mode_st else None,
+                                              charger_order.target_mode(st, order["on"], order["off"]))
+            title = "HESC P1 · " + title
+            self._guard_history("mode_failed", r, want=want, notified=True)
+            self._command({"action": "persistent_notification.create",
+                           "data": {"title": title, "message": msg, "notification_id": "hesc_v4_charger_order"}})
+            for target in [x.strip() for x in str(self.plan.get("notify_services") or "").split(",") if x.strip().startswith("notify.")]:
+                self._command({"action": target, "data": {"title": title, "message": msg, "data": {
+                    "push": {"interruption-level": "time-sensitive"}, "ttl": 0, "priority": "high"}}})
+        if s.event == "mode_confirmed" and st.get("told"):
+            st["told"] = False
+            self._command({"action": "persistent_notification.dismiss", "data": {"notification_id": "hesc_v4_charger_order"}})
 
     def _away_states(self) -> dict[str, dict[str, Any]]:
         """For the car that is not on its (shared) charger: the charger shows "not connected" and 0 W,
@@ -993,7 +1113,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         """v4: "de user kan de laadpaal altijd een zetje geven" (decision 08-11 09:32 / 15:45).
 
         By hand = the charger's start/stop switch went from off to on while HESC did not just switch it
-        itself (no HESC command to the charger in the 3 minutes before): from Home Assistant or from the
+        itself (no HESC command to the charger in the 3 minutes before, and no HESC resume in the LATE_CMD_S = 10 minutes before: the Wallbox cloud carries out a resume late, live test 24-11-2026): from Home Assistant or from the
         charger's own app alike. Charging by itself (Eco) does not switch it on - while the plan holds
         the switch is off - and after a restart HESC sees no switching, only "on": neither counts.
         Kept until the next planned quarter starts (then the plan takes over again), until the switch
@@ -1007,9 +1127,24 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         prev = flow.get("hescSwPrev")
         if cur in ("on", "off"):
             flow["hescSwPrev"] = cur
-        if inp is not None and not inp.ev_connected or cur == "off":
+        # BUG-2026-11-24: the Wallbox starts by itself when the car is plugged in (its
+        # switch goes from off - kept from before the unplug - to on). That is no push by hand: forget the switch
+        # while the car is away (or the switch unavailable), and do not count the first off -> on within
+        # PLUG_IN_GRACE_S after plugging in. A second one (HESC paused it, the user pushes) is by hand again.
+        # Otherwise HESC would let the charger charge from the grid.
+        unplugged = inp is not None and not inp.ev_connected
+        if unplugged or cur not in ("on", "off"):
+            flow.pop("hescSwPrev", None)
+            flow["hescAway"] = True
+        elif flow.pop("hescAway", None):
+            flow["hescPlugAt"] = now
+        just_plugged = now - float(flow.get("hescPlugAt") or 0) < PLUG_IN_GRACE_S
+        if unplugged or cur == "off":
             flow.pop("hescByHand", None)
-        elif prev == "off" and cur == "on" and now - float(flow.get("hescOwnCmd") or 0) > 180:
+        elif just_plugged and (prev is None or prev == "off") and cur == "on":
+            flow.pop("hescPlugAt", None)  # the charger's own start after plugging in: not by hand, only once
+        elif prev == "off" and cur == "on" and now - float(flow.get("hescOwnCmd") or 0) > 180 \
+                and now - float(flow.get("hescOnCmd") or 0) > LATE_CMD_S:
             flow["hescByHand"] = now
         since = flow.get("hescByHand")
         if since is not None:
@@ -1206,9 +1341,11 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         self._part("price and plan templates", self._run_plan_templates)
         view = self._view()
         self._part("charge plan", self._run_charge_plan, view)
+        self._part("charger guard", self._run_charger_guard)
         res = evaluate(view, self.context, self._now_ms())
         self._apply_solar(res)
         self._part("kickstart", self._run_kickstart)
+        self._part("charger order", self._run_charger_order)
         self._part("current control", self._run_current)
         self._part("charging costs", self._run_costs)
         self._part("plug-in reminder", self._plug_reminder)
@@ -1278,6 +1415,10 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         before = self.learn or learn.empty()
         held = self.house_guard.caps.get(self._active) is not None or bool(
             ((self._fleet_over or {}).get("attributes") or {}).get("max_w"))
+        # only measure at full current. Not while the charger is in its solar mode (at night a
+        # charger then stays at its minimum current) and not while its current is set below its maximum: those
+        # sessions kept the plan's charging power low by themselves.
+        held = held or bool(inp is not None and inp.in_solar_mode) or self._current_below_max()
         grid = bool(self.own_flags.get(OWN_FLAGS[0])) or self.charge_now is not None
         self.learn = learn.step(before, now, inp.ev_power_w if inp is not None else None, grid, held,
                                 _float(self.tuning.get("ev_active_w"), 400))
@@ -1333,8 +1474,17 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             cp["attributes"]["no_battery_sensor"] = {**info, "charged_kwh": round(plug_kwh, 2),
                                                      "fills": list(self.fill.get("fills") or [])}
 
+    def _current_below_max(self) -> bool:
+        """The charger's current is set (0.5 A or more) below its maximum: the measured power is not its full power."""
+        ent = str(self.settings.get(CONF_CHARGER_CURRENT) or "").strip()
+        st = self.hass.states.get(ent) if ent else None
+        if st is None:
+            return False
+        cur, hi = _float(st.state, -1), _float((st.attributes or {}).get("max"), -1)
+        return cur >= 0 and hi > 0 and cur < hi - 0.5
+
     def _save_learn(self) -> None:
-        text = json.dumps({"sessions": (self.learn or learn.empty())["sessions"],
+        text = json.dumps({"v": learn.LEARN_V, "sessions": (self.learn or learn.empty())["sessions"],
                            "fills": list((self.fill or {}).get("fills") or [])})
         path = self.learn_path
 
@@ -1356,7 +1506,8 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         saved = await self.hass.async_add_executor_job(read)
         if isinstance(saved, dict):
             with self.as_car(ev):
-                self.learn = learn.clean(saved)
+                # sessions saved before LEARN_V may be measured at 6 A / in the solar mode: start again (estimate)
+                self.learn = learn.clean(saved if saved.get("v") == learn.LEARN_V else {})
                 self.fill = {"fills": [v for v in (saved.get("fills") or []) if isinstance(v, (int, float))][-5:],
                              "plug": None}
 
@@ -1640,8 +1791,12 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         Kept in would_do; sent only with shadow mode off, one after the other in the given order."""
         self.would_do.append(p)
         own = {str(self.settings.get(k) or "").strip() for k in (CONF_CHARGER_START_STOP, CONF_CHARGER_RESUME)}
-        if own & set(((p.get("target") or {}).get("entity_id")) or []):
+        held = bool(self._order_setup()) and not p.get("order") and not p.get("guard_retry")  # BUG-2026-11-24: not sent
+        if own & set(((p.get("target") or {}).get("entity_id")) or []) and not held:
             self.plan_flow["hescOwnCmd"] = dt_util.now().timestamp()  # v4 08-11: HESC switched the charger itself
+            svc_ = str(p.get("action") or p.get("path") or "").replace("/", ".").split(".")[-1]
+            if svc_ in ("turn_on", "press"):
+                self.plan_flow["hescOnCmd"] = self.plan_flow["hescOwnCmd"]  # 24-11-2026: a resume can arrive late (LATE_CMD_S)
         if (self.shadow or not self.car_controlled()) and not p.get("restore_own_change"):
             return  # rc3: only "put HESC's own change back" (current.py) passes in shadow mode
         if "path" in p:  # {"protocol": "http", "method": "post", "path": "/api/services/<d>/<s>", "data": ...}
@@ -1686,7 +1841,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         # hard rule (decision 30-10-2026): never an installer or house setting (safety.py)
         currents = [str((ch or {}).get(CONF_CHARGER_CURRENT) or "")
                     for ch in (model.ensure_nested(self.config_entry.options or self.config_entry.data)["chargers"] or {}).values()]
-        kept, refused = safety.allowed_targets(dom, kept, currents)
+        kept, refused = safety.allowed_targets(dom, kept, currents, hesc_ids.own_ids(self.hass))
         if refused:
             _LOGGER.warning("HESC v4 never writes installer or house settings: %s.%s on %s refused", dom, svc, ", ".join(refused))
             if not kept:
@@ -1698,6 +1853,21 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 kept = [e for e in kept if e != HPVC_REQUEST]
                 if not kept:
                     return
+        order = self._order_setup()
+        if order and not p.get("order") and not p.get("guard_retry"):
+            # BUG-2026-11-24: only the charger order switches the charger (solar mode,
+            # start/stop switch, "resume schedule"): the plan, the kickstart and the cable swap only say what they
+            # want (charging by HESC or not) and charger_order.py does it in the fixed order with read-back.
+            mine = {order["mode"], order["sw"], order["back"]} - {""}
+            if mine & set(kept):
+                kept = [e for e in kept if e not in mine]
+                if not kept:
+                    return
+        if self._guard_intercept(dom, svc, kept, p):
+            return  # 13-11-2026: the charger is already there (or the same wish is being retried)
+        sw_ = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+        if svc in ("turn_on", "turn_off") and sw_ and sw_ in (kept or []):
+            self.plan_flow["hescSwCmd"] = dt_util.now().timestamp()  # really sent; charger_order waits SETTLE_S after it
         self._commands.append((dom, svc, data, {"entity_id": kept} if kept else None))
         if not self._sending:
             self._sending = True
@@ -1714,8 +1884,141 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                         await self.hass.services.async_call(dom, svc, data, blocking=True, target=target)
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("HESC v4 could not call %s.%s %s: %s", dom, svc, target or "", err or type(err).__name__)
+                    for eid in ((target or {}).get("entity_id") or []):
+                        e = self._cmd_errors.setdefault(eid, {"n": 0})
+                        e["n"] += 1
+                        e["last"] = str(err or type(err).__name__)[:120]
+                        e["at"] = dt_util.utcnow().timestamp()
         finally:
             self._sending = False
+
+    # ---- 13-11-2026: charger guard (charger_guard.py) ---------------------------------
+    def _guard_readings(self) -> dict[str, Any]:
+        """What the guard looks at for the car this round works for: the charger's status description, its
+        REAL charging power (not the view's: a paused charger is shown as 0 W there), its start/stop switch
+        and what the house uses (grid import + solar)."""
+        cfg = self.settings
+
+        def state(key: str) -> Any:
+            eid = str(cfg.get(key) or "").strip()
+            return self.hass.states.get(eid) if eid else None
+
+        status, sw = state(CONF_EV_CONNECTED), state(CONF_CHARGER_START_STOP)
+        power = self._num_state(str(cfg.get(CONF_EV_POWER) or "").strip())
+        grid = getattr(self.data, "grid_w", None) if self.data is not None else None
+        pv = getattr(self.data, "pv_w", None) if self.data is not None else None
+        return {"status": status.state if status is not None else None, "power_w": power,
+                "switch_state": sw.state if sw is not None else None,
+                "active_w": _float(self.tuning.get("ev_active_w"), 400),
+                "house_w": None if grid is None else grid + max(pv or 0, 0)}
+
+    def _guard_intercept(self, dom: str, svc: str, kept: list[str], p: dict[str, Any]) -> bool:
+        """A pause (start/stop switch off) or resume (switch on, resume button) of the charger: opens a wish for
+        the guard, and says True when no command is needed (the charger is already there, or the wish is
+        already being retried by the guard). Everything else passes."""
+        if p.get("guard_retry"):
+            return False
+        sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+        back = str(self.settings.get(CONF_CHARGER_RESUME) or "").strip()
+        switchable = bool(sw) and sw.split(".")[0] in ("switch", "input_boolean")
+        flow = self.plan_flow
+        wish = flow.get("hescGuard")
+        if switchable and sw in kept and svc in ("turn_off", "turn_on"):
+            kind = charger_guard.PAUSE if svc == "turn_off" else charger_guard.RESUME
+        elif back and back in kept and (dom == "button" or svc in ("turn_on", "press")):
+            # the charger goes back to its own (solar) mode: HESC no longer asks for a pause. Whether a
+            # charger in its own mode runs depends on the sun, so there is nothing to check for this one.
+            if wish and wish.get("kind") == charger_guard.PAUSE:
+                r = self._guard_readings()
+                if wish.get("told") is None and not charger_guard.at_rest(r["status"], r["power_w"], r["active_w"], r["house_w"]):
+                    self._guard_notify(wish, r)  # the pause never worked: tell now (once), before the wish is dropped
+                flow.pop("hescGuard", None)
+            return False
+        else:
+            return False
+        r = self._guard_readings()
+        if kind == charger_guard.PAUSE and charger_guard.at_rest(r["status"], r["power_w"], r["active_w"], r["house_w"]):
+            flow.pop("hescGuard", None)
+            self._guard_history("pause_skipped", r, reason="charger already at rest")
+            return True
+        if kind == charger_guard.RESUME and r["power_w"] is not None and r["power_w"] >= r["active_w"] \
+                and not charger_guard.is_paused_text(r["status"]):  # really charging; a switch that only reads "on" still gets the command
+            flow.pop("hescGuard", None)
+            self._guard_history("resume_skipped", r, reason="charger already running")
+            return True
+        if wish and wish.get("kind") == kind:
+            return True  # the same wish is open: the guard retries it on its own pace (a count of the caller is not a failure)
+        flow["hescGuard"] = charger_guard.new_wish(kind, dt_util.utcnow().timestamp())
+        self._cmd_errors.pop(sw, None)
+        return False
+
+    def _guard_history(self, event: str, r: dict[str, Any], **extra: Any) -> None:
+        rec = {"ts": iso(self._now_ms()), "type": "charge_plan", "shadow": False, "event": event, **extra,
+               "chg": {"sw": r.get("switch_state"), "status": r.get("status"), "ev_w": r.get("power_w")}}
+        self._history([{"payload": js_json(rec)}])
+
+    def _guard_notify(self, wish: dict[str, Any], r: dict[str, Any]) -> None:
+        """Push (same route as the plan's notifications: the phones of this car, time-sensitive, plus a
+        notification inside Home Assistant) with what is wrong."""
+        sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+        err = (self._cmd_errors.get(sw) or {}).get("last")
+        title, msg = charger_guard.notice(wish["kind"], tries=wish.get("tries", 1), power_w=r["power_w"],
+                                          status=r["status"], error=err)
+        title = "HESC P1 · " + title
+        self._guard_history("pause_failed" if wish["kind"] == charger_guard.PAUSE else "resume_failed", r,
+                            attempts=wish.get("tries"), notified=True, error=err)
+        self._command({"action": "persistent_notification.create",
+                       "data": {"title": title, "message": msg, "notification_id": "hesc_v4_charger_guard"}})
+        for target in [x.strip() for x in str(self.plan.get("notify_services") or "").split(",") if x.strip().startswith("notify.")]:
+            self._command({"action": target, "data": {"title": title, "message": msg, "data": {
+                "push": {"interruption-level": "time-sensitive"}, "ttl": 0, "priority": "high"}}})
+
+    def _run_charger_guard(self) -> None:
+        """Every round, for the car this round works for: follow an open pause/resume wish (charger_guard.step)."""
+        flow = self.plan_flow
+        wish = flow.get("hescGuard")
+        if not wish or self.shadow or not self.car_controlled():
+            if wish and (self.shadow or not self.car_controlled()):
+                flow.pop("hescGuard", None)
+            return
+        inp = self._round_inputs
+        if inp is not None and not inp.ev_connected:
+            flow.pop("hescGuard", None)  # unplugged: nothing to pause or resume any more
+            return
+        want = self._order_want()  # BUG-2026-11-24: the plan of this round already ran; drop a wish against it
+        if want is not None:
+            self._order_drop_contrary_wish(want)
+            wish = flow.get("hescGuard")
+            if not wish:
+                return
+        if wish.get("kind") == charger_guard.PAUSE and "hescByHand" in flow:
+            flow.pop("hescGuard", None)  # somebody switched it on by hand: not HESC's wish any more
+            return
+        r = self._guard_readings()
+        fast = (want == charger_order.REST and wish.get("kind") == charger_guard.PAUSE) or \
+            (want == charger_order.RUN and wish.get("kind") == charger_guard.RESUME)  # the order wants it, keep trying every round
+        s = charger_guard.step(wish, dt_util.utcnow().timestamp(), status=r["status"], power_w=r["power_w"],
+                               active_w=r["active_w"], switch_state=r["switch_state"], house_w=r["house_w"],
+                               keep_fast=fast)
+        if s.action == "done":
+            flow.pop("hescGuard", None)
+            self._guard_history(s.event or "guard_done", r, **(s.detail or {}))
+            if wish.get("told") is not None:  # it told that something was wrong and now it is right: take the notice away
+                self._command({"action": "persistent_notification.dismiss", "data": {"notification_id": "hesc_v4_charger_guard"}})
+        elif s.action == "retry":
+            self._guard_history(s.event or "guard_retry", r, **(s.detail or {}))
+            sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+            if sw:
+                svc = "turn_off" if wish["kind"] == charger_guard.PAUSE else "turn_on"
+                self._command({"action": sw.split(".")[0] + "." + svc, "target": {"entity_id": [sw]}, "data": {},
+                               "guard_retry": True})
+        elif s.action == "notify":
+            self._guard_notify(wish, r)
+            sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
+            if sw:  # and one more try with the notification
+                svc = "turn_off" if wish["kind"] == charger_guard.PAUSE else "turn_on"
+                self._command({"action": sw.split(".")[0] + "." + svc, "target": {"entity_id": [sw]}, "data": {},
+                               "guard_retry": True})
 
     def _save_flags(self) -> None:
         text = json.dumps(self.own_flags)
@@ -1996,8 +2299,29 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         with self.as_car(ev):
             self.costs = costs.load(text)
 
+    def _outside_inputs(self) -> dict[str, Any] | None:
+        """13-11-2026: what costs.run needs to keep charging outside the plan apart: the charger's real power
+        (the view shows 0 W for a paused charger) and whether HESC itself grid-charges (plan quarter, charge
+        now). None in shadow mode, for a car HESC does not control and for a car that is not on its charger:
+        there "outside the plan" says nothing."""
+        if self.shadow or not self.car_controlled() or self._away_states():
+            return None
+        eid = str(self.settings.get(CONF_EV_POWER) or "").strip()
+        status = self.hass.states.get(str(self.settings.get(CONF_EV_CONNECTED) or "").strip())
+        released = bool(self.own_flags.get(OWN_FLAGS[0])) or self.charge_now is not None
+        # HESC's own solar release (HPVC request up to the EV charging) is HESC's too: IDLE is the only state without
+        released = released or (self.last_result is not None and self.last_result.runtime.get("state") not in (None, "IDLE"))
+        now = self._now_ms()
+        if released:
+            self.costs_context["relAt"] = now
+        elif now - (self.costs_context.get("relAt") or 0) < 150_000:
+            released = True  # a pause at the end of a planned quarter takes 1-2 minutes: that is still the plan's
+        return {"ev_raw_w": self._num_state(eid) if eid else None, "released": released,
+                "paused_status": status is not None and charger_guard.is_paused_text(status.state)}
+
     def _run_costs(self) -> None:
-        r = costs.run(self._view(), self.costs, self.costs_context, self._now_ms(), self.hass.config.time_zone)
+        r = costs.run(self._view(), self.costs, self.costs_context, self._now_ms(), self.hass.config.time_zone,
+                      self._outside_inputs())
         self.costs_context = r.context
         if not r.ran:
             return

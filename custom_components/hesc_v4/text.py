@@ -59,3 +59,13 @@ class EvNameText(HescEntity, TextEntity):
     async def async_set_value(self, value: str) -> None:
         self.coordinator.store_ev(self._ev, {model.EV_NAME: value.strip() or self._ev.upper()})
         self.async_write_ha_state()
+
+
+# HESC's contract settings (shared codebase with Batterijplan Pro)
+from . import contract_entities as _ce  # noqa: E402
+_hesc_setup_before_contract = async_setup_entry
+
+
+async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
+    await _hesc_setup_before_contract(hass, entry, async_add_entities)
+    _ce.add_platform(hass, entry, async_add_entities, "text")

@@ -151,12 +151,14 @@ class HescV4FirstStart extends HTMLElement {
   getCardSize() { return 8; }
   getGridOptions() { return { columns: "full", rows: "auto" }; }
 
-  set hass(hass) {
+  set hass(raw) {
+    const hass = window.hescHass ? window.hescHass(raw) : raw;  // HESC's own entities under another id (hesc-ids.js)
     const first = !this._hass;
     this._hass = hass;
     const st = hass.states["sensor.hesc_v4_setup"];
-    // the sensor is a hint (it can still be "unknown" right after installing); hesc_v4/setup/find has the truth
-    const done = !st || st.attributes.setup_done === true || (this._find && this._find.setup_done === true);
+    // Done only when something says so. The sensor is a hint (it can still be "unknown" right after installing, or have another
+    // id than expected); hesc_v4/setup/find has the truth. A missing sensor is never read as "done".
+    const done = !!(st && st.attributes && st.attributes.setup_done === true) || !!(this._find && this._find.setup_done === true);
     if (this._config && (this._config.add || this._config.redo)) this._force = true; // redo: 11-11-2026, run the first start again
     if (done && !this._force) { if (this.style.display !== "none") { this.style.display = "none"; if (this.shadowRoot) this.shadowRoot.innerHTML = ""; } return; }
     this.style.display = "";

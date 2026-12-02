@@ -56,7 +56,7 @@
           "solar_today_sensor": "Niet verplicht. Solcast (attribuut detailedForecast) of Open-Meteo Solar Forecast (attribuut watts).",
           "solar_tomorrow_sensor": "Niet verplicht.",
           "irradiance_sensor": "W/m², of een luxmeter (lx wordt omgerekend, ongeveer 120 lx per W/m²); nodig als het weerstation gebruikt wordt.",
-          "forecast_now_sensor": "Niet verplicht. Laat leeg als je geen zonverwachting hebt: HESC plant dan op prijzen en laadt op gemeten zon.",
+          "forecast_now_sensor": "Niet verplicht. Heb je geen zonverwachting, laat dan alle velden voor de verwachting leeg: HESC plant dan op prijzen en laadt op gemeten zon. Koos je wel een verwachting voor vandaag, kies deze dan ook; anders geeft HESC het laden op zon niet vrij bij een laadpaal waarvan HESC de zonnestand schakelt. Met thuisbatterij heeft zo'n paal ook de verwachting voor vandaag nodig.",
           "grid_power_l1_sensor": "Niet verplicht, voor het fase-advies: het netvermogen per fase van je meter (W of kW, netto). Het plus- of minteken zoekt HESC zelf uit.",
           "grid_power_l2_sensor": "Niet verplicht, zie fase 1.",
           "grid_power_l3_sensor": "Niet verplicht, zie fase 1."
@@ -322,6 +322,9 @@
       },
       "car_setup": {
         "name": "Instelscherm"
+      },
+      "contract_bron": {
+        "name": "Contractbron"
       }
     },
     "binary_sensor": {
@@ -435,6 +438,9 @@
       "kick_enabled": {
         "name": "Thuisbatterij en auto (kickstart)"
       },
+      "sun_charging": {
+        "name": "Laden op zon"
+      },
       "costs_all_in": {
         "name": "Kosten: prijs is all-in"
       },
@@ -494,6 +500,33 @@
       },
       "car_controlled": {
         "name": "HESC stuurt deze auto"
+      },
+      "contract_bonus_auto": {
+        "name": "Bonus overdag: zonsopkomst tot zonsondergang (automatisch)"
+      },
+      "contract_vlaanderen": {
+        "name": "Vlaams capaciteitstarief"
+      },
+      "contract_bonus_aan": {
+        "name": "Terugleverbonus in procent: aan"
+      },
+      "contract_bonus_alleen_positief": {
+        "name": "Bonus alleen bij een positieve basis"
+      },
+      "contract_bonus_ook_batterij": {
+        "name": "Bonus ook voor stroom uit de batterij"
+      },
+      "contract_teruglever_bodem_aan": {
+        "name": "Bodem op de terugleverprijs: aan"
+      },
+      "contract_eeg_geen_bij_negatief": {
+        "name": "Geen vergoeding bij een negatieve marktprijs (nieuwe installaties)"
+      },
+      "contract_nettarief_aan": {
+        "name": "Tijdsafhankelijk nettarief: aan"
+      },
+      "contract_alles_tonen": {
+        "name": "Toon elk onderdeel van het contract"
       }
     },
     "number": {
@@ -537,7 +570,7 @@
         "name": "Auto vol bij accustand"
       },
       "plan_opportunity_price": {
-        "name": "Laadplan: prijs voor een goedkope kans"
+        "name": "Laadplan: prijs voor een goedkope kans (all-in)"
       },
       "min_charge_soc": {
         "name": "Minimale accustand"
@@ -592,6 +625,90 @@
       },
       "house_amps": {
         "name": "Huisaansluiting: ampère per fase"
+      },
+      "contract_prijs_vast": {
+        "name": "Prijs per kWh"
+      },
+      "contract_prijs_dag": {
+        "name": "Normaaltarief per kWh"
+      },
+      "contract_prijs_nacht": {
+        "name": "Daltarief per kWh"
+      },
+      "contract_terugleverprijs_vast": {
+        "name": "Terugleververgoeding (EUR/kWh)"
+      },
+      "contract_btw": {
+        "name": "BTW"
+      },
+      "contract_opslag": {
+        "name": "Inkoopopslag leverancier per kWh excl. BTW"
+      },
+      "contract_energiebelasting": {
+        "name": "Energiebelasting per kWh excl. BTW (0 = zit al in de prijs)"
+      },
+      "contract_teruglever_opslag_pct": {
+        "name": "Teruglevering = marktprijs plus een percentage (%, 0 = geen)"
+      },
+      "contract_teruglever_toeslag": {
+        "name": "Teruglevertoeslag (EUR/kWh)"
+      },
+      "contract_teruglever_bonus": {
+        "name": "Bonus teruglevering overdag"
+      },
+      "contract_bonus_van": {
+        "name": "Overdag vanaf (uur)"
+      },
+      "contract_bonus_tot": {
+        "name": "Overdag tot (uur)"
+      },
+      "contract_teruglever_vast": {
+        "name": "Vast terugleveringstarief, alleen Duitsland (EUR/kWh)"
+      },
+      "contract_teruglever_maandindex": {
+        "name": "Maandindex voor teruglevering (EUR/kWh)"
+      },
+      "contract_toeslag_trap_kwh": {
+        "name": "Toeslag geldt tot zoveel teruglevering per jaar (kWh, 0 = een toeslag)"
+      },
+      "contract_toeslag_boven": {
+        "name": "Toeslag daarboven (EUR/kWh, negatief = kosten)"
+      },
+      "contract_bonus_max_kwh": {
+        "name": "Bonus tot zoveel teruglevering per jaar (kWh, 0 = geen plafond)"
+      },
+      "contract_bonus_max_basis": {
+        "name": "Bonus over de basis tot hoogstens (EUR/kWh, 0 = geen maximum)"
+      },
+      "contract_teruglever_bodem": {
+        "name": "Terugleverprijs nooit lager dan (EUR/kWh, 0 = nooit negatief)"
+      },
+      "contract_teruglever_beginstand_kwh": {
+        "name": "Dit jaar al teruggeleverd (kWh)"
+      },
+      "contract_nettarief_hoog": {
+        "name": "Nettarief binnen de uren (EUR/kWh excl. btw)"
+      },
+      "contract_nettarief_laag": {
+        "name": "Nettarief buiten de uren (EUR/kWh excl. btw)"
+      },
+      "contract_nettarief_van": {
+        "name": "Nettarief-uren: van (uur)"
+      },
+      "contract_nettarief_tot": {
+        "name": "Nettarief-uren: tot (uur)"
+      },
+      "contract_vaste_kosten_maand": {
+        "name": "Vaste vergoeding per maand (EUR, alleen getoond)"
+      },
+      "contract_invoedgrens_pct": {
+        "name": "Invoedgrens (% van het piekvermogen van de panelen)"
+      },
+      "contract_zon_kwp": {
+        "name": "Piekvermogen van de panelen (kWp)"
+      },
+      "contract_capaciteitstarief": {
+        "name": "Capaciteitstarief (EUR/kW/jaar)"
       }
     },
     "select": {
@@ -742,6 +859,66 @@
           "pink": "Roze",
           "copper": "Koper"
         }
+      },
+      "contract_contract_soort": {
+        "name": "Contract",
+        "state": {
+          "vast": "Vast",
+          "dynamisch": "Dynamisch"
+        }
+      },
+      "contract_tarief": {
+        "name": "Tarief",
+        "state": {
+          "enkel": "Enkel tarief",
+          "dubbel": "Dubbel tarief (normaal / dal)"
+        }
+      },
+      "contract_prijs_basis": {
+        "name": "Wat de prijs bevat",
+        "state": {
+          "excl": "Exclusief BTW",
+          "incl": "Inclusief BTW",
+          "all-in": "All-in (alles inbegrepen)"
+        }
+      },
+      "contract_prijs_land": {
+        "name": "Land (prijzen en daluren)",
+        "state": {
+          "auto": "Automatisch (uit Home Assistant)",
+          "nl": "Nederland",
+          "be": "België",
+          "de": "Duitsland",
+          "at": "Oostenrijk",
+          "fr": "Frankrijk",
+          "es": "Spanje",
+          "fi": "Finland"
+        }
+      },
+      "contract_vast_soort": {
+        "name": "Vast contract: soort",
+        "state": {
+          "vast": "Vast (een prijs voor de looptijd)",
+          "variabel": "Variabel (de leverancier past de prijs aan)"
+        }
+      },
+      "contract_teruglever_basis": {
+        "name": "Teruglevering: waarover je betaald wordt",
+        "state": {
+          "automatisch": "Automatisch (volgt je land)",
+          "markt": "Marktprijs",
+          "markt_opslag": "Marktprijs plus toeslag",
+          "vast": "Vast bedrag",
+          "maandindex": "Maandindex",
+          "afname_zonder_eb": "Afnameprijs zonder energiebelasting"
+        }
+      },
+      "contract_bonus_jaar": {
+        "name": "Het jaar van dat plafond",
+        "state": {
+          "kalender": "Kalenderjaar",
+          "contract": "Contractjaar"
+        }
       }
     },
     "text": {
@@ -765,6 +942,12 @@
       },
       "car_plug_sensor": {
         "name": "Eigen sensor stekker in van de auto"
+      },
+      "contract_contract_start": {
+        "name": "Ingangsdatum energiecontract (DD-MM-JJJJ, leeg = onbekend)"
+      },
+      "contract_leverancier": {
+        "name": "Energieleverancier (alleen ter info)"
       }
     }
   },

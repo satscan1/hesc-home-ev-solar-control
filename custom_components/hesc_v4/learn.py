@@ -23,6 +23,9 @@ from statistics import median
 from typing import Any, Final
 
 SESSIONS_KEPT: Final = 5
+# 2: sessions only at full current and not in the charger's solar mode. Sessions saved before
+# (without "v": 2) are dropped once, so the plan starts again from the first estimate (3 x 16 A = 11 kW here).
+LEARN_V: Final = 2
 MIN_SESSION: Final = timedelta(minutes=15)
 CAR_MAX_A: Final = 16.0  # most cars charge with at most 16 A per phase
 VOLT: Final = 230.0

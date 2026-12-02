@@ -17,13 +17,16 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from .charger_guard import PAUSED_WORDS
 from .fleet import ENTITY as FLEET
 from .inputs import js_parse_float
 from .jscompat import UNDEFINED, iso, js_json, js_number_str, js_round, js_to_fixed
 from .price_forecast import date_parse
+from . import contract_price as cp  # contract price (21-11-2026)
 
 BAD = ("unknown", "unavailable", "none", "")
 MARGIN = 3
+OUTSIDE_WARN_MIN = 5  # BUG-2026-11-24: minutes of charging outside the plan before the push
 _BINARY = re.compile(r"^(binary_sensor|switch|input_boolean)\.")
 _WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 _OFF_DEFAULT = "off,disconnected,ready,available,no_ev_connected,unplugged,not_connected,no car,idle,ev disconnected"
@@ -158,6 +161,13 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
     ev_charging = ev_pow is not None and ev_pow > (_num(st("input_number.hesc_ev_active_w")) or 400)
     fc_caut = _num(attr(C["fcNow"], C["fcAttr"]) if C["fcAttr"] else st(C["fcNow"])) if C["fcNow"] else None
     sun_go = st("sun.sun") == "above_horizon" and fc_caut is not None and fc_caut >= C["pStart"]
+    # BUG-2026-11-24: the charger only charges on sun when it IS in its own solar mode (the mode entity
+    # on an eco value, and the solar switch on when there is one). With the solar mode off (Wallbox "solar charging" off)
+    # switching it on, or pressing "resume schedule", is charging at full power from the grid: never outside the plan.
+    # So sun only lifts the plan's pause, resumes a paused charger or hands the charger back while it is in solar mode.
+    solar_sw = txt("input_text.hesc_charger_solar_switch_entity")
+    in_solar = bool(C["modeEnt"]) and low(st(C["modeEnt"])) in C["ecoVals"] and (not solar_sw or on(solar_sw))
+    sun_go = sun_go and in_solar
 
     P: Any = {}
     raw = attr("sensor.hesc_charge_plan", "plan")
@@ -201,6 +211,8 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             price = _num(_get(r, "value"))
             break
 
+    if price is not None:  # 21-11-2026: what the user really pays
+        price = cp.allin_or_raw(price, now)
     in_planned = any(now >= t and now < t + 15 * 60000 for t in planned)
     # v4, decision 08-11-2026 09:32 ("de planning moet leidend zijn"): while a plan runs (rhythm, this
     # time only, charge now) HESC keeps a charger with a start/stop switch paused between the planned
@@ -217,7 +229,9 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
                   and _le(left_min, need_min + C["marginMin"]))
     chance = C["oppOn"] and price is not None and C["oppPrice"] is not None and price <= C["oppPrice"]
     sun_covers, sun_kwh, need_chance = False, 0.0, 0.0
-    if chance and soc is not None:
+    # "Charge on sun" off while HESC switches the solar mode: the sun covers nothing
+    sun_off = st("input_boolean.hesc_sun_charging") == "off" and on("input_boolean.hesc_charger_mode_by_hesc")
+    if chance and soc is not None and not sun_off:
         def day_key(t: float) -> str:
             return datetime.fromtimestamp(t / 1000, tz).strftime("%Y-%m-%d")
         tgt = eff_goal
@@ -239,6 +253,10 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
     final_min = _num(st("input_number.hesc_plan_final_check_min"))
     final_win = (plan_active and deadline is not None and _gt(left_min, 0) and final_min is not None and final_min > 0
                  and _le(left_min, final_min))
+    # BUG-2026-11-24: right after a restart the plan can pick today's quarters because tomorrow's
+    # prices and HESC's price forecast are not there yet; 30 s later it moved to the night. Only start a planned quarter when the
+    # plan's prices reach its ready-by time or the forecast fills the gap; the safety net and the final check still start.
+    prices_unsure = plan_active and P.get("prices_complete") is False and not _truthy(P.get("forecast_until"))
     want, why = False, ""
     if C["method"] == "Off":
         why = "Grid charging not set up (Settings → Charge plan)"
@@ -253,6 +271,8 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             why = "Within " + _s(MARGIN) + "% of goal (" + _s(js_round(soc)) + "%, charges below " + _s(eff_goal - MARGIN) + "%)"
         else:
             why = "Goal reached (" + _s(js_round(soc)) + "%)"
+    elif plan_active and in_planned and prices_unsure and not safety_net and not final_win:
+        why = "Waiting for prices up to the ready-by time (planned quarter not started)"
     elif plan_active and in_planned:
         want, why = True, "Planned quarter"
     elif safety_net:
@@ -284,7 +304,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             t = a
             while t < b:
                 if t + 15 * 60000 > now and t < X["min"]["deadline"]:
-                    slots.append({"t": t, "v": v})
+                    slots.append({"t": t, "v": cp.allin_or_raw(v, t)})  # 21-11-2026: contract price
                 t += 15 * 60000
         slots.sort(key=lambda x: (x["v"], x["t"]))
         chosen = slots[:q]
@@ -375,6 +395,9 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
         if C["shadow"]:
             return
         if can_park and plan_holds:  # v4 08-11: paused until the next planned quarter, not back to solar
+            msgs2.append(_act(sw_dom + ".turn_off", C["startStop"]))
+            X["park"] = hold_park()
+        elif can_park and not in_solar:  # BUG-2026-11-24: not in solar mode: stay paused
             msgs2.append(_act(sw_dom + ".turn_off", C["startStop"]))
             X["park"] = hold_park()
         elif can_park and C["solarBack"]:
@@ -495,6 +518,11 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
 
     if _truthy(X.get("park")) and not _truthy(X.get("charging")) and can_park and not C["shadow"]:
         pk = X["park"]
+        if _truthy(pk.get("solar")) and not _truthy(pk.get("backDone")) and now >= pk["backAt"] and not in_solar:
+            # BUG-2026-11-24: "resume schedule" with the solar mode off = full power from the grid
+            # Stay paused; HESC pauses again when it comes on by itself while a plan holds.
+            pk.update({"solar": False, "hold": True, "backDone": True, "confirmed": False, "tries": 1, "nextCheck": now + 30 * 60000})
+            hist({"event": "stay_paused", "reason": "grid charging done, charger not in solar mode: stays paused", "soc": soc, "goal": goal})
         if _truthy(pk.get("solar")) and not _truthy(pk.get("backDone")) and now >= pk["backAt"]:
             still_on = ev_charging or st(C["startStop"]) == "on"
             if still_on and (pk.get("offTries") or 0) < 3:
@@ -511,10 +539,17 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
                 pk["confirmed"] = True
                 hist({"event": "charger_to_solar", "reason": "grid charging done, charger back to its own (solar) mode", "soc": soc, "goal": goal})
         sw_state = st(C["startStop"])
+        # 13-11-2026 (charger_guard.py): a charger whose status says paused IS paused, also when its switch (the Wallbox
+        # API) still reads "on": that is no refused pause. Whether the car really stops is the guard's check.
+        if sw_state == "on" and C["evConn"] and any(w in low(st(C["evConn"])) for w in PAUSED_WORDS):
+            sw_state = "off"
         park_goal = goal if (plan_active and goal is not None) else C["fullSoc"]
         if _truthy(pk.get("hold")) and not plan_holds and not sun_go and ev_conn:
             # v4 08-11: the plan no longer holds (ended): the charger goes back to its own mode
-            if C["solarBack"]:
+            if not in_solar:  # BUG-2026-11-24: no solar mode: stays paused, HESC lets go of it
+                pk.update({"hold": False, "confirmed": True, "nextCheck": now + 1e12})
+                hist({"event": "stay_paused", "reason": "plan ended, charger not in solar mode: stays paused", "soc": soc, "goal": goal})
+            elif C["solarBack"]:
                 pk.update({"hold": False, "solar": True, "backAt": now, "backDone": False, "offTries": 0})
             else:
                 resume_charger("Plan ended")
@@ -540,12 +575,15 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             if _truthy(pk.get("solar")):
                 hist({"event": "park_ended", "reason": "EV unplugged"})
                 X["park"] = None
+            elif not in_solar:  # BUG-2026-11-24: on again = the next plug-in charges at full power from the grid
+                hist({"event": "park_ended", "reason": "EV unplugged, charger stays paused (not in solar mode)"})
+                X["park"] = None
             else:
                 resume_charger("EV unplugged")
         elif sun_go and not _truthy(pk.get("solar")):
             resume_charger("Enough sun to start solar charging")
         elif soc is not None and soc < park_goal - MARGIN and not (plan_active and any(t + 15 * 60000 > now for t in planned)) \
-                and not fleet_busy and not (pk.get("hold") and plan_holds):  # v4: the grid top-up waits for a quarter the other car does not have
+                and not fleet_busy and not (pk.get("hold") and plan_holds) and chance and not sun_covers:  # BUG-2026-11-24: only cheap  # v4: the grid top-up waits for a quarter the other car does not have
             resume_charger("EV more than " + _s(MARGIN) + "% below " + _s(park_goal) + "%")
         elif now >= pk["nextCheck"]:
             if sw_state == "off":
@@ -566,6 +604,23 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
         elif _truthy(pk) and not _truthy(X.get("charging")):
             why += (" · pause refused 3x (charger stays as it is)" if _truthy(pk.get("failed"))
                     else " · charger paused by HESC (on again with sun, below " + _s(park_goal - MARGIN) + "% or a plan)")
+    # BUG-2026-11-24: the charger charges outside the plan (not HESC's grid charging, not a
+    # planned quarter, not by hand, not in its own solar mode) = charging at full power from the grid. Status line at
+    # once; after OUTSIDE_WARN_MIN minutes still charging one push (P1), again when it starts anew. HESC's pause of it
+    # (plan_hold) and the charger guard's retries go on as before; this only makes it visible.
+    outside = (ev_charging and not _truthy(X.get("charging")) and not in_planned and not by_hand and not in_solar)
+    if outside:
+        X["outsideSince"] = X.get("outsideSince") or now
+        why = "Charger charges outside the plan (from the grid) · " + why
+        if now - X["outsideSince"] >= OUTSIDE_WARN_MIN * 60000 and not _truthy(X.get("outsideWarned")):
+            X["outsideWarned"] = True
+            notify("EV charges outside the plan",
+                   "The charger charges " + _s(js_round(ev_pow or 0)) + " W from the grid outside the plan (not by hand, "
+                   "not in solar mode). " + ("HESC tries to pause it." if (plan_holds or on("input_boolean.hesc_charger_mode_by_hesc")) else "No plan holds it: HESC does not pause it.")
+                   + " Check the charger and the car.", 1, {"goal": goal})
+            hist({"event": "charging_outside_plan", "ev_w": ev_pow, "soc": soc, "goal": goal, "notified": True})
+    elif not ev_charging:
+        X["outsideSince"], X["outsideWarned"] = None, False
     rs = X.get("resume")
     if _truthy(rs) and not C["shadow"] and now >= rs["nextCheck"]:
         if st(C["startStop"]) == "on":

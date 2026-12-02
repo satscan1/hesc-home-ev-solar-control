@@ -39,9 +39,8 @@ MARGIN = 3
 PAUSE_MIN, PAUSE_SETTLE, PAUSE_MAX = 30000, 15000, 180000
 RESUME_RETRY_S = 180
 # Start command: second try / give up when the charger's power still shows nothing. v2 used 30 s / 120 s, but the
-# Wallbox cloud integration showed the charge in HA only after more than 2 minutes (practice test 15-10-2026: app
-# "manual charging" at ~11:52, HA at ~11:53, HESC gave up at 11:52:36). Hence 90 s / 240 s; since 3.0.0 the
-# give-up is 360 s (practice test 19-10-2026: the charge showed in HA only after ~4 minutes).
+# some cloud chargers show the charge in HA only after several minutes. Hence 90 s / 240 s; since 3.0.0 the give-up is
+# 360 s.
 START_RETRY_S, START_FAIL_S = 90, 360
 STATUS_EVERY = 15 * 60000  # v2.0.1-dev2: numbers-only status changes at most this often
 
@@ -168,6 +167,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
     pws = [v for v in (num(st(i)) for i in C["pwIds"]) if v is not None]
     home_w = sum(pws) if pws else None
     home_need = None if home_soc is None else max(0, 100 - home_soc) / 100 * C["kwh"]
+    has_bat = bool(C["socIds"] or C["pwIds"]) or C["kwh"] > 0  # half set up counts as a home battery
 
     # sun left today
     fc_key = {"estimate": "pv_estimate", "estimate10": "pv_estimate10", "estimate90": "pv_estimate90"}.get(C["fcAttr"], "pv_estimate10")
@@ -249,12 +249,110 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
     else:
         K["evSince"] = None
 
+    # BUG-2026-11-24 (decision 15:09-15:11): "zonneladen gebeurt ALLEEN via HESC". When HESC
+    # switches the charger's solar mode itself (charger_order.py), the kickstart becomes the solar release: it only
+    # decides whether HESC charges on sun now (K["release"]) and sends nothing to the charger; the charger order puts
+    # the solar mode on and resumes the charger, and at the end puts the solar mode off and pauses it. Core rule:
+    # only when the sun left today is clearly more than the home batteries still need (spare >= minimum EV kWh) and
+    # the forecast now is at least the start power; it ends when the sun left is only just enough for the home
+    # batteries, the forecast stays below the hold power for the allowed dip, the sun is down, the EV is full or
+    # unplugged, or the plan takes the charger.
+    # 30-11-2026: the release does not depend on the kickstart switch (that switch is for the kickstart itself).
+    # Without a home battery (no battery sensors and no size set) there is nothing to fill first: no "sun left today"
+    # condition and no maximum per day (only the 30 minutes between two releases). A home battery that is half set up
+    # or whose sensor is gone still blocks. The switch "Charge on sun" (default on) turns the release off. Without any
+    # solar forecast and with the weather station in use, the irradiance thresholds decide.
+    mode_by_hesc = on("input_boolean.hesc_charger_mode_by_hesc")
+
+    def release_step() -> str:
+        K["seq"], K["back"] = None, None
+        rel = K.get("release")
+        p_hold = num(st("input_number.hesc_p_hold")) or 1500
+        dip = (num(st("input_number.hesc_t_dip")) or 5) * 60000
+        ev_needs = soc is None or soc < C["fullSoc"] - 1
+        irr = None
+        if st("sensor.hesc_v4_internal_forecast_source") == "none" and on("input_boolean.hesc_use_irradiance"):
+            irr = num(st(txt("input_text.hesc_irradiance_sensor")))
+        irr_start = num(st("input_number.hesc_irr_start")) or 220
+        irr_hold = num(st("input_number.hesc_irr_hold")) or 160
+
+        def waiting_irr() -> str:
+            return "Waiting: irradiance " + _s(js_round(irr)) + " W/m², start at " + _s(irr_start) + " W/m²"
+        stop = ""
+        if not C["hescOn"]:
+            stop = "Off"
+        elif st("input_boolean.hesc_sun_charging") == "off":
+            stop = "Charging on sun is switched off"
+        elif has_bat and not C["today"]:
+            stop = "Off: needs a solar forecast (sun left today)"
+        elif has_bat and (home_need is None or C["kwh"] <= 0):
+            stop = "Not set up: home battery size and level sensors needed"
+        elif not ev_conn:
+            stop = "No EV connected"
+        elif plan_owns:
+            stop = "Charge plan has the charger"
+        elif release_busy:
+            stop = "HPVC release running"
+        elif not sun_up:
+            stop = "Sun down"
+        elif not ev_needs:
+            stop = "EV full (" + _s(js_round(soc)) + "%)"
+        if rel:
+            low_fc = irr < irr_hold if irr is not None else (fc_caut is None or fc_caut < p_hold)
+            rel["lowSince"] = (rel.get("lowSince") or now) if low_fc else None
+            end = stop
+            if not end and spare is not None and spare <= 0:
+                end = "Sun left today for the home batteries (" + js_to_fixed(sun_kwh, 1) + " kWh left, " + js_to_fixed(home_need, 1) + " kWh needed)"
+                K["homeFirst"] = True
+            elif not end and low_fc and now - rel["lowSince"] >= dip:
+                end = waiting_irr() if irr is not None else (
+                    "Waiting: forecast now " + ("-" if fc_caut is None else _s(js_round(fc_caut))) + " W, start at " + _s(C["pStart"]) + " W")
+            if end:
+                K["release"], K["lastAt"] = None, now
+                hist({"event": "release_end", "reason": end, "minutes": _fx((now - rel["since"]) / 60000, 1)})
+                return end
+            if not has_bat:
+                return "Solar release: charging on sun"
+            return ("Solar release: charging on sun · sun left " + js_to_fixed(sun_kwh, 1) + " kWh, home batteries need "
+                    + js_to_fixed(home_need, 1) + " kWh")
+        if stop:
+            return stop
+        day_full = has_bat and K["count"] >= C["maxDay"]  # without a home battery: no maximum per day
+        room = not day_full and now - (K.get("lastAt") or 0) >= C["gap"]
+        if has_bat and K.get("homeFirst"):
+            return "Home batteries first for the rest of today"
+        if has_bat and (spare is None or spare < C["minEv"]):
+            return "Sun left today for the home batteries (" + js_to_fixed(sun_kwh, 1) + " kWh left, " + js_to_fixed(home_need, 1) + " kWh needed)"
+        if irr is not None:
+            if irr < irr_start:
+                return waiting_irr()
+        elif fc_caut is None or fc_caut < C["pStart"]:
+            return ("Waiting: forecast now " + ("-" if fc_caut is None else _s(js_round(fc_caut))) + " W, start at " + _s(C["pStart"]) + " W")
+        if day_full:
+            return "Done for today (" + _s(K["count"]) + " of " + _s(C["maxDay"]) + ")"
+        if not room:
+            return "Waiting until " + local_hhmm((K.get("lastAt") or 0) + C["gap"], tz) + " (30 min between kickstarts)"
+        if C["shadow"]:
+            hist({"event": "release_would", "reason": "shadow mode"})
+            K["lastAt"] = now
+            return "[shadow] would kickstart now"
+        K["release"] = {"since": now, "lowSince": None}
+        K["count"] += 1
+        K["lastAt"] = now
+        need_txt = ("sun left " + js_to_fixed(sun_kwh, 1) + " kWh, home batteries need " + js_to_fixed(home_need, 1) + " kWh"
+                    if has_bat else "no home battery")
+        sun_txt = ("irradiance " + _s(js_round(irr)) + " W/m²" if irr is not None else "forecast now " + _s(js_round(fc_caut)) + " W")
+        hist({"event": "release_start", "reason": need_txt + ", " + sun_txt, "attempt": K["count"]})
+        return "Solar release: solar mode on, then the charger on"
+
     why = ""
-    if K.get("seq") and now - K["seq"]["t0"] > 15 * 60000:
+    if not mode_by_hesc and K.get("seq") and now - K["seq"]["t0"] > 15 * 60000:
         hist({"event": "kick_abandoned", "phase": K["seq"].get("phase", UNDEFINED)})
         K["seq"], K["lastAt"] = None, now
 
-    if K.get("seq"):
+    if mode_by_hesc:
+        why = release_step()
+    elif K.get("seq"):
         q = K["seq"]
         if not ev_conn:
             hist({"event": "kick_end", "result": "EV unplugged", "phase": q.get("phase", UNDEFINED)})
@@ -262,7 +360,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
         elif q.get("phase") == "start":
             s = (now - q["t0"]) / 1000
             if s >= 20 and (hbc_sees_ev or ev_charging):
-                # v3 (practice test, Wallbox Pulsar Plus): the start command is a manual
+                # v3 (seen with a cloud charger): the start command is a manual
                 # full-power charge that "back to solar" alone does not undo. Pause first, then hand back
                 # to solar while the home battery control still holds the home batteries (see "pause").
                 sw("off")
@@ -280,8 +378,8 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
         elif q.get("phase") == "pause":
             if q.get("kickPause"):
                 # Hand back as soon as the pause has really arrived at the charger (its start/stop switch off
-                # for PAUSE_SETTLE), not before: pressed 6 s after the pause the Wallbox stayed paused, 16 s
-                # after it worked (15-10). Not later either: the home battery control must still hold the home
+                # for PAUSE_SETTLE), not before: pressed too soon after the pause the charger stays paused.
+                # Not later either: the home battery control must still hold the home
                 # batteries, so the charger finds the surplus and charges on in its solar mode.
                 if st(C["startStop"]) != "on":
                     # since 3.0.0: count from the moment Home Assistant saw the switch go off, not from
@@ -315,7 +413,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
                 to_solar_mode()
             if (q.get("kickPause") and not ev_charging and not q.get("resumeRetried") and s >= RESUME_RETRY_S
                     and not q.get("failedStart")):
-                # "Back to solar" did not get the charger out of its pause (seen once on 15-10): press it once more.
+                # "Back to solar" did not get the charger out of its pause: press it once more.
                 res.actions.append(press(C["solarBack"]))
                 q["resumeRetried"] = True
                 hist({"event": "kick_resume_retry"})
@@ -413,8 +511,10 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:
         else:
             why = "Waiting"
 
-    state_txt = ("[shadow] " if C["shadow"] and C["on"] else "") + why + (
-        " · today " + _s(K["count"]) + " of " + _s(C["maxDay"]) if C["on"] and K["count"] else "")
+    active = C["on"] or mode_by_hesc  # the solar release also works with the kickstart switch off
+    counted = active and not (mode_by_hesc and not has_bat)  # no maximum per day: no "of N"
+    state_txt = ("[shadow] " if C["shadow"] and active else "") + why + (
+        " · today " + _s(K["count"]) + " of " + _s(C["maxDay"]) if counted and K["count"] else "")
     # v2.0.1-dev2 (port of the v2.0.1 node, 12-10-2026): fewer writes to Home Assistant. A new situation is
     # written at once; when only the numbers in the text change (forecast, kWh, minutes), at most every 15 minutes.
     kind_txt = re.sub(r"[0-9]+([.,][0-9]+)?", "#", state_txt)

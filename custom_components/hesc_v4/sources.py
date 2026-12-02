@@ -17,7 +17,7 @@ from typing import Any, Final
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from . import current, model, safety
+from . import current, ids as hesc_ids, model, safety
 from .const import (
     CONF_CHARGER_CURRENT,
     CONF_CHARGER_ECO_VALUES,
@@ -112,8 +112,10 @@ def _st(hass: HomeAssistant, eid: str) -> dict[str, Any]:
             "unit": a.get("unit_of_measurement")}
 
 
-def _usable(st: Any) -> bool:
-    return st.state not in ("unavailable", "unknown") and not st.entity_id.startswith(("sensor.hesc_", "select.hesc_"))
+def _usable(st: Any, own: set[str] = frozenset()) -> bool:
+    """Can this entity be a source? Never one of HESC's own (``own``: their real ids, ids.py; they need not start with "hesc_")."""
+    return (st.state not in ("unavailable", "unknown") and st.entity_id not in own
+            and not st.entity_id.startswith(("sensor.hesc_", "select.hesc_")))
 
 
 def _unit(st: Any) -> str:
@@ -125,6 +127,7 @@ def candidates(hass: HomeAssistant, key: str) -> list[str]:
     from .config_flow import ev_soc_candidates
     from .finders import CHARGER_PLATFORMS, grid_choices, pv_candidates
 
+    mine = hesc_ids.own_ids(hass)
     if key == CONF_PV_POWER:
         return pv_candidates(hass)
     if key == CONF_GRID_POWER:
@@ -135,12 +138,12 @@ def candidates(hass: HomeAssistant, key: str) -> list[str]:
         n = {CONF_GRID_POWER_L1: "1", CONF_GRID_POWER_L2: "2", CONF_GRID_POWER_L3: "3"}[key]
         rx = re.compile(rf"^sensor\..*(?:phase|fase)_?l?{n}$")
         return sorted(s.entity_id for s in hass.states.async_all("sensor")
-                      if rx.match(s.entity_id) and s.attributes.get("device_class") == "power" and _usable(s)
+                      if rx.match(s.entity_id) and s.attributes.get("device_class") == "power" and _usable(s, mine)
                       and not re.search(r"production|consumption|levering|returned|delivered|export|import", s.entity_id))
     if key == CONF_EV_SOC:
         return ev_soc_candidates(hass, [])
     if key == CONF_IRRADIANCE:
-        found = [s for s in hass.states.async_all("sensor") if _usable(s) and (
+        found = [s for s in hass.states.async_all("sensor") if _usable(s, mine) and (
             s.attributes.get("device_class") == "irradiance" or _unit(s).replace("²", "2") in ("W/m2", "lx")
             or _IRRADIANCE.search(s.entity_id))]
         return [s.entity_id for s in sorted(found, key=lambda s: (
@@ -149,7 +152,7 @@ def candidates(hass: HomeAssistant, key: str) -> list[str]:
         power = key in (CONF_FORECAST_NOW, CONF_FORECAST_30M)
         word = {CONF_FORECAST_NOW: _NOW, CONF_FORECAST_30M: _30M, CONF_SOLAR_TODAY: _TODAY,
                 CONF_SOLAR_TOMORROW: _TOMORROW}[key]
-        found = [s for s in hass.states.async_all("sensor") if _usable(s) and _FORECAST.search(
+        found = [s for s in hass.states.async_all("sensor") if _usable(s, mine) and _FORECAST.search(
             f"{s.entity_id} {s.attributes.get('friendly_name') or ''}") and (
             _unit(s) in ("W", "kW") if power else _unit(s) in ("kWh", "Wh"))]
         return [s.entity_id for s in sorted(found, key=lambda s: (not word.search(s.entity_id), s.entity_id))]
@@ -258,9 +261,11 @@ def home_battery(hass: HomeAssistant) -> dict[str, Any]:
     (%) and power sensors (W; HESC expects + = the battery charges). A "total" power sensor is suggested
     alone; else every per-battery sensor. `sign_note` when the total has the opposite sign of the sum of the
     per-battery sensors: one of them counts the other way round (+ = discharging), check which."""
+    mine = hesc_ids.own_ids(hass)
+
     def ok(st: Any) -> bool:
         txt = f"{st.entity_id} {st.attributes.get('friendly_name') or ''}"
-        return _usable(st) and bool(_BAT_NAME.search(txt)) and not _NOT_HOME_BAT.search(txt)
+        return _usable(st, mine) and bool(_BAT_NAME.search(txt)) and not _NOT_HOME_BAT.search(txt)
 
     sts = [s for s in hass.states.async_all("sensor") if ok(s)]
     level = sorted((s for s in sts if _unit(s) == "%" and s.attributes.get("device_class") in ("battery", None)),

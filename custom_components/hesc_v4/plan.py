@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .templatecompat import as_datetime, as_timestamp, forgiving_float, jinja_round, sort_by
 from . import fleet, learn, planning
+from . import contract_price as cp  # contract price (21-11-2026)
 
 Getter = Callable[[str], "tuple[str, dict[str, Any]] | None"]
 WDS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -196,7 +197,10 @@ def compute(get: Getter) -> dict[str, Any]:
     phold = forgiving_float(_states(get, "input_number.hesc_p_hold"), 1500)
     kwh = 0.0
     phase = ""
-    for se in (_states(get, "input_text.hesc_solar_today_sensor").strip(), _states(get, "input_text.hesc_solar_tomorrow_sensor").strip()):
+    # "Charge on sun" off while HESC switches the solar mode: no sun will come, so count none (or the plan buys too little)
+    sun_off = (_states(get, "input_boolean.hesc_sun_charging") == "off"
+               and _states(get, "input_boolean.hesc_charger_mode_by_hesc") == "on")
+    for se in () if sun_off else (_states(get, "input_text.hesc_solar_today_sensor").strip(), _states(get, "input_text.hesc_solar_tomorrow_sensor").strip()):
         if se in _BAD:
             continue
         for r in (_attr(get, se, "detailedForecast") or []):
@@ -227,7 +231,8 @@ def compute(get: Getter) -> dict[str, Any]:
         last = p["end"]
         pe = as_datetime(p["end"])
         if pe > now and pe <= dl and not (blocked and as_datetime(p["start"]).isoformat() in blocked):  # type: ignore[operator, union-attr]
-            items.append({"start": p["start"], "end": p["end"], "value": p["value"], "sort": p["value"], "fc": False})
+            v = cp.allin_or_raw(p["value"], p["start"])  # 21-11-2026: the contract price
+            items.append({"start": p["start"], "end": p["end"], "value": v, "sort": v, "fc": False})
     fcs = _attr(get, "sensor.hesc_price_forecast", "forecast") or []
     pen = forgiving_float(_attr(get, "sensor.hesc_price_forecast", "penalty"), 0.02)
     fc_last = None
@@ -235,7 +240,8 @@ def compute(get: Getter) -> dict[str, Any]:
         pe = as_datetime(p["end"])
         if (last is None or as_datetime(p["start"]) >= as_datetime(last)) and pe > now and pe <= dl \
                 and not (blocked and as_datetime(p["start"]).isoformat() in blocked):  # type: ignore[operator, union-attr]
-            items.append({"start": p["start"], "end": p["end"], "value": p["value"], "sort": p["value"] + pen, "fc": True})
+            v = cp.allin_or_raw(p["value"], p["start"])  # 21-11-2026: the contract price
+            items.append({"start": p["start"], "end": p["end"], "value": v, "sort": v + pen, "fc": True})
             fc_last = p["end"]
     pick = sort_by(sort_by(items, "sort")[:n], "start")
     pf = [as_datetime(p["start"]).isoformat() for p in pick if p["fc"]]  # type: ignore[union-attr]
@@ -279,7 +285,7 @@ def planned_cost(get: Getter, prev_state: str | None) -> tuple[str, dict[str, An
     """
     p = _plan_dict(get)
     if p.get("active") and not _states(get, "input_text.hesc_plan_status").startswith("EV already charging"):
-        allin = _is_on(get, "input_boolean.hesc_costs_all_in")
+        allin = _is_on(get, "input_boolean.hesc_costs_all_in") or cp.ready()  # 21-11-2026: plan prices are all-in
         mk = 0 if allin else forgiving_float(_states(get, "input_number.hesc_costs_markup"), 0)
         vat = 0 if allin else forgiving_float(_states(get, "input_number.hesc_costs_vat"), 0)
         g = forgiving_float(p.get("grid_kwh"), 0)

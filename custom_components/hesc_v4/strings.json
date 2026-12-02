@@ -56,7 +56,7 @@
           "solar_today_sensor": "Optional. Solcast (detailedForecast attribute) or Open-Meteo Solar Forecast (watts attribute).",
           "solar_tomorrow_sensor": "Optional.",
           "irradiance_sensor": "W/m², or a lux meter (lx is converted, about 120 lx per W/m²); needed when the weather station is used.",
-          "forecast_now_sensor": "Optional. Leave empty when you have no solar forecast: HESC then plans on prices and charges on measured sun.",
+          "forecast_now_sensor": "Optional. Without any solar forecast, leave every forecast field empty: HESC then plans on prices and charges on measured sun. If you chose a forecast for today, choose this one too, or HESC does not release charging on sun for a charger whose solar mode it switches. With a home battery such a charger also needs the forecast for today.",
           "grid_power_l1_sensor": "Optional, for the phase advice: the grid power of each phase from your meter (W or kW, net). HESC works out the sign itself.",
           "grid_power_l2_sensor": "Optional, see phase 1.",
           "grid_power_l3_sensor": "Optional, see phase 1."
@@ -435,6 +435,9 @@
       "kick_enabled": {
         "name": "Home battery and EV (kickstart)"
       },
+      "sun_charging": {
+        "name": "Charge on sun"
+      },
       "costs_all_in": {
         "name": "Costs: price is all-in"
       },
@@ -537,7 +540,7 @@
         "name": "EV full at battery level"
       },
       "plan_opportunity_price": {
-        "name": "Charge plan opportunity price"
+        "name": "Charge plan opportunity price (all-in)"
       },
       "min_charge_soc": {
         "name": "Minimum charge level"

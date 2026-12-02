@@ -28,6 +28,7 @@ from the grid). Without that entity (one car) plan.py and current.py do exactly 
 """
 
 from __future__ import annotations
+from . import contract_price as cp  # contract price (21-11-2026)
 
 import json
 import math
@@ -195,7 +196,7 @@ def _slots(prices: list[dict[str, Any]], now: datetime, deadline: datetime) -> l
     for p in prices:
         try:
             start, end = datetime.fromisoformat(str(p["start"])), datetime.fromisoformat(str(p["end"]))
-            value = float(p["value"])
+            value = float(cp.allin_or_raw(float(p["value"]), p["start"]))  # 21-11-2026: contract price
         except (KeyError, TypeError, ValueError):
             continue
         if end > now and end <= deadline:

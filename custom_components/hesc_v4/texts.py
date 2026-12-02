@@ -64,6 +64,23 @@ _R: list[tuple[str, str, str]] = [
     (r"Night", "Nacht", "Nacht"),
     (r"No EV connected", "Geen auto aangesloten", "Kein Auto angeschlossen"),
     (r"Charger not in solar mode", "Laadpaal niet in zonnestand", "Wallbox nicht im Solarmodus"),
+    # BUG-2026-11-24: HESC switches the solar mode itself (kickstart.py release, charger_order.py)
+    (r"Solar release: charging on sun", "Zonneladen vrijgegeven: laadt op zon", "Solarladen freigegeben: lädt mit Sonne"),
+    (r"Solar release: solar mode on, then the charger on", "Zonneladen vrijgegeven: eerst de zonnestand aan, dan de laadpaal aan",
+     "Solarladen freigegeben: erst den Solarmodus an, dann die Wallbox an"),
+    (r"Charger solar mode does not switch", "Zonnestand laadpaal schakelt niet", "Solarmodus der Wallbox schaltet nicht"),
+    (r"HESC asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. HESC keeps trying\. "
+     r"The charger stays paused meanwhile\. Please check the charger\.",
+     "HESC vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. HESC blijft het proberen. "
+     "De laadpaal blijft intussen op pauze. Kijk even bij de laadpaal.",
+     "HESC hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. HESC versucht es weiter. "
+     "Die Wallbox bleibt solange pausiert. Schau bitte nach der Wallbox."),
+    (r"HESC asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. HESC keeps trying\. "
+     r"The charger may charge from the grid meanwhile\. Please check the charger\.",
+     "HESC vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. HESC blijft het proberen. "
+     "De laadpaal kan intussen van het net laden. Kijk even bij de laadpaal.",
+     "HESC hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. HESC versucht es weiter. "
+     "Die Wallbox kann solange aus dem Netz laden. Schau bitte nach der Wallbox."),
     (r"EV is charging", "Auto laadt", "Auto lädt"),
     (r"Standalone \(no HPVC\): the charger starts on solar by itself",
      "Zelfstandig (zonder HPVC): de laadpaal start zelf op zon", "Standalone (ohne HPVC): die Wallbox startet selbst mit Sonne"),
@@ -109,6 +126,8 @@ _R: list[tuple[str, str, str]] = [
      "Günstige Gelegenheit ausgelassen: genug Sonne heute (~{1} kWh für {2} kWh)"),
     (r"Cheap chance \((\S+) (\S+) ≤ (\S+) (\S+)\)", "Goedkope kans ({1} {2} ≤ {3} {4})", "Günstige Gelegenheit ({1} {2} ≤ {3} {4})"),
     (r"Waiting for the next planned quarter", "Wacht op het volgende geplande kwartier", "Warte auf die nächste geplante Viertelstunde"),
+    (r"Charger charges outside the plan \(from the grid\)", "Laadpaal laadt buiten het plan (van het net)",
+     "Wallbox lädt außerhalb des Plans (aus dem Netz)"),
     (r"Minimum charge: below (\S+)%, charging \(ready by (\S+)\)", "Minimumlading: onder {1}%, laadt (klaar om {2})",
      "Mindestladung: unter {1}%, lädt (fertig um {2})"),
     (r"Minimum charge: below (\S+)%, waiting for the cheapest quarter \((\S+)\), ready by (\S+)",
@@ -160,6 +179,9 @@ _R: list[tuple[str, str, str]] = [
     (r"Charge plan has the charger", "Het laadplan heeft de laadpaal", "Der Ladeplan hat die Wallbox"),
     (r"HPVC release running", "HPVC-vrijgave loopt", "HPVC-Freigabe läuft"),
     (r"Sun down", "Zon onder", "Sonne untergegangen"),
+    (r"Charging on sun is switched off", "Laden op zon staat uit", "Laden mit Sonne ist ausgeschaltet"),
+    (r"Waiting: irradiance (\S+) W/m², start at (\S+) W/m²", "Wacht: instraling {1} W/m², start bij {2} W/m²",
+     "Warte: Einstrahlung {1} W/m², Start bei {2} W/m²"),
     (r"EV charging", "Auto laadt", "Auto lädt"),
     (r"sun left (\S+) kWh, home batteries need (\S+) kWh", "zon over {1} kWh, thuisbatterijen hebben {2} kWh nodig",
      "Sonne übrig {1} kWh, Hausspeicher brauchen {2} kWh"),
@@ -208,7 +230,7 @@ _R: list[tuple[str, str, str]] = [
     (r"Battery level unknown: plan waits", "Accustand onbekend: het plan wacht", "Akkustand unbekannt: der Plan wartet"),
     (r"Start threshold (.+) → (.+) \(from your history\)", "Startdrempel {1} → {2} (uit je geschiedenis)",
      "Startschwelle {1} → {2} (aus deinem Verlauf)"),
-    (r"(EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault): (.+)", "{t1}: {t2}", "{t1}: {t2}"),
+    (r"(EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault|EV charges outside the plan): (.+)", "{t1}: {t2}", "{t1}: {t2}"),
     (r"(\S+ \S+): battery level unknown, (\S+)% not confirmed\. Check the car\.",
      "{1}: accustand onbekend, {2}% niet bevestigd. Kijk even bij de auto.",
      "{1}: Akkustand unbekannt, {2}% nicht bestätigt. Schau bitte nach dem Auto."),
@@ -223,11 +245,40 @@ _R: list[tuple[str, str, str]] = [
      "Kijk even bij de laadpaal.",
      "HESC konnte die Wallbox nach 3 Versuchen nicht wieder einschalten ({1}). Das Auto lädt vielleicht nicht wie geplant. "
      "Schau bitte nach der Wallbox."),
-    (r"HESC P(\d) · (EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault)", "HESC P{1} · {t2}",
-     "HESC P{1} · {t2}"),
+    (r"HESC P(\d) · (EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault|Charger does not pause|"
+     r"Charger does not resume|EV charges outside the plan|Charger solar mode does not switch)", "HESC P{1} · {t2}", "HESC P{1} · {t2}"),
+    # 13-11-2026 (charger_guard.py): a pause or resume that does not work; the push goes out at once
+    (r"Charger does not pause", "Laadpaal pauzeert niet", "Wallbox pausiert nicht"),
+    (r"Charger does not resume", "Laadpaal hervat niet", "Wallbox setzt das Laden nicht fort"),
+    (r"HESC asked the charger to pause (\S+) times but it still charges (\S+) W \(status: (.+)\)\. "
+     r"Last error: (.+)\. Charging may continue outside the plan\. Please check the charger\.",
+     "HESC vroeg de laadpaal {1} keer te pauzeren, maar hij laadt nog steeds {2} W (status: {3}). Laatste fout: {4}. "
+     "Het laden kan buiten het plan doorgaan. Kijk even bij de laadpaal.",
+     "HESC hat die Wallbox {1}-mal um eine Pause gebeten, sie lädt aber weiter mit {2} W (Status: {3}). Letzter Fehler: {4}. "
+     "Das Laden kann außerhalb des Plans weiterlaufen. Schau bitte nach der Wallbox."),
+    (r"HESC asked the charger to resume (\S+) times but it is still paused \(status: (.+)\)\. "
+     r"Last error: (.+)\. The car may not charge as planned\. Please check the charger\.",
+     "HESC vroeg de laadpaal {1} keer te hervatten, maar hij staat nog op pauze (status: {2}). Laatste fout: {3}. "
+     "De auto laadt misschien niet zoals gepland. Kijk even bij de laadpaal.",
+     "HESC hat die Wallbox {1}-mal gebeten, das Laden fortzusetzen, sie ist aber noch pausiert (Status: {2}). Letzter Fehler: {3}. "
+     "Das Auto lädt vielleicht nicht wie geplant. Schau bitte nach der Wallbox."),
     (r"EV goal not confirmed", "Doel niet bevestigd", "Ziel nicht bestätigt"),
     (r"EV goal missed", "Doel niet gehaald", "Ziel verfehlt"),
     (r"Charger refuses to start", "Laadpaal weigert te starten", "Wallbox verweigert den Start"),
+    # BUG-2026-11-24: the charger charges outside the plan
+    (r"EV charges outside the plan", "Auto laadt buiten het plan", "Auto lädt außerhalb des Plans"),
+    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. HESC tries to pause it\. "
+     r"Check the charger and the car\.",
+     "De laadpaal laadt {1} W van het net buiten het plan (niet met de hand, niet in zonnestand). HESC probeert hem te pauzeren. "
+     "Kijk even bij de laadpaal en de auto.",
+     "Die Wallbox lädt {1} W aus dem Netz außerhalb des Plans (nicht von Hand, nicht im Solarmodus). HESC versucht, sie zu pausieren. "
+     "Schau bitte nach der Wallbox und dem Auto."),
+    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. No plan holds it: HESC "
+     r"does not pause it\. Check the charger and the car\.",
+     "De laadpaal laadt {1} W van het net buiten het plan (niet met de hand, niet in zonnestand). Er is geen plan dat hem vasthoudt: "
+     "HESC pauzeert hem niet. Kijk even bij de laadpaal en de auto.",
+     "Die Wallbox lädt {1} W aus dem Netz außerhalb des Plans (nicht von Hand, nicht im Solarmodus). Kein Plan hält sie an: "
+     "HESC pausiert sie nicht. Schau bitte nach der Wallbox und dem Auto."),
     # v4 step 3: two cars on one charger, reminder at the cable swap time (decision 32)
     (r"Move the cable", "Kabel omzetten", "Kabel umstecken"),
     (r"Time to move the cable to (.+)\.", "Tijd om de kabel om te zetten naar {1}.", "Zeit, das Kabel auf {1} umzustecken."),

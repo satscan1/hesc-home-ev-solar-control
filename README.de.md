@@ -1,8 +1,8 @@
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/hesc-v4-logo.png" width="160" alt="HESC v4"></p>
 
-<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
+<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-v4&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open HESC v4 in HACS"></a></p>
+<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-home-ev-solar-control&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open HESC v4 in HACS"></a></p>
 
 # HESC v4 — Smart EV Charging Management
 
@@ -16,11 +16,11 @@ einzurichten, mit einem eigenen Panel in Home Assistant und mit **zwei Autos und
 
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-de.png" width="100%" alt="HESC v4 auf einen Blick"></p>
 
-> **Release Candidate (RC1).** HESC v4 ist der Nachfolger der HESC-v3-Reihe. Der Wechsel von v3 und zurück ist jederzeit möglich, siehe [Installieren](#1-installieren).
+> **Neu in 4.1.0.** HESC schaltet die Wallbox jetzt selbst. Lies zuerst, [was du vor dem Update prüfst](RELEASE_NOTES_4.1.0.md#deutsch).
 
 Das Panel folgt der Sprache deines Home-Assistant-Profils: Niederländisch, Deutsch, und Englisch für alle anderen Sprachen.
 
-![Übersicht](docs/images/v4/de/de-01-uebersicht.jpg)
+![Übersicht](docs/images/v4/de/de-01-uebersicht.png)
 
 ## Inhalt
 
@@ -33,19 +33,15 @@ Das Panel folgt der Sprache deines Home-Assistant-Profils: Niederländisch, Deut
 7. [Einstellungen](#7-einstellungen)
 8. [HESC an, aus und Schatten](#8-hesc-an-aus-und-schatten)
 9. [Kosten, Solarprognose und Bericht](#9-kosten-solarprognose-und-bericht)
-10. [Was noch nicht fertig ist](#was-noch-nicht-fertig-ist)
+10. [Wallbox-Steuerung, Stromvertrag und EMS](#10-wallbox-steuerung-stromvertrag-und-ems)
+11. [Was noch nicht fertig ist](#was-noch-nicht-fertig-ist)
 
 ## 1. Installieren
 
-1. Suche **HESC** in HACS und installiere die neueste Version. Starte Home Assistant neu.
+1. Ab Home Assistant 2026.11: **Einstellungen → Marketplace**, nach **HESC v4** suchen und installieren. (Nicht gefunden? **Add from link** → `satscan1/hesc-home-ev-solar-control`.) Noch auf 2026.10: dieselbe Suche in HACS. Starte Home Assistant neu.
 2. *Einstellungen → Geräte & Dienste → Integration hinzufügen → HESC v4*.
 3. Eine Frage: **HESC v4 installieren?** Ist HESC v3 installiert, kannst du auch die Einstellungen von v3 übernehmen.
 4. In der Seitenleiste erscheint **HESC v4**. Dort beginnt der erste Start.
-
-**Von v3 zu v4, und zurück.** HESC v4 kommt neben v3; nichts wird gelöscht. Übernimmst du die
-Einstellungen von v3, pausiert v4 danach v3, damit immer nur einer die Wallbox steuert. Zurück:
-*Einstellungen › Experte › Meldungen › Zurück zu v3* schaltet v3 wieder ein und pausiert v4. Ist v3
-nicht mehr in HACS, wähle dort zuerst eine v3-Version.
 
 Nach der Installation ist HESC im **Schattenmodus**: es rechnet und zeigt, was es tun würde, schaltet
 aber nichts. Erst nach dem ersten Start kannst du den Schattenmodus ausschalten.
@@ -70,9 +66,9 @@ Mit einer Wallbox und einem Auto sind das etwa 9 Klicks.
 | Wallbox | Wallbox, Peblar, Alfen, go-e, Wattpilot, SMA, evcc, Ohme | Zappi und Easee fragen etwas mehr; *Andere* komplett selbst |
 | Solarstrom, Smart Meter | meist gefunden; HESC macht einen **Vorschlag** | wenn der Vorschlag nicht stimmt |
 | Solarprognose | Solcast und andere Prognosen werden gefunden | — |
-| Preise | zuerst dein Land, dann die Quellen dieses Landes: Grid Clock, EnergyZero/ANWB, EasyEnergy, Tibber, Zonneplan, Nord Pool, EPEX Spot, ENTSO-e, PVPC, OMIE, Energi Data Service, Octopus Energy, Amber Electric | *Eigener Sensor mit Preisliste*: wähle den Sensor |
+| Preise | Grid Clock, EnergyZero/ANWB, EasyEnergy, Tibber, Nord Pool, EPEX Spot, ENTSO-e, Energi Data Service, Octopus Energy, Amber, Zonneplan, PVPC, OMIE | *Preisliste in einem Sensor*: wähle den Sensor |
 | Akkukapazität | wenn das Auto sie meldet | sonst tippst du sie ein |
-| Hausakku | HESC findet deine Speicher und macht einen Vorschlag | Schritt für Schritt bestätigen (pro Speicher oder ein Summensensor) |
+| Hausakku | HESC macht einen Vorschlag | immer selbst wählen (pro Speicher oder ein Summensensor) |
 | Wetterstation | — | selbst einschalten und den Sensor wählen |
 
 Bei jeder Einstellung steht ein kleines **(i)** mit ein oder zwei Sätzen Erklärung.
@@ -93,7 +89,7 @@ Hinzufügen und Entfernen geht unter *Einstellungen › Basis › Autos und Lade
 
 ## 5. Das Panel
 
-Oben eine Reihe Knöpfe: **Live** (Schattenmodus), die Planung pro Auto, **Kosten**,
+Oben eine Reihe Knöpfe: **Steuern** (Schattenmodus), die Planung pro Auto, **Kosten**,
 **Solarprognose**, **Einstellungen**, **Bericht** und **Anleitung**.
 
 **Heute und morgen** — links ein kurzer Brief pro Auto (wann es lädt, mit Sonne oder Netz, bis wie viel
@@ -102,73 +98,66 @@ Oben eine Reihe Knöpfe: **Live** (Schattenmodus), die Planung pro Auto, **Koste
 
 ## 6. Planung
 
-![Planung](docs/images/v4/de/de-02-planung.jpg)
+![Planung BYD](docs/images/v4/de/de-02-planung-byd.png)
+![Planung BMW](docs/images/v4/de/de-02-planung-bmw.png)
 
 - **Rhythmus** — eine Standard-Fertigzeit und Akku-%, pro Wochentag an oder aus, oder mit eigener Zeit oder %.
 - **Nur dieses Mal** — das nächste Mal überspringen, eine andere Zeit oder %, oder **jetzt laden**.
-- **Kalender** — einzelne freie oder zusätzliche Tage, und Urlaub (vom ersten bis zum letzten Tag ziehen).
-- **Eigener Tag** — tippe doppelt auf einen Tag (auch einen leeren) für eine eigene Zeit und ein eigenes Ladeziel.
-- **Erinnerung: nicht angeschlossen** — eine Erinnerung, wenn das Auto abends nicht an der Wallbox hängt; nicht,
-  wenn das Auto in der letzten Stunde einen ausreichenden Akkustand gemeldet hat.
-- **Auf dem Telefon** — Monat und Rhythmus haben eigene Seiten; HESC kann auf dem Monat öffnen.
+- **Kalender** — einzelne freie oder zusätzliche Tage, und Urlaub (vom ersten bis zum letzten Tag ziehen). Mit Doppeltipp bekommt ein zusätzlicher Tag eine eigene Zeit oder eigene Akku-%. Am Handy: **+ Urlaub**, dann den ersten und den letzten Tag antippen.
+- **Erinnerung: nicht angeschlossen** — eine Erinnerung, wenn das Auto abends nicht an der Wallbox hängt.
 
 **Jetzt laden ist geschützt.** Die Pfeile wählen nur das Ziel. Erst nach **Start** und der Bestätigung
 lädt HESC aus dem Netz. Stoppen geht immer.
 
 ## 7. Einstellungen
 
-Drei Reiter:
+Drei Reiter, alle mit Kacheln; tippe auf eine Kachel, um sie zu öffnen:
 
-- **Basis** — Wallbox, Auto(s), Preise, HESC an/aus und *Autos und Ladestationen*. Bei zwei Autos stehen
-  sie nebeneinander. Das Etikett **⏻** bei einem Auto schaltet HESC für dieses Auto an oder aus.
-- **Standard** — Kacheln: Ladestation 1 (und 2), Sonne und Netz, Hausakku, Meldungen, Sicherung und
-  Günstige Gelegenheiten. Eine Kachel zeigt, ob alles in Ordnung ist (✓) oder was fehlt (⚠); tippe darauf für die Details.
-  Sonne und Netz, Hausakku, Günstige Gelegenheiten und Meldungen haben **Schritt für Schritt einstellen**: eine
-  Frage pro Bildschirm, der Vorschlag von HESC schon angehakt, Live-Werte und eine Übersicht vor dem Speichern.
-- **Experte** — Kacheln für die Feinabstimmung: Ladestation, Sonne: starten und weiterladen (mit der
-  Wetterstation), Zeiten und Freigabe, HPVC, Empfehlung und Meldungen. Was du oft änderst, steht direkt auf der Kachel.
-  Unter *Meldungen* stehen auch **Ersten Start erneut durchlaufen** und **Zurück zu v3**.
-
-**Preise.** Wähle zuerst dein Land; das stellt auch die Währung ein. Danach siehst du nur die Preisquellen
-dieses Landes, die bei dir installiert sind, mit einem Tipp zu wählen. Was noch fehlt, nennt HESC darunter.
-
-**Phasen.** Bei 3 Phasen mit einem Zähler pro Phase zeigt *Sonne und Netz*, wie deine Sonne über die Phasen
-verteilt ist, jetzt und im Schnitt (zum Beispiel 40% · 38% · 22%). *Experte › Empfehlung › Phasen-Übersicht*
-zeigt pro Phase, ob sie genug Sonne für deine Wallbox bekommt, und was du tun kannst.
-
-![Einstellungen › Basis](docs/images/v4/de/de-05-einstellungen-basis.jpg)
-![Einstellungen › Standard](docs/images/v4/de/de-06-einstellungen-standard.jpg)
+- **Basis** — Stromvertrag, Wallbox, Auto(s), Preise, HESC an/aus und *Autos und Ladestationen*. Das Etikett **⏻** bei einem Auto schaltet HESC für dieses Auto an oder aus.
+- **Standard** — Ladestation 1 (und 2), günstige Gelegenheiten, Kabel umstecken, Sonne und Netz, Hausspeicher, Meldungen und Sicherung.
+- **Experte** — die Feinabstimmung: Ladestation, Sonne: starten und weiterladen (mit der Wetterstation), Zeiten und Freigabe, HPVC, Empfehlung, Meldungen (auch: ersten Start wiederholen) und Vertragsmodell.
 
 **Sensoren wählen.** Tippe auf ein Sensorfeld: du bekommst eine kurze Liste, oben die aktuelle Wahl und
 der **Vorschlag** von HESC. Nach OK speichert HESC sofort. Die Modi deiner Wallbox für *Laden mit Sonne* und *kein Auto* hakst du an.
+
+![Einstellungen als Kacheln](docs/images/v4/de/de-16-einstellungen.png)
 
 ## 8. HESC an, aus und Schatten
 
 | Schalter | Was er tut |
 |---|---|
 | **HESC ist an** (Basis) | Hauptschalter. Aus = HESC tut nichts. |
-| **Schattenmodus** (Basis und *Live*) | HESC rechnet und zeigt, was es tun würde, steuert aber nichts. |
+| **Schattenmodus** (Basis und *Steuern*) | HESC rechnet und zeigt, was es tun würde, steuert aber nichts. |
 | **⏻ pro Auto** (Basis, beim Auto) | Aus = HESC plant noch für dieses Auto, steuert aber dieses Auto und seine eigene Wallbox nicht. Ein anderes Auto macht einfach weiter. |
 
 ## 9. Kosten, Solarprognose und Bericht
 
-- **Kosten** — was das Laden gekostet hat, pro Tag, Woche, Monat und Jahr, aus Sonne und aus dem Netz; bei zwei
-  Autos pro Auto. *Ladekosten exportieren* schreibt die Kosten in zwei CSV-Dateien im Ordner hesc_v4; mit *Ladekosten herunterladen* holst du sie dir.
+- **Kosten** — was das Laden gekostet hat, pro Tag, Woche, Monat, Quartal und Jahr, aus Sonne und aus dem Netz; bei zwei Autos pro Auto. Der Monat erscheint als Kalender. Der Wert der Sonne ist der Einspeisepreis aus deinem Stromvertrag. Laden außerhalb des Plans steht getrennt. **In Tabelle exportieren (CSV)** lädt den angezeigten Zeitraum herunter.
 - **Solarprognose** — erwartete gegen tatsächliche Sonne, und wann das Auto mit Solarstrom laden kann.
 - **Bericht** — der **Ladebericht** (wie das Laden mit Sonne lief, pro Tag, mit Empfehlung), und **sichern oder
-  teilen**: vollständige Sicherung, anonym zum Teilen, oder kurz für eine Fehlermeldung. Die vollständige
-  Sicherung liegt in einem eigenen Ordner (`/config/hesc_backup`), damit sie bleibt, wenn du HESC entfernst.
+  teilen**: vollständige Sicherung (in `/config/hesc_backup/`), anonym zum Teilen, oder kurz für eine Fehlermeldung.
 
-![Kosten](docs/images/v4/de/de-03-kosten.jpg)
-![Solarprognose](docs/images/v4/de/de-04-solarprognose.jpg)
+![Kosten](docs/images/v4/de/de-15-kosten.png)
+![Solarprognose](docs/images/v4/de/de-04-solarprognose.png)
+![Bericht](docs/images/v4/de/de-13-bericht.png)
+
+## 10. Wallbox-Steuerung, Stromvertrag und EMS
+
+**Wallbox-Steuerung.** Mit Start/Stopp-Schalter und Solarmodus schaltet HESC beides in fester Reihenfolge: erst den Solarmodus, dann starten; Solarmodus aus, dann pausieren. Netzladen läuft mit ausgeschaltetem Solarmodus, nachts mit vollem Strom. Lädt HESC nicht, ist die Wallbox pausiert. Einschalten von Hand wird respektiert, bis das Auto abgesteckt wird oder die nächste geplante Viertelstunde beginnt. Klappt Pausieren oder Fortsetzen nicht, versucht HESC es erneut und meldet es aufs Handy.
+
+**Solarladen** gibt HESC bei so einer Wallbox selbst frei; der Kickstart-Schalter ist dafür nicht nötig. Mit dem Schalter *Laden mit Sonne* (standardmäßig an) schaltest du es aus; der Plan rechnet dann keine Sonne ein. Mit Hausspeicher: wenn heute mehr Sonne übrig ist, als der Speicher noch braucht, und die Prognose für jetzt die *Prognoseleistung zum Starten* erreicht; höchstens *Kickstarts pro Tag (max.)* Freigaben pro Tag (Standard 1). Ohne Hausspeicher (keine Sensoren und keine Größe eingetragen): sobald diese Prognose die *Prognoseleistung zum Starten* erreicht, ohne Tagesgrenze. Zwischen zwei Freigaben liegen immer 30 Minuten. Ohne Solarprognose (alle Prognosefelder leer) und ohne Hausspeicher richtet sich HESC nach der gemessenen Solarleistung oder nach der Einstrahlung deiner Wetterstation. Mit Hausspeicher ist die Prognose für heute nötig. Hast du eine Prognose für heute gewählt, wähle auch *Solarprognose jetzt*.
+
+**Stromvertrag** (*Basis › Vertrag*, Details unter *Experte › Vertragsmodell*): dynamisch oder fest, Anbieterprofile und Einspeiseregeln. Planung und Kosten rechnen mit dem, was du wirklich zahlst. Mit Batterijplan Pro und aktiver EMS-Verbindung in beiden gibst du den Vertrag nur einmal ein, in Pro.
+
+**Mit EMS verbinden** (standardmäßig aus) teilt Ladestatus, benötigte Energie, Wert des Ladens jetzt, Ladeplan, Preis pro Tag und Preisprognose mit anderen SatScan-Apps. Das funktioniert direkt zwischen den Apps; eine zusätzliche App ist nicht nötig. Der Schalter steht in der Knopfleiste neben *Steuern*. Der Punkt zeigt, ob das Teilen funktioniert (grau aus, grün alles in Ordnung, orange etwas blockiert oder keine andere SatScan-App gefunden, rot nichts geteilt); halte die Maus auf den Schalter oder tippe auf den Punkt für die Erklärung. Ausschalten fragt nach einer Bestätigung.
+
+![Mit EMS verbinden](docs/images/v4/de/de-17-ems-verbindung.png)
 
 ## Was noch nicht fertig ist
 
-- Namen deiner eigenen Geräte und Sensoren kommen aus Home Assistant, in der Sprache, die du dort nutzt.
-- Die neuen Preisquellen (EPEX Spot, PVPC, OMIE, Energi Data Service, Octopus Energy, Amber Electric, Zonneplan,
-  ENTSO-e) sind mit ihrer Listenform getestet, noch nicht auf einer echten Installation. Funktioniert deine Quelle nicht, melde es bitte.
+- Auf Englisch und Deutsch können noch Texte geschliffen werden; Namen deiner eigenen Geräte kommen aus Home Assistant.
 
-Bildschirmfotos (von Beta.1): Testboard mit Demodaten (erfundene Autos, Preise und Ladeverlauf). Auch auf
+Bildschirmfotos: Testboard mit Demodaten (erfundene Autos, Preise und Ladeverlauf). Auch auf
 [Englisch](docs/images/v4/en/) und [Niederländisch](docs/images/v4/nl/).
 
 ## Unterstütze dieses Projekt

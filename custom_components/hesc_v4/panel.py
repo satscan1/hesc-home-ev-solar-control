@@ -6,8 +6,8 @@ YAML, and an update of HESC brings the matching dashboard along.
 The dashboard is `dashboard/hesc_v4_dashboard.yaml` in this folder, written with the entity ids
 HESC gets on a fresh install (`sensor.hesc_v4_…`) and the default source entities (Solcast, HPVC).
 Before it is served, every id that is different in this Home Assistant is replaced:
-- HESC's own entities: found in the entity registry by platform and translation key (the key
-  HESC's unique ids are built from), so a renamed entity keeps working;
+- HESC's own entities: found in the entity registry by their unique id (ids.py), so an entity with
+  an area in front of its id, or a renamed one, keeps working;
 - the sources: the entities chosen in HESC's setup (solar forecast today/tomorrow, HPVC limited).
 
 The dashboard is registered in `async_setup`, before the config entry is set up, at the same
@@ -47,18 +47,16 @@ from homeassistant.core import Event, HomeAssistant, callback, valid_entity_id
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.util import slugify
 from homeassistant.util.hass_dict import HassKey
 from homeassistant.util.yaml import parse_yaml
 
-from . import model
+from . import ids as hesc_ids, model
 from .const import (
     CONF_HPVC_LIMITED,
     CONF_SOLAR_TODAY,
     CONF_SOLAR_TOMORROW,
     DOMAIN,
     FIRST_INSTALL_DEFAULTS,
-    NAME,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,7 +65,6 @@ DASHBOARD_URL = "hesc-v4"
 DASHBOARD_TITLE = "HESC v4"  # v4 alpha runs next to v3, whose sidebar item is "HESC"
 DASHBOARD_ICON = "hesc:ev-zon"
 DASHBOARD_FILE = Path(__file__).parent / "dashboard" / "hesc_v4_dashboard.yaml"
-TRANSLATIONS_FILE = Path(__file__).parent / "translations" / "en.json"
 ISSUE_URL_TAKEN = "dashboard_url_taken"
 DATA_DASHBOARD: HassKey[HescDashboard] = HassKey(f"{DOMAIN}_dashboard")
 
@@ -75,22 +72,6 @@ DATA_DASHBOARD: HassKey[HescDashboard] = HassKey(f"{DOMAIN}_dashboard")
 SOURCE_FIELDS = (CONF_SOLAR_TODAY, CONF_SOLAR_TOMORROW, CONF_HPVC_LIMITED)
 
 _ID_CHARS = "A-Za-z0-9_"
-
-
-def default_entity_ids(names: dict[str, dict[str, dict[str, Any]]]) -> dict[str, str]:
-    """{"<platform>:<translation key>": entity id on a fresh install}.
-
-    A fresh install names an entity "<device name> <entity name>" (has_entity_name) with the English
-    name, as HESC ships only English entity names."""
-    out: dict[str, str] = {}
-    for platform, items in names.items():
-        for key, item in items.items():
-            name = (item or {}).get("name")
-            if name:
-                part = model.owner(key)  # v4: a car's or charger's entity carries ev1_/charger1_
-                device = f"{NAME} {model.OWNER_LABEL[part]}" if part else NAME
-                out[f"{platform}:{key}"] = f"{platform}.{slugify(f'{device} {name}')}"
-    return out
 
 
 def replace_ids(text: str, mapping: dict[str, str]) -> str:
@@ -106,17 +87,9 @@ def replace_ids(text: str, mapping: dict[str, str]) -> str:
     return pattern.sub(lambda m: pairs[m.group(1)], text)
 
 
-def id_mapping(hass: HomeAssistant, entry_id: str | None, defaults: dict[str, str], settings: dict[str, Any]) -> dict[str, str]:
+def id_mapping(hass: HomeAssistant, entry_id: str | None, settings: dict[str, Any]) -> dict[str, str]:
     """{id in the shipped dashboard: id in this Home Assistant}, only for ids that differ."""
-    mapping: dict[str, str] = {}
-    if entry_id:
-        reg = er.async_get(hass)
-        for ent in er.async_entries_for_config_entry(reg, entry_id):
-            if ent.platform != DOMAIN or not ent.translation_key:
-                continue
-            default = defaults.get(f"{ent.domain}:{ent.translation_key}")
-            if default and default != ent.entity_id:
-                mapping[default] = ent.entity_id
+    mapping: dict[str, str] = hesc_ids.id_map(hass) if entry_id else {}  # HESC's own entities, by unique id (ids.py)
     for field in SOURCE_FIELDS:
         default = str(FIRST_INSTALL_DEFAULTS.get(field) or "")
         chosen = str(settings.get(field) or "").strip()
@@ -141,7 +114,6 @@ class HescDashboard:
         self.hass = hass
         self._raw = ""  # the English dashboard
         self._raw_lang: dict[str, str] = {}  # the other languages
-        self._defaults: dict[str, str] = {}
         self._mapping: dict[str, str] | None = None
         self._config: dict[str, Any] | None = None  # in the language of Home Assistant
         self._config_lang = "en"
@@ -160,20 +132,20 @@ class HescDashboard:
     def current_mapping(self) -> dict[str, str]:
         entry = self._entry()
         settings = model.flatten(entry.options or entry.data) if entry else {}
-        return id_mapping(self.hass, entry.entry_id if entry else None, self._defaults, settings)
+        return id_mapping(self.hass, entry.entry_id if entry else None, settings)
 
     # ---- files and serving --------------------------------------------------------------------
     async def async_load_files(self) -> None:
-        def _read() -> tuple[str, dict[str, str], dict[str, str]]:
+        def _read() -> tuple[str, dict[str, str]]:
             raw = DASHBOARD_FILE.read_text(encoding="utf-8")
             other = {
                 f.name.split(".")[1]: f.read_text(encoding="utf-8")
                 for f in DASHBOARD_FILE.parent.glob(DASHBOARD_FILE.stem + ".*.yaml")
             }
-            names = json.loads(TRANSLATIONS_FILE.read_text(encoding="utf-8")).get("entity", {})
-            return raw, other, default_entity_ids(names)
+            hesc_ids.load_names()
+            return raw, other
 
-        self._raw, self._raw_lang, self._defaults = await self.hass.async_add_executor_job(_read)
+        self._raw, self._raw_lang = await self.hass.async_add_executor_job(_read)
 
     def language(self, lang: str | None = None) -> str:
         """The dashboard language for `lang` (default: Home Assistant's): its own file, or English."""
@@ -296,6 +268,8 @@ class HescDashboard:
     async def async_register(self) -> None:
         """Register the dashboard once, or raise a repair notice when the address is taken."""
         if self.panel_registered:
+            # 22-11-2026: read the board files again on every (re)load of HESC, so a board change needs no HA restart
+            await self.async_load_files()
             return
         if "lovelace" not in self.hass.config.components or "frontend" not in self.hass.config.components:
             return  # e.g. in tests without a frontend

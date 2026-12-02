@@ -250,7 +250,7 @@ def owner(key: str, ev: str = EV1, charger: str = CHARGER1) -> str | None:
 # ---- the car's name in Home Assistant ---------------------------------------------------------------
 def car_name(hass: Any, soc_entity: str | None) -> str | None:
     """Decision 9: EV1 is named after the car in HA. Taken from the device of the car's battery-level
-    sensor (e.g. "BYD Atto3"); None when there is no such sensor or device (then "EV1")."""
+    sensor (e.g. "My car"); None when there is no such sensor or device (then "EV1")."""
     if not soc_entity:
         return None
     from homeassistant.helpers import device_registry as dr, entity_registry as er
