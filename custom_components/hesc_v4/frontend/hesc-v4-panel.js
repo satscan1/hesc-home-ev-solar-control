@@ -2878,11 +2878,11 @@ const plrHas = (ev) => { const h = plrHass(); return !!(h && h.states[`select.he
 const plSketchState = plState, plSketchDay = plDay;
 function plrRead(ev) {
   const h = plrHass(), car = plrCar(ev), p = `hesc_v4_${car}_repeating_plan`, st = (id) => (h.states[id] || {}).state;
-  const master = st(`switch.${p}`) === "on", pct = (v) => (v && v !== "Standard" ? parseInt(v, 10) : undefined);
+  const master = st(`switch.${p}`) === "on", pct = (v) => (v && v.toLowerCase() !== "standard" ? parseInt(v, 10) : undefined);
   const std = { time: st(`select.${p}_time`) || "07:00", pct: pct(st(`select.${p}_goal`)) || 75 };
   const week = PLR_WD.map((d) => {
     const t = st(`select.${p}_${d}_time`);
-    return { on: master && st(`switch.${p}_${d}`) === "on", time: t && t !== "Standard" ? t : undefined, pct: pct(st(`select.${p}_${d}_goal`)) };
+    return { on: master && st(`switch.${p}_${d}`) === "on", time: t && t.toLowerCase() !== "standard" ? t : undefined, pct: pct(st(`select.${p}_${d}_goal`)) };
   });
   const cw = h.states[`sensor.hesc_v4_${car}_coming_week`], pl = (cw && cw.attributes.planning) || {}, cal = {};
   (pl.off || []).forEach((k) => { cal[k] = { on: false }; });
@@ -2930,8 +2930,8 @@ plDay = function (s, d) { // eslint-disable-line no-func-assign
       s.week.forEach((w, i) => {
         const v = was.week[i], d = PLR_WD[i];
         if (w.on !== v.on) sw(h, `switch.${p}_${d}`, w.on);
-        if (w.time !== v.time) sel(h, `select.${p}_${d}_time`, w.time || "Standard");
-        if (w.pct !== v.pct) sel(h, `select.${p}_${d}_goal`, w.pct ? `${w.pct}%` : "Standard");
+        if (w.time !== v.time) sel(h, `select.${p}_${d}_time`, w.time || "standard");
+        if (w.pct !== v.pct) sel(h, `select.${p}_${d}_goal`, w.pct ? `${w.pct}%` : "standard");
       });
       const anyOn = s.week.some((w) => w.on), master = (h.states[`switch.${p}`] || {}).state === "on";
       if (anyOn && !master) sw(h, `switch.${p}`, true);
