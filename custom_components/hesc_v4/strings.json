@@ -646,85 +646,85 @@
       "rep_mon_time": {
         "name": "Repeating plan Monday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_mon_goal": {
         "name": "Repeating plan Monday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_tue_time": {
         "name": "Repeating plan Tuesday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_tue_goal": {
         "name": "Repeating plan Tuesday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_wed_time": {
         "name": "Repeating plan Wednesday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_wed_goal": {
         "name": "Repeating plan Wednesday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_thu_time": {
         "name": "Repeating plan Thursday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_thu_goal": {
         "name": "Repeating plan Thursday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_fri_time": {
         "name": "Repeating plan Friday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_fri_goal": {
         "name": "Repeating plan Friday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sat_time": {
         "name": "Repeating plan Saturday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sat_goal": {
         "name": "Repeating plan Saturday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sun_time": {
         "name": "Repeating plan Sunday time",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sun_goal": {
         "name": "Repeating plan Sunday goal",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "plug_reminder_time": {

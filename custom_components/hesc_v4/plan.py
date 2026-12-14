@@ -68,13 +68,14 @@ def _today_at(hhmm: str) -> datetime:
 SKIP_HELPER = "input_datetime.hesc_rep_skip"
 
 
-STANDARD = "Standard"
+STANDARD = "standard"
+LEGACY_STANDARD = "Standard"  # 1.0.1: value before hassfest-valid lowercase key
 
 
 def _day_own(get: Getter, day: str, what: str) -> str:
     """v4 step 4A: a weekday's own time or goal of the rhythm, "" when it uses the standard."""
     v = _states(get, f"input_select.hesc_rep_{day.lower()}_{what}")
-    return "" if v in (STANDARD, *_BAD) else v
+    return "" if v in (STANDARD, LEGACY_STANDARD, *_BAD) else v
 
 
 def next_repeating(get: Getter, now: datetime, skip: str = "") -> datetime | None:

@@ -20,7 +20,7 @@ _GOALS = tuple(f"{g}%" for g in range(15, 101, 5))
 DAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 # v4 step 4A (decision 12): a weekday of the rhythm can have its own time and goal; "Standard" = the
 # rhythm's own time and goal
-STANDARD: Final = "Standard"
+STANDARD: Final = "standard"
 
 
 @dataclass(frozen=True)

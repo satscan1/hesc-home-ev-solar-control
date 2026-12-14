@@ -29,7 +29,7 @@ ENTITY: Final = "sensor.hesc_v4_internal_planning"
 HORIZON_DAYS: Final = 15  # as v3's repeating plan with a skipped day
 WEEK: Final = 7
 WDS: Final = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-STANDARD: Final = "Standard"
+STANDARD: Final = "standard"
 
 # what a day of the coming week is
 RHYTHM: Final = "rhythm"

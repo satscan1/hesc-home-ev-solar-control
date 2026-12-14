@@ -92,7 +92,7 @@ def set_action(S: dict[str, Any], i: str, value: Any) -> dict[str, Any] | None:
         return {"payload": {"action": "input_boolean.turn_on" if value == "on" else "input_boolean.turn_off", "target": {"entity_id": i}, "data": {}}}
     if dom == "input_select":
         opts = (cur.get("attributes") or {}).get("options") or []
-        return {"payload": {"action": "input_select.select_option", "target": {"entity_id": i}, "data": {"option": value}}} if value in opts else None
+        return {"payload": {"action": "input_select.select_option", "target": {"entity_id": i}, "data": {"option": value}}} if value in opts else ({"payload": {"action": "input_select.select_option", "target": {"entity_id": i}, "data": {"option": "standard"}}} if value == "Standard" and "standard" in opts else None)
     if dom == "input_datetime":
         return {"payload": {"action": "input_datetime.set_datetime", "target": {"entity_id": i}, "data": {"datetime": _s(value)}}}
     return None
