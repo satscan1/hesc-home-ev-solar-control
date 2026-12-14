@@ -1966,7 +1966,7 @@ class HescV4Fields extends HTMLElement {
   _name(r, s) {
     if (r.name) return r.name;
     const f = (s && s.attributes.friendly_name) || r.entity;
-    return f.replace(/^EV-Control Pro v[34]\s*/i, "").replace(/^(EV|Charger)\d+\s+/i, "");
+    return f.replace(/^(EV-Control Pro|HESC) v[34]\s*/i, "").replace(/^(EV|Charger)\d+\s+/i, "");
   }
   _num(v, step) { const d = String(step).includes(".") ? String(step).split(".")[1].length : 0; return Number(v).toLocaleString(hv4Loc(), { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
@@ -2057,7 +2057,7 @@ class HescV4Fields extends HTMLElement {
       const min = +a.min, max = +a.max, step = +a.step || 1, v = +s.state, n = Math.round((max - min) / step);
       if (n <= 400 && r.kind !== "stepper") {
         const pc = (v - min) / (max - min) * 100;
-        return `<div class="f slr"><div class="nm"${r.full && s.attributes.friendly_name ? ` title="${s.attributes.friendly_name.replace(/^EV-Control Pro v[34]\s*/i, "")}"` : ""}>${name}${sub}</div><div class="sl"><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-i="${i}" style="--v:${pc}%" aria-label="${name}"><output>${this._num(v, step)}${unit}</output></div></div>`;
+        return `<div class="f slr"><div class="nm"${r.full && s.attributes.friendly_name ? ` title="${s.attributes.friendly_name.replace(/^(EV-Control Pro|HESC) v[34]\s*/i, "")}"` : ""}>${name}${sub}</div><div class="sl"><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-i="${i}" style="--v:${pc}%" aria-label="${name}"><output>${this._num(v, step)}${unit}</output></div></div>`;
       }
       if (this._edit === i) return `<div class="f"><div class="nm">${name}${sub}<small>typ de waarde, bijv. 0,1116</small></div><div class="ed"><input type="text" inputmode="decimal" data-nv="${i}" value="${String(v).replace(".", ",")}" aria-label="${name}"><button class="btn" data-nok="${i}">OK</button></div></div>`;
       return `<div class="f"><div class="nm">${name}${sub}</div><div class="stp" data-i="${i}"><button data-dir="-1" aria-label="minder">−</button><b data-ne="${i}" title="Tik om te typen" style="cursor:text;text-decoration:underline dotted">${this._num(v, step)}${unit}</b><button data-dir="1" aria-label="meer">+</button></div></div>`;
