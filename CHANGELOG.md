@@ -1,5 +1,42 @@
 # Changelog
 
+## EV-Control Pro 1.0.0 – "No Stress" · 14-12-2026
+
+*Smart EV Charging Management*
+
+### English
+- **New name and new logo: EV-Control Pro.** HESC (Home EV Solar Control) is now called EV-Control Pro. It is the same app: nothing changes for your installation, your settings, entities and history stay as they are. It follows HESC 4.1.0: under the new name the version numbering starts again at 1.0.0. The name changes in Home Assistant, the dashboard, the texts and the documentation.
+- **Coming from HESC and HACS shows no update?** Open HACS → HESC / EV-Control Pro → ⋮ → Redownload → choose version v1.0.0 → Download, then restart Home Assistant. Do not remove the integration: your settings, entities and history stay.
+- **The dashboard always opens.** When EV-Control Pro cannot start, or something goes wrong while the first start is shown, the dashboard now says so in plain words and where to look, instead of staying empty or showing a configuration error (GitHub #1, a charger of type "Other (manual)").
+- **Feedback and Discord buttons.** Feedback in the button row (for the administrator) opens a new page on GitHub for a new device, a bug or a wish; nothing is sent automatically. The Discord button next to it takes you to the SatScan Discord.
+- **Two cars: planning fixed.** The planning card on the main screen showed an example name instead of the second car, had the two car colours swapped in "Coming week" and showed a leftover test line. All three are fixed.
+- **Charged is charged.** Charging outside the plan now counts in the totals of the Costs window (Days, Weeks, Months, Quarters, Year), in every period tile, in the average, in the sun/grid bar and in the CSV export. The orange lines "Charged outside the plan" are gone. Nothing is counted twice, and earlier days are corrected too.
+- Prices are now shown all-in, equal to your contract. The price now, the price chart and the price forecast show what you really pay per kWh (the same number your supplier shows). The planner and the costs keep counting as before, so nothing is counted twice.
+- The charger commands of EV-Control Pro now carry their own context and a line in the Home Assistant logbook ("EV-Control Pro"), so you can see in the logbook that it paused or resumed the charger and why.
+- The plug-in reminder now only comes when the next charging moment is within 24 hours, and not during the vacation of the planning.
+
+### Nederlands
+- **Nieuwe naam en nieuw logo: EV-Control Pro.** HESC (Home EV Solar Control) heet nu EV-Control Pro. Het is dezelfde app: voor je installatie verandert er niets, je instellingen, entiteiten en geschiedenis blijven zoals ze zijn. Het is de opvolger van HESC 4.1.0: onder de nieuwe naam begint de versienummering weer bij 1.0.0. De naam verandert in Home Assistant, het dashboard, de teksten en de documentatie.
+- **Kom je van HESC en toont HACS geen update?** Open HACS → HESC / EV-Control Pro → ⋮ → Opnieuw downloaden → kies versie v1.0.0 → Downloaden, en herstart daarna Home Assistant. Verwijder de integratie niet: je instellingen, entiteiten en historie blijven staan.
+- **Het dashboard opent altijd.** Als EV-Control Pro niet kan starten, of er gaat iets mis terwijl de eerste start getoond wordt, zegt het dashboard dat nu in gewone woorden en waar je moet kijken, in plaats van leeg te blijven of een configuratiefout te tonen (GitHub #1, een laadpaal van het type "Anders (handmatig)").
+- **Knoppen Melden en Discord.** Melden in de knoppenrij (voor de beheerder) opent een nieuwe pagina op GitHub voor een nieuw apparaat, een bug of een wens; er wordt niets automatisch meegestuurd. De Discord-knop ernaast brengt je naar de SatScan Discord.
+- **Twee auto's: planning hersteld.** De planningkaart op het hoofdscherm toonde een voorbeeldnaam in plaats van de tweede auto, had in "Komende week" de twee autokleuren omgedraaid en toonde een achtergebleven testregel. Alle drie zijn hersteld.
+- **Geladen is geladen.** Laden buiten het plan telt nu mee in de totalen van het venster Kosten (Dagen, Weken, Maanden, Kwartalen, Jaar), in elke periodekaart, in het gemiddelde, in de zon/net-balk en in de CSV-export. De oranje regels "Geladen buiten plan" zijn weg. Er wordt niets dubbel geteld en eerdere dagen worden ook gecorrigeerd.
+- Prijzen worden nu all-in getoond, gelijk aan je contract. De prijs nu, de prijsgrafiek en de prijsverwachting laten zien wat je echt per kWh betaalt (hetzelfde getal als je leverancier toont). De planner en de kosten rekenen zoals voorheen, dus er wordt niets dubbel geteld.
+- De opdrachten van EV-Control Pro aan de laadpaal hebben nu een eigen context en een regel in het logboek van Home Assistant ("EV-Control Pro"), zodat je in het logboek ziet dat de paal gepauzeerd of hervat werd en waarom.
+- De herinnering om de auto aan te sluiten komt nu alleen als het eerstvolgende laadmoment binnen 24 uur ligt, en niet tijdens de vakantie van de planning.
+
+### Deutsch
+- **Neuer Name und neues Logo: EV-Control Pro.** HESC (Home EV Solar Control) heißt jetzt EV-Control Pro. Es ist dieselbe App: An deiner Installation ändert sich nichts, Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0: Unter dem neuen Namen beginnt die Versionsnummer wieder bei 1.0.0. Der Name ändert sich in Home Assistant, im Dashboard, in den Texten und in der Dokumentation.
+- **Du kommst von HESC und HACS zeigt kein Update?** HACS → HESC / EV-Control Pro → ⋮ → Erneut herunterladen → Version v1.0.0 wählen → Herunterladen, danach Home Assistant neu starten. Die Integration nicht entfernen: Einstellungen, Entitäten und Verlauf bleiben erhalten.
+- **Das Dashboard öffnet sich immer.** Wenn EV-Control Pro nicht starten kann oder beim Anzeigen des ersten Starts etwas schiefgeht, sagt das Dashboard das jetzt in einfachen Worten und wo du nachsehen kannst, statt leer zu bleiben oder einen Konfigurationsfehler zu zeigen (GitHub #1, eine Wallbox vom Typ „Andere (manuell)“).
+- **Buttons Melden und Discord.** Melden in der Button-Leiste (für den Administrator) öffnet eine neue Seite auf GitHub für ein neues Gerät, einen Fehler oder einen Wunsch; es wird nichts automatisch mitgesendet. Der Discord-Button daneben führt dich zum SatScan Discord.
+- **Zwei Autos: Planung korrigiert.** Die Planungskarte auf dem Hauptbildschirm zeigte einen Beispielnamen statt des zweiten Autos, hatte in "Kommende Woche" die beiden Autofarben vertauscht und zeigte eine übrig gebliebene Testzeile. Alle drei sind behoben.
+- **Geladen ist geladen.** Laden außerhalb des Plans zählt jetzt in den Summen des Kostenfensters (Tage, Wochen, Monate, Quartale, Jahr), in jeder Periodenkachel, im Durchschnitt, im Sonne/Netz-Balken und im CSV-Export. Die orangefarbenen Zeilen „Außerhalb des Plans geladen“ entfallen. Nichts wird doppelt gezählt, und frühere Tage werden ebenfalls korrigiert.
+- Preise werden jetzt all-in angezeigt, gleich wie in deinem Vertrag. Der aktuelle Preis, das Preisdiagramm und die Preisprognose zeigen, was du wirklich pro kWh zahlst (dieselbe Zahl wie bei deinem Anbieter). Planer und Kosten rechnen wie bisher, es wird also nichts doppelt gezählt.
+- Die Befehle von EV-Control Pro an die Ladestation haben jetzt einen eigenen Kontext und eine Zeile im Logbuch von Home Assistant („EV-Control Pro“). So siehst du im Logbuch, dass die Station pausiert oder fortgesetzt wurde und warum.
+- Die Erinnerung zum Anschließen des Autos kommt jetzt nur noch, wenn der nächste Ladezeitpunkt innerhalb von 24 Stunden liegt, und nicht während des Urlaubs der Planung.
+
 ## HESC v4.1.0 – "Elevation" · 01-12-2026
 
 *Smart EV Charging Management*

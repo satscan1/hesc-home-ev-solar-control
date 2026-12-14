@@ -1,5 +1,5 @@
 {
-  "name": "HESC v4 - Home EV Solar Control",
+  "name": "EV-Control Pro",
   "homeassistant": "2026.10.1",
   "render_readme": true,
   "zip_release": true,

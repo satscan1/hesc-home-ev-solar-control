@@ -1,9 +1,9 @@
 # Logo, icons and pictures
 
-The HESC logo, the `hesc:` icon set and the season pictures in this repository are
+The EV-Control Pro logo, the `hesc:` icon set and the season pictures in this repository are
 © 2026 SatScan. They are **not** covered by the GPL-3.0 licence of the code.
 
-You may use them as part of HESC, unchanged, including in screenshots and in posts about HESC.
+You may use them as part of EV-Control Pro, unchanged, including in screenshots and in posts about HESC.
 For any other use, ask first through an issue in this repository.
 
 Files:
