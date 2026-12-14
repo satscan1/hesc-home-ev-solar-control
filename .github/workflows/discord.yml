@@ -1,0 +1,34 @@
+# On every published release: announce it in #aankondigingen on the SatScan Discord.
+# Same layout as Batterijplan Pro (.github/discord-announcement.sh, SatScan logo in .github/discord/).
+# Manual: announce an existing release again via Actions > Discord announcement > Run workflow.
+name: Discord announcement
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to announce, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  discord:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_AANKONDIGINGEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG_IN: ${{ inputs.tag || github.event.release.tag_name }}
+          PROJECT_NAME: EV-Control Pro
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "No DISCORD_WEBHOOK_AANKONDIGINGEN secret, skipping."; exit 0; fi
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG_IN}" > release.json
+          bash .github/discord-announcement.sh release.json > payload.json
+          curl -fsS -H 'Content-Type: application/json' -d @payload.json "$WEBHOOK"
