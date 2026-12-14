@@ -22,8 +22,8 @@
       "installer_setting": "Dit is een instelling van de installateur of de huisaansluiting. EV-Control Pro verandert die nooit: kies de gewone laadstroom."
     },
     "abort": {
-      "already_configured": "HESC v3 is al ingesteld.",
-      "single_instance_allowed": "HESC v3 is al ingesteld."
+      "already_configured": "EV-Control Pro is al ingesteld.",
+      "single_instance_allowed": "EV-Control Pro is al ingesteld."
     }
   },
   "options": {
@@ -1175,7 +1175,7 @@
       "message": "{date} is al voorbij."
     },
     "charge_now_shadow": {
-      "message": "De schaduwmodus staat aan: HESC v3 schakelt niets, dus kan het nu niet laden."
+      "message": "De schaduwmodus staat aan: EV-Control Pro schakelt niets, dus kan het nu niet laden."
     },
     "ev_not_connected": {
       "message": "De auto is niet aangesloten."
