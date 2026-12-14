@@ -43,8 +43,8 @@ def device_info(entry_id: str, part: str | None = None) -> DeviceInfo:
         info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry_id}_{part}")},
             name=f"{NAME} {model.OWNER_LABEL.get(part, part)}",
-            manufacturer="HESC",
-            model="Home EV Solar Control",
+            manufacturer="SatScan",
+            model="EV-Control Pro",
             sw_version=f"{VERSION} · {BUILD_DATE}",
             entry_type=DeviceEntryType.SERVICE,
         )
@@ -54,8 +54,8 @@ def device_info(entry_id: str, part: str | None = None) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry_id)},
         name=NAME,
-        manufacturer="HESC",
-        model="Home EV Solar Control",
+        manufacturer="SatScan",
+        model="EV-Control Pro",
         sw_version=f"{VERSION} · {BUILD_DATE}",  # shown under the logo on Main
         entry_type=DeviceEntryType.SERVICE,
     )

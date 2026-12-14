@@ -110,7 +110,7 @@ def run(S: Any, context: dict[str, Any] | None, now_ms: float) -> Result:
     shadow = _st(S, "input_boolean.hesc_shadow_mode") != "off"
     cur = _num(_st(S, ent)) if ent else None
     if not ent:
-        res.status = "Off: the charger does not let HESC set its current"
+        res.status = "Off: the charger does not let EV-Control Pro set its current"
         return res
     lo = max(MIN_A, _num(_attr(S, ent, "min")) or MIN_A)
     hi = _num(_attr(S, ent, "max")) or 16.0
@@ -210,7 +210,7 @@ def run(S: Any, context: dict[str, Any] | None, now_ms: float) -> Result:
         # since rc3: HESC lowered the current while live and shadow mode
         # went on since. Putting its own change back is repair, not a new action: allowed in shadow mode.
         payload["restore_own_change"] = True
-        why = "putting back HESC's own change"
+        why = "putting back EV-Control Pro's own change"
     res.actions.append({"payload": payload})
     ctx["lastAt"] = now_ms
     # "saved" is only dropped once the charger shows the current again (the branch above): a cloud that refused the

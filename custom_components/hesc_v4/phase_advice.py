@@ -191,13 +191,13 @@ def advice(stats: PhaseStats, today: date, latitude: float, spec: StartSpec, *,
     """State (stage) and attributes of sensor.hesc_phase_advice."""
     period = next_top_block(latitude, today)
     attrs: dict[str, Any] = {
-        "friendly_name": "HESC phase advice", "icon": "mdi:sine-wave",
+        "friendly_name": "EV-Control Pro phase advice", "icon": "mdi:sine-wave",
         "need_days": NEED_DAYS, "need_top_days": NEED_TOP_DAYS,
         "top_period": None if period is None else f"{period[0].strftime('%d-%m')} – {period[1].strftime('%d-%m')}",
         "per_phase_need_w": spec.per_phase, "charger_source": spec.source,
     }
     if not sensors_ok:
-        attrs["text"] = ("No phase advice: HESC needs the grid power of each phase (choose them under sources). "
+        attrs["text"] = ("No phase advice: EV-Control Pro needs the grid power of each phase (choose them under sources). "
                          "With a 1-phase connection there is nothing to spread.")
         return "not_available", attrs
     if phases == 1:

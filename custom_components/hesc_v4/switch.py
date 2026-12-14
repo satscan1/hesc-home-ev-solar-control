@@ -74,7 +74,7 @@ class ShadowModeSwitch(HescEntity, RestoreEntity, SwitchEntity):
         if not self._setup_done():  # decision 01-11-2026 12:44: shadow mode until the first start is done
             from homeassistant.exceptions import ServiceValidationError
 
-            raise ServiceValidationError("Finish the first start in the HESC v4 panel first",
+            raise ServiceValidationError("Finish the first start in the EV-Control Pro panel first",
                                          translation_domain=DOMAIN, translation_key="first_start_not_done")
         self._attr_is_on = False
         self.coordinator.shadow = False

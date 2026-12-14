@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -154,6 +154,7 @@ REPORT_WEBHOOK = DOMAIN + "_report_viewed"
 # v2 helpers the logic switches itself; v3 keeps them (live mode only)
 OWN_FLAGS = ("input_boolean.hesc_plan_owns_charging",)
 COMMAND_TIMEOUT = 30  # seconds per action (one round)
+PLUG_REMINDER_AHEAD = timedelta(hours=24)  # 12-12-2026: the plug-in reminder only for a charging moment within this time
 LATE_CMD_S = 600  # a cloud charger can carry out a resume up to minutes late; an on within this long after a HESC RESUME is not by hand (after a HESC pause: 180 s, as before)
 PLUG_IN_GRACE_S = 300  # BUG-2026-11-24: the first off -> on within 5 minutes after plugging in is the charger itself, not a push by hand
 _V2_HELPER = re.compile(r"^input_[a-z]+\.hesc_")
@@ -310,7 +311,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         self.soc_entity: Any = None
         self.no_soc_over: dict[str, dict[str, Any]] = {}
         self.current_path = Path(hass.config.path(DOMAIN, "current_control.json"))
-        self._commands: list[tuple[str, str, dict[str, Any], dict[str, Any] | None]] = []
+        self._commands: list[tuple[str, str, dict[str, Any], dict[str, Any] | None, str | None]] = []
         # 13-11-2026 (charger_guard.py): the last error of a failed command per entity, for the notification
         self._cmd_errors: dict[str, dict[str, Any]] = {}
         self._sending = False
@@ -678,7 +679,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             self.fc_over = forecast.overrides(self._view(), dt_util.now(), self.fs_series,
                                               forecast_solar=self.forecast_solar_entry() is not None)
         except Exception:
-            _LOGGER.exception("HESC v4 could not read the solar forecast this round")
+            _LOGGER.exception("EV-Control Pro could not read the solar forecast this round")
         kind = (self.fc_over.get(forecast.SOURCE) or {}).get("state") or forecast.KIND_SOLCAST
         changed = kind != self.fc_kind
         self.fc_kind = kind
@@ -739,7 +740,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             resp = await self.hass.services.async_call(
                 "forecast_solar", "get_forecast", {"config_entry": entry_id}, blocking=True, return_response=True)
         except Exception as err:  # noqa: BLE001 - also schema errors; then no series (not an old one)
-            _LOGGER.warning("HESC v4 could not get the Forecast.Solar series: %s", err)
+            _LOGGER.warning("EV-Control Pro could not get the Forecast.Solar series: %s", err)
             self.fs_series = {}
             return
         self.fs_series = forecast.parse_series((resp or {}).get("watts"))
@@ -759,7 +760,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             try:
                 self._run_logic()
             except Exception:
-                _LOGGER.exception("HESC v4 decision round failed; inputs and settings stay available")
+                _LOGGER.exception("EV-Control Pro decision round failed; inputs and settings stay available")
         return inputs
 
     def _view(self) -> StatesView:
@@ -808,7 +809,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             fn(*args)
         except Exception:
-            _LOGGER.exception("HESC v4 part %s failed this round", name)
+            _LOGGER.exception("EV-Control Pro part %s failed this round", name)
 
     def _solar_remaining(self) -> None:
         get = self._getter(self._view())
@@ -1060,23 +1061,24 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                                on_val=order["on"], off_val=order["off"], plugged=plugged, at_rest=at_rest, running=running,
                                sw_cmd_at=flow.get("hescSwCmd"), day=day)
         if s.event:
-            extra = {"reason": "grid charging" if grid else ("solar release" if release else "not charging by HESC"),
+            extra = {"reason": "grid charging" if grid else ("solar release" if release else "not charging by EV-Control Pro"),
                      "mode": mode_st.state if mode_st else None}
             if s.event == "order_run":
                 extra["solar_mode"] = bool(st.get("day", True))
             extra.update(s.detail)
             self._guard_history(s.event, r, **extra)
+        why = "grid charging" if grid else ("solar release" if release else "not charging by EV-Control Pro")  # 12-12-2026: for the logbook
         for what, val in s.commands:
             if what == "mode":
                 self._command({"action": order["mode"].split(".")[0] + ".select_option",
-                               "target": {"entity_id": [order["mode"]]}, "data": {"option": val}, "order": True})
+                               "target": {"entity_id": [order["mode"]]}, "data": {"option": val}, "order": True, "why": f"solar mode {val} ({why})"})
             else:
                 self._command({"action": order["sw"].split(".")[0] + ".turn_" + val,
-                               "target": {"entity_id": [order["sw"]]}, "data": {}, "order": True})
+                               "target": {"entity_id": [order["sw"]]}, "data": {}, "order": True, "why": f"charger {val} ({why})"})
         if s.notify:
             title, msg = charger_order.notice(want, mode_st.state if mode_st else None,
                                               charger_order.target_mode(st, order["on"], order["off"]))
-            title = "HESC P1 · " + title
+            title = "EV-Control Pro P1 · " + title
             self._guard_history("mode_failed", r, want=want, notified=True)
             self._command({"action": "persistent_notification.create",
                            "data": {"title": title, "message": msg, "notification_id": "hesc_v4_charger_order"}})
@@ -1172,9 +1174,9 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         nxt = sorted(t for t in (dt_util.parse_datetime(str(x)) for x in (p.get("planned") or [])) if t and t > now - timedelta(minutes=15))
         when = f"{dt_util.as_local(nxt[0]):%H:%M}" if nxt else "none planned"
         name = model.ev_name(self.nested, self._active)
-        msg = f"Home Assistant restarted · HESC controls {name} according to the plan again (next charging moment {when})."
+        msg = f"Home Assistant restarted · EV-Control Pro controls {name} according to the plan again (next charging moment {when})."
         for target in [x.strip() for x in str(self.plan.get("notify_services") or "").split(",") if x.strip().startswith("notify.")]:
-            self._command({"action": target, "data": {"title": "HESC controls the charger again", "message": msg}})
+            self._command({"action": target, "data": {"title": "EV-Control Pro controls the charger again", "message": msg}})
 
     def _plug_reminder(self) -> None:
         """v4 step 6 (decisions 27, 33): within 10 minutes after the car's own time, once a day, a
@@ -1196,6 +1198,10 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         p = fleet.parse_plan(raw)
         dl = fleet.Car(self._active, 0, plan=p).deadline
         if not p.get("active") or dl is None or dl <= now:
+            return
+        # 12-12-2026: a reminder is for the next charging moment, not for one days away (days off, a trip),
+        # and never while the vacation of the planning runs
+        if dl - now > PLUG_REMINDER_AHEAD or (self.planning is not None and planning.on_vacation(self.planning, now.date())):
             return
         if self._soc_enough(p, now):
             return
@@ -1705,7 +1711,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 kept = compare.trim(path.read_text(encoding="utf-8").splitlines(), trim_for)
                 self._write_file(path, "".join(ln + "\n" for ln in kept))
         except OSError as err:
-            _LOGGER.warning("HESC v4 could not write %s: %s", path, err)
+            _LOGGER.warning("EV-Control Pro could not write %s: %s", path, err)
 
     def setup_values(self) -> dict[str, str]:
         """The setup-screen choices under v2's helper names (object id -> state text), for the dashboard."""
@@ -1821,7 +1827,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 if isinstance(data.get(k), str):
                     data[k] = texts.translate(data[k], self.hass.config.language)
         if target is not None and (not isinstance(target, dict) or set(target) - {"entity_id"}):
-            _LOGGER.warning("HESC v4 skipped %s.%s: target %s is not a list of entities", dom, svc, target)
+            _LOGGER.warning("EV-Control Pro skipped %s.%s: target %s is not a list of entities", dom, svc, target)
             return
 
         def entities(v: Any) -> list[str]:
@@ -1843,7 +1849,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                     for ch in (model.ensure_nested(self.config_entry.options or self.config_entry.data)["chargers"] or {}).values()]
         kept, refused = safety.allowed_targets(dom, kept, currents, hesc_ids.own_ids(self.hass))
         if refused:
-            _LOGGER.warning("HESC v4 never writes installer or house settings: %s.%s on %s refused", dom, svc, ", ".join(refused))
+            _LOGGER.warning("EV-Control Pro never writes installer or house settings: %s.%s on %s refused", dom, svc, ", ".join(refused))
             if not kept:
                 return
         if HPVC_REQUEST in kept and svc in ("turn_on", "turn_off"):
@@ -1868,7 +1874,8 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         sw_ = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
         if svc in ("turn_on", "turn_off") and sw_ and sw_ in (kept or []):
             self.plan_flow["hescSwCmd"] = dt_util.now().timestamp()  # really sent; charger_order waits SETTLE_S after it
-        self._commands.append((dom, svc, data, {"entity_id": kept} if kept else None))
+        note = p.get("why") or ("EV-Control Pro" if own & set(kept) else None)  # 12-12-2026: a command to the charger says in the logbook that HESC sent it
+        self._commands.append((dom, svc, data, {"entity_id": kept} if kept else None, note))
         if not self._sending:
             self._sending = True
             self.config_entry.async_create_task(self.hass, self._send_all(), "hesc commands")
@@ -1878,12 +1885,17 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         the next one goes on (like a Node-RED action node)."""
         try:
             while self._commands:
-                dom, svc, data, target = self._commands.pop(0)
+                dom, svc, data, target, note = self._commands.pop(0)
                 try:
+                    ctx = Context() if note else None  # 12-12-2026: its own context, so the logbook does not show "no context"
                     async with asyncio.timeout(COMMAND_TIMEOUT):
-                        await self.hass.services.async_call(dom, svc, data, blocking=True, target=target)
+                        await self.hass.services.async_call(dom, svc, data, blocking=True, target=target, context=ctx)
+                    if note:
+                        eid = ((target or {}).get("entity_id") or [None])[0]
+                        await self.hass.services.async_call("logbook", "log", {"name": "EV-Control Pro", "message": f"{dom}.{svc}: {note}",
+                                                            **({"entity_id": eid} if eid else {})}, blocking=True, context=ctx)
                 except Exception as err:  # noqa: BLE001
-                    _LOGGER.warning("HESC v4 could not call %s.%s %s: %s", dom, svc, target or "", err or type(err).__name__)
+                    _LOGGER.warning("EV-Control Pro could not call %s.%s %s: %s", dom, svc, target or "", err or type(err).__name__)
                     for eid in ((target or {}).get("entity_id") or []):
                         e = self._cmd_errors.setdefault(eid, {"n": 0})
                         e["n"] += 1
@@ -1964,7 +1976,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         err = (self._cmd_errors.get(sw) or {}).get("last")
         title, msg = charger_guard.notice(wish["kind"], tries=wish.get("tries", 1), power_w=r["power_w"],
                                           status=r["status"], error=err)
-        title = "HESC P1 · " + title
+        title = "EV-Control Pro P1 · " + title
         self._guard_history("pause_failed" if wish["kind"] == charger_guard.PAUSE else "resume_failed", r,
                             attempts=wish.get("tries"), notified=True, error=err)
         self._command({"action": "persistent_notification.create",
@@ -2011,14 +2023,14 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             if sw:
                 svc = "turn_off" if wish["kind"] == charger_guard.PAUSE else "turn_on"
                 self._command({"action": sw.split(".")[0] + "." + svc, "target": {"entity_id": [sw]}, "data": {},
-                               "guard_retry": True})
+                               "guard_retry": True, "why": "charger " + ("pause" if wish["kind"] == charger_guard.PAUSE else "resume") + " tried again"})
         elif s.action == "notify":
             self._guard_notify(wish, r)
             sw = str(self.settings.get(CONF_CHARGER_START_STOP) or "").strip()
             if sw:  # and one more try with the notification
                 svc = "turn_off" if wish["kind"] == charger_guard.PAUSE else "turn_on"
                 self._command({"action": sw.split(".")[0] + "." + svc, "target": {"entity_id": [sw]}, "data": {},
-                               "guard_retry": True})
+                               "guard_retry": True, "why": "charger " + ("pause" if wish["kind"] == charger_guard.PAUSE else "resume") + " tried again"})
 
     def _save_flags(self) -> None:
         text = json.dumps(self.own_flags)
@@ -2060,7 +2072,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             await self.hass.services.async_call("number", "set_value", {"entity_id": ent, "value": saved}, blocking=True)
         except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("HESC v4 could not put the charging current back to %s A: %s", saved, err)
+            _LOGGER.warning("EV-Control Pro could not put the charging current back to %s A: %s", saved, err)
             return
         with self.as_car(ev):
             self.current_ctx.pop("saved", None)
@@ -2167,7 +2179,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         self.end_charge_now("new goal chosen", show_off=False)
         self.charge_now_wish = int(goal)
         if not self._start_waiting_charge_now(now_state):
-            _LOGGER.info("HESC v4 charge now to %s%%: waiting until the EV is plugged in and below it", goal)
+            _LOGGER.info("EV-Control Pro charge now to %s%%: waiting until the EV is plugged in and below it", goal)
             if self.charge_now_entity is not None and self.charge_now_entity.hass is not None:
                 self.charge_now_entity.set_from_logic(f"{int(goal)}%", None, waiting=True)
         self.config_entry.async_create_task(self.hass, self.async_request_refresh(), "hesc charge now")
@@ -2191,7 +2203,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         until = charge_now.end_time(dt_util.now(), soc, goal, cap, kw)
         self.charge_now = {"goal": int(goal), "until": until}
         self.charge_now_wish = None
-        _LOGGER.info("HESC v4 charge now to %s%% (gives up at %s)", goal, until)
+        _LOGGER.info("EV-Control Pro charge now to %s%% (gives up at %s)", goal, until)
         if self.charge_now_entity is not None and self.charge_now_entity.hass is not None:
             self.charge_now_entity.set_from_logic(f"{int(goal)}%", until)
         return True
@@ -2212,7 +2224,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         if why != "end time passed" and isinstance(x, dict) and isinstance(x.get("checkDl"), (int, float)) \
                 and abs(x["checkDl"] - until_ms) < 1000:
             x["checkDone"] = True
-        _LOGGER.info("HESC v4 charge now ended: %s", why)
+        _LOGGER.info("EV-Control Pro charge now ended: %s", why)
         if show_off and self.charge_now_entity is not None and self.charge_now_entity.hass is not None:
             self.charge_now_entity.set_from_logic(charge_now.OFF, None)
 
@@ -2261,7 +2273,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 continue
             except OSError as err:
                 # not "no file": keep the battery level off, so the file is never overwritten with an empty log
-                _LOGGER.error("HESC v4 could not read %s, own battery level is off: %s", path, err)
+                _LOGGER.error("EV-Control Pro could not read %s, own battery level is off: %s", path, err)
                 with self.as_car(ev):
                     self.soc_blocked = True
                 return
@@ -2273,7 +2285,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 if isinstance(j, dict) and isinstance(j.get("state"), dict):
                     state = j["state"]
             except ValueError:
-                _LOGGER.warning("HESC v4: %s unreadable, starting empty", path)
+                _LOGGER.warning("EV-Control Pro: %s unreadable, starting empty", path)
             with self.as_car(ev):
                 self.soc_flow["hescSocState"] = state
                 self.soc_flow["hescSocLog"] = log
@@ -2294,7 +2306,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 continue
             except OSError as err:
                 # not "no file": keep counting off, so the file is never overwritten with an empty history
-                _LOGGER.error("HESC v4 could not read %s, charging costs are not counted: %s", path, err)
+                _LOGGER.error("EV-Control Pro could not read %s, charging costs are not counted: %s", path, err)
                 return
         with self.as_car(ev):
             self.costs = costs.load(text)
@@ -2367,7 +2379,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             with self.as_car(ev):
                 services, message = morning.summary(self._view(), text, self._now_ms())
         except Exception:
-            _LOGGER.exception("HESC v4 morning summary failed")
+            _LOGGER.exception("EV-Control Pro morning summary failed")
             return
         if message is not None:
             with self.as_car(ev):
@@ -2427,7 +2439,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 eid = reg.async_get_entity_id(platform, DOMAIN, model.unique_id(
                     entry.entry_id, key, ev, model.charger_of(self.nested, ev)))
                 if eid is None:
-                    _LOGGER.warning("HESC v4 first start: no entity for %s (%s)", key, owner)
+                    _LOGGER.warning("EV-Control Pro first start: no entity for %s (%s)", key, owner)
                     continue
                 data: dict[str, Any] = {"entity_id": eid}
                 if platform == "switch":
@@ -2441,7 +2453,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                 try:
                     await self.hass.services.async_call(platform, service, data, blocking=True)
                 except (HomeAssistantError, ValueError) as err:
-                    _LOGGER.warning("HESC v4 first start: could not set %s: %s", eid, err)
+                    _LOGGER.warning("EV-Control Pro first start: could not set %s: %s", eid, err)
         current = model.ensure_nested(entry.options or entry.data)
         current["shared"].pop(FIRST_VALUES, None)
         if entry.options:
@@ -2470,7 +2482,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             if kind == "number":
                 v = p["data"]["value"]
                 if not (isinstance(v, (int, float)) and math.isfinite(v)):
-                    _LOGGER.warning("HESC v4 restore: %s skipped, %r is not a number", eid, v)
+                    _LOGGER.warning("EV-Control Pro restore: %s skipped, %r is not a number", eid, v)
                     continue
                 service, data["value"] = "set_value", v
             elif kind == "text":
@@ -2489,7 +2501,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             try:
                 await self.hass.services.async_call(platform, service, data, blocking=True)
             except (HomeAssistantError, ValueError) as err:
-                _LOGGER.warning("HESC v4 could not restore %s: %s", eid, err)
+                _LOGGER.warning("EV-Control Pro could not restore %s: %s", eid, err)
         self.async_update_listeners()
 
     async def async_set_own_text(self, key: str, value: str, ev: str = model.EV1) -> None:
@@ -2508,23 +2520,23 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
     async def async_notify_test(self) -> None:
         """v2 automation "Notification phones: send a test", on v3's own phone list."""
         if self.shadow:
-            raise HomeAssistantError("Shadow mode is on: HESC v4 sends no notifications")
+            raise HomeAssistantError("Shadow mode is on: EV-Control Pro sends no notifications")
         targets = [x.strip() for x in str(self.plan.get("notify_services") or "").split(",")]
         targets = [x for x in targets if x.startswith("notify.")]
         if not targets:
             lang = self.hass.config.language
             await self.hass.services.async_call("persistent_notification", "create", {
-                "title": texts.translate("HESC test", lang),
-                "message": texts.translate("No phone chosen yet: HESC notifications only appear inside Home Assistant.", lang)})
+                "title": texts.translate("EV-Control Pro test", lang),
+                "message": texts.translate("No phone chosen yet: EV-Control Pro notifications only appear inside Home Assistant.", lang)})
             return
         for t in targets:
             try:
                 lang = self.hass.config.language
                 await self.hass.services.async_call("notify", t.split(".", 1)[1], {
-                    "title": texts.translate("HESC test", lang),
-                    "message": texts.translate("This phone gets the notifications from Home EV Solar Control.", lang)})
+                    "title": texts.translate("EV-Control Pro test", lang),
+                    "message": texts.translate("This phone gets the notifications from EV-Control Pro.", lang)})
             except Exception as err:  # noqa: BLE001 - continue_on_error, like v2
-                _LOGGER.warning("HESC v4 test notification to %s failed: %s", t, err)
+                _LOGGER.warning("EV-Control Pro test notification to %s failed: %s", t, err)
 
     async def async_settings_button(self, which: str) -> None:
         """v2 "Settings back-up / restore / reset" on v3's own settings (files in /config/hesc_v4)."""
@@ -2769,7 +2781,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         not the standard values from before. v3's own shadow history is kept as
         history_shadow_<date-time>.jsonl; nothing is deleted. v2 is only read."""
         if not self.shadow:
-            raise HomeAssistantError("Shadow mode is off: take over from v3 only before HESC v4 takes over")
+            raise HomeAssistantError("Shadow mode is off: take over from v3 only before EV-Control Pro takes over")
         if self.v3_entry() is None:
             raise HomeAssistantError("HESC v3 is not installed: there is nothing to take over")
         src = Path(self.hass.config.path(*V2_HISTORY))
@@ -2932,7 +2944,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             text = path.read_text("utf-8")
         except OSError as err:
             if not isinstance(err, FileNotFoundError):
-                _LOGGER.warning("HESC v4 could not read %s: %s", path, err)
+                _LOGGER.warning("EV-Control Pro could not read %s: %s", path, err)
             return None
         if own_steps and self.shadow:
             try:
@@ -2979,7 +2991,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             r = await self.hass.async_add_executor_job(work)
         except Exception:
-            _LOGGER.exception("HESC v4 start threshold advice failed")
+            _LOGGER.exception("EV-Control Pro start threshold advice failed")
             return
         if r is None:
             return
@@ -3004,7 +3016,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             await self.hass.services.async_call("number", "set_value", {"entity_id": eid, "value": value}, blocking=True)
         except (HomeAssistantError, ValueError) as err:
-            _LOGGER.warning("HESC v4 could not set %s to %s: %s", eid, value, err)
+            _LOGGER.warning("EV-Control Pro could not set %s to %s: %s", eid, value, err)
 
     def _check_seasonal_switch(self) -> None:
         """v2 automation "Seasonal start threshold", trigger "switched on"."""
@@ -3029,7 +3041,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             r = await self.hass.async_add_executor_job(work)
         except Exception:
-            _LOGGER.exception("HESC v4 advisor failed")
+            _LOGGER.exception("EV-Control Pro advisor failed")
             return
         if r is not None:
             self._apply_advisor(r)
@@ -3073,8 +3085,8 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             r, html, open_html = await self.hass.async_add_executor_job(work)
         except Exception as err:
-            _LOGGER.exception("HESC v4 report failed")
-            raise HomeAssistantError(f"HESC v4 could not build the report: {err}") from err
+            _LOGGER.exception("EV-Control Pro report failed")
+            raise HomeAssistantError(f"EV-Control Pro could not build the report: {err}") from err
         self._apply_advisor(r)
         folder = Path(self.hass.config.path(*REPORT_DIR))
         for name, body, is_open in (("open.html", open_html, True), ("report.html", html, False)):
@@ -3094,7 +3106,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             path.parent.mkdir(parents=True, exist_ok=True)
             write_utf8_file(str(path), text)
         except (OSError, HomeAssistantError) as err:
-            _LOGGER.warning("HESC v4 could not write %s: %s", path, err)
+            _LOGGER.warning("EV-Control Pro could not write %s: %s", path, err)
             return False
         return True
 
@@ -3119,7 +3131,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             except FileNotFoundError:
                 continue
             except (OSError, ValueError) as err:
-                _LOGGER.warning("HESC v4 could not read price history %s: %s", path, err)
+                _LOGGER.warning("EV-Control Pro could not read price history %s: %s", path, err)
                 return None
         return None
 
@@ -3129,7 +3141,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         try:
             r = price_forecast.run(self._view(), self.price_hist, self._now_ms())
         except Exception:
-            _LOGGER.exception("HESC v4 price forecast failed")
+            _LOGGER.exception("EV-Control Pro price forecast failed")
             return
         self.price_hist = r.history
         self.computed["sensor.hesc_price_forecast"] = {"state": r.state, "attributes": r.attributes}
@@ -3142,7 +3154,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             self.price_hist_path.parent.mkdir(parents=True, exist_ok=True)
             self.price_hist_path.write_text(text, encoding="utf-8")
         except OSError as err:
-            _LOGGER.warning("HESC v4 could not write price history %s: %s", self.price_hist_path, err)
+            _LOGGER.warning("EV-Control Pro could not write price history %s: %s", self.price_hist_path, err)
 
     # ---- holidays and price fetch (read-only actions with a response) --------------
     async def async_update_holidays(self, _now: Any = None) -> None:
@@ -3162,7 +3174,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
                      "end_date_time": end.strftime("%Y-%m-%d 00:00:00")},
                     blocking=True, return_response=True)
             except Exception as err:  # noqa: BLE001 - v2: continue_on_error
-                _LOGGER.debug("HESC v4 holiday calendar not read: %s", err)
+                _LOGGER.debug("EV-Control Pro holiday calendar not read: %s", err)
         n, dates, source = pricefetch.holidays(cal, events)
         self.computed["sensor.hesc_holidays"] = {"state": str(n), "attributes": {"dates": dates, "source": source}}
         self.async_update_listeners()
@@ -3194,7 +3206,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             try:
                 answers.append(await self.hass.services.async_call(domain, service, data, blocking=True, return_response=True))
             except Exception as err:  # noqa: BLE001 - v2: continue_on_error
-                _LOGGER.debug("HESC v4 price fetch %s failed: %s", action, err)
+                _LOGGER.debug("EV-Control Pro price fetch %s failed: %s", action, err)
                 answers.append(None)
         self.fetch_rows = pricefetch.fetch_rows(answers[0], answers[1])
         self.fetch_div = pricefetch.fetch_div(src)
@@ -3209,4 +3221,4 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
             with path.open("a", encoding="utf-8") as f:
                 f.write(lines)
         except OSError as err:
-            _LOGGER.warning("HESC v4 could not write its history file %s: %s", path, err)
+            _LOGGER.warning("EV-Control Pro could not write its history file %s: %s", path, err)

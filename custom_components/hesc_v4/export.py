@@ -112,7 +112,7 @@ def _anon_text(v: Any, data: dict[str, Any]) -> Any:
 
 def bug_text(export: dict[str, Any]) -> str:
     """The short English summary to paste into a GitHub issue (Markdown)."""
-    lines = [f"**HESC** {export.get('hesc_version')} · **Home Assistant** {export.get('ha_version')} · "
+    lines = [f"**EV-Control Pro** {export.get('hesc_version')} · **Home Assistant** {export.get('ha_version')} · "
              f"language {export.get('language')} · made {export.get('created')}", ""]
     fleet = export.get("fleet") or {}
     if fleet:
@@ -143,16 +143,16 @@ def parse(text: str) -> dict[str, Any]:
     if not text.startswith("{"):
         m = re.search(rf'<script type="application/json" id="{SCRIPT_ID}">(.*?)</script>', text, re.S)
         if not m:
-            raise ExportError("no HESC data in this file")
+            raise ExportError("no EV-Control Pro data in this file")
         text = m.group(1).replace("<\\/", "</")
     try:
         export = json.loads(text)
     except json.JSONDecodeError as err:
-        raise ExportError("damaged HESC data") from err
+        raise ExportError("damaged EV-Control Pro data") from err
     if export.get("format") != FORMAT:
-        raise ExportError("not a HESC v4 export")
+        raise ExportError("not a EV-Control Pro export")
     if int(export.get("schema") or 0) > SCHEMA:
-        raise ExportError("made by a newer HESC")
+        raise ExportError("made by a newer EV-Control Pro")
     return export
 
 
@@ -175,8 +175,8 @@ _CSS = (
 )
 
 _L: Final[dict[str, dict[str, Any]]] = {
-    "nl": {"title": {"full": "HESC — volledige back-up", "anonymous": "HESC — anoniem om te delen",
-                     "bug": "HESC — kort voor een bugmelding"},
+    "nl": {"title": {"full": "EV-Control Pro — volledige back-up", "anonymous": "EV-Control Pro — anoniem om te delen",
+                     "bug": "EV-Control Pro — kort voor een bugmelding"},
            "made": "gemaakt", "download": "Rapport downloaden", "copy": "Tekst kopiëren",
            "in": "Dit staat in het bestand", "out": "Dit zit er níet in",
            "share_in": {"full": ["alle instellingen, met namen, entiteiten en telefoons", "de planning en het geleerde laadvermogen per auto",
@@ -189,7 +189,7 @@ _L: Final[dict[str, dict[str, Any]]] = {
                                        "je locatie en je Home Assistant-adres"],
                          "bug": ["namen, entiteiten, telefoons en locatie"]},
            "data": "Gegevens"},
-    "en": {"title": {"full": "HESC — full back-up", "anonymous": "HESC — anonymous to share", "bug": "HESC — short for a bug report"},
+    "en": {"title": {"full": "EV-Control Pro — full back-up", "anonymous": "EV-Control Pro — anonymous to share", "bug": "EV-Control Pro — short for a bug report"},
            "made": "made", "download": "Download report", "copy": "Copy text",
            "in": "This is in the file", "out": "This is not in it",
            "share_in": {"full": ["all settings, with names, entities and phones", "the planning and the learned charging power per car",
@@ -202,8 +202,8 @@ _L: Final[dict[str, dict[str, Any]]] = {
                                        "your location and your Home Assistant address"],
                          "bug": ["names, entities, phones and location"]},
            "data": "Data"},
-    "de": {"title": {"full": "HESC — vollständige Sicherung", "anonymous": "HESC — anonym zum Teilen",
-                     "bug": "HESC — kurz für eine Fehlermeldung"},
+    "de": {"title": {"full": "EV-Control Pro — vollständige Sicherung", "anonymous": "EV-Control Pro — anonym zum Teilen",
+                     "bug": "EV-Control Pro — kurz für eine Fehlermeldung"},
            "made": "erstellt", "download": "Bericht herunterladen", "copy": "Text kopieren",
            "in": "Das steht in der Datei", "out": "Das steht nicht darin",
            "share_in": {"full": ["alle Einstellungen, mit Namen, Entitäten und Telefonen", "die Planung und die gelernte Ladeleistung je Auto",
@@ -235,7 +235,7 @@ def page(export: dict[str, Any], lang: str | None = "en") -> str:
         f'<!doctype html><html lang="{escape((lang or "en")[:2])}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(L["title"][v])}</title>'
         f"<style>{_CSS}</style></head><body><div class=\"wrap\">"
-        f'<h1>{escape(L["title"][v])}</h1><div class="sub">HESC {escape(str(export.get("hesc_version")))} · '
+        f'<h1>{escape(L["title"][v])}</h1><div class="sub">EV-Control Pro {escape(str(export.get("hesc_version")))} · '
         f'{escape(L["made"])} {escape(str(export.get("created")))}</div>'
         f'<div class="box"><div class="in"><b>{escape(L["in"])}</b><ul>{ins}</ul></div>'
         f'<div class="out"><b>{escape(L["out"])}</b><ul>{outs}</ul></div></div>'

@@ -290,7 +290,7 @@ def run(S: dict[str, Any], history_text: Any, topic: str | None, flow: dict[str,
         lc = f"{_en_gb_day(_time(_get(last_change, 'ts')), tz)}: {fmt(_get(frm, 'start'))} → {fmt(_get(to, 'start'))}"
     else:
         lc = "today" if new_start is not None else None
-    attrs: dict[str, Any] = {"friendly_name": "HESC advised start threshold", "icon": "mdi:auto-fix"}
+    attrs: dict[str, Any] = {"friendly_name": "EV-Control Pro advised start threshold", "icon": "mdi:auto-fix"}
     if adv_start is not None:
         attrs["unit_of_measurement"] = "W"
     attrs.update({

@@ -317,7 +317,7 @@ def evaluate(S: Mapping[str, Mapping[str, Any]], context: dict[str, Any] | None,
 
     # ---- disable / standalone ----
     if not C["enabled"] and X["state"] != "IDLE":
-        restore("HESC disabled")
+        restore("EV-Control Pro disabled")
     elif C["standalone"] and X["state"] != "IDLE":
         restore("standalone mode switched on")
 
@@ -342,7 +342,7 @@ def evaluate(S: Mapping[str, Mapping[str, Any]], context: dict[str, Any] | None,
                     X["stableSince"] = None
                     if not C["shadow"]:
                         msgs2.append(act("input_boolean.turn_on", REQ))
-                    reason = ("Release requested: HESC " + ("would ask" if C["shadow"] else "asked")
+                    reason = ("Release requested: EV-Control Pro " + ("would ask" if C["shadow"] else "asked")
                               + " HPVC for full PV, waiting for HPVC to confirm")
                 else:
                     reason = ("Conditions met, confirming (" + minutes(now - X["stableSince"]) + "/"
@@ -437,7 +437,7 @@ def evaluate(S: Mapping[str, Mapping[str, Any]], context: dict[str, Any] | None,
             else:
                 reason = "Release active — EV charging on solar"
     if not C["enabled"] and reason == "":
-        reason = "HESC disabled"
+        reason = "EV-Control Pro disabled"
 
     # ---- independent Eco charge sessions ----
     plan_grid = on("input_boolean.hesc_plan_owns_charging")

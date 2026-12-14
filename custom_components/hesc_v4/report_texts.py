@@ -8,8 +8,8 @@ from __future__ import annotations
 
 NL: dict[str, str] = {
     # page and launcher
-    "HESC report": "HESC-rapport",
-    "Opening HESC report…": "HESC-rapport wordt geopend…",
+    "EV-Control Pro report": "EV-Control Pro-rapport",
+    "Opening EV-Control Pro report…": "EV-Control Pro-rapport wordt geopend…",
     " · history since ": " · geschiedenis sinds ",
     " records": " regels",
     "Download report": "Rapport downloaden",
@@ -77,9 +77,9 @@ NL: dict[str, str] = {
     "Cooldown until": "Afkoelen tot",
     "History file": "Geschiedenisbestand",
     " records · ": " regels · ",
-    "Home EV Solar Control works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
+    "EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
     "switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.":
-        "Home EV Solar Control werkt samen met Home PV Control (HPVC). Het enige wat het ooit schakelt is de "
+        "EV-Control Pro werkt samen met Home PV Control (HPVC). Het enige wat het ooit schakelt is de "
         "aan/uit-schakelaar van HPVC, en alleen als de schaduwmodus uit staat. In de schaduwmodus beoordeelt en "
         "noteert het, maar schakelt het niets.",
     # sessions and events
@@ -145,8 +145,8 @@ NL: dict[str, str] = {
     # advice
     "Measured: ": "Gemeten: ",
     "Based on the last ": "Op basis van de laatste ",
-    " days. Recalculated daily, so it can change with the seasons. HESC never changes a setting itself; you decide.":
-        " dagen. Elke dag opnieuw berekend, dus het kan met de seizoenen veranderen. HESC wijzigt zelf nooit een "
+    " days. Recalculated daily, so it can change with the seasons. EV-Control Pro never changes a setting itself; you decide.":
+        " dagen. Elke dag opnieuw berekend, dus het kan met de seizoenen veranderen. EV-Control Pro wijzigt zelf nooit een "
         "instelling; jij beslist.",
     "No advice available yet.": "Nog geen advies beschikbaar.",
     "advice": "advies",
@@ -154,7 +154,7 @@ NL: dict[str, str] = {
     "collecting data": "gegevens verzamelen",
     "good to know": "goed om te weten",
     # summary
-    "HESC status": "HESC-status",
+    "EV-Control Pro status": "EV-Control Pro-status",
     "Disabled": "Uit",
     "Enabled": "Aan",
     "Configuration": "Instellingen",
@@ -194,8 +194,8 @@ NL: dict[str, str] = {
 }
 
 DE: dict[str, str] = {
-    "HESC report": "HESC-Bericht",
-    "Opening HESC report…": "HESC-Bericht wird geöffnet…",
+    "EV-Control Pro report": "EV-Control Pro-Bericht",
+    "Opening EV-Control Pro report…": "EV-Control Pro-Bericht wird geöffnet…",
     " · history since ": " · Verlauf seit ",
     " records": " Einträge",
     "Download report": "Bericht herunterladen",
@@ -262,9 +262,9 @@ DE: dict[str, str] = {
     "Cooldown until": "Abkühlen bis",
     "History file": "Verlaufsdatei",
     " records · ": " Einträge · ",
-    "Home EV Solar Control works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
+    "EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
     "switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.":
-        "Home EV Solar Control arbeitet mit Home PV Control (HPVC) zusammen. Es schaltet nur den An/Aus-Schalter von "
+        "EV-Control Pro arbeitet mit Home PV Control (HPVC) zusammen. Es schaltet nur den An/Aus-Schalter von "
         "HPVC, und nur wenn der Schattenmodus aus ist. Im Schattenmodus bewertet und protokolliert es, schaltet aber nichts.",
     "Release": "Freigabe",
     " (shadow)": " (Schatten)",
@@ -324,15 +324,15 @@ DE: dict[str, str] = {
     "↓ worse": "↓ schlechter",
     "Measured: ": "Gemessen: ",
     "Based on the last ": "Auf Basis der letzten ",
-    " days. Recalculated daily, so it can change with the seasons. HESC never changes a setting itself; you decide.":
-        " Tage. Täglich neu berechnet, kann sich also mit den Jahreszeiten ändern. HESC ändert nie selbst eine "
+    " days. Recalculated daily, so it can change with the seasons. EV-Control Pro never changes a setting itself; you decide.":
+        " Tage. Täglich neu berechnet, kann sich also mit den Jahreszeiten ändern. EV-Control Pro ändert nie selbst eine "
         "Einstellung; du entscheidest.",
     "No advice available yet.": "Noch keine Empfehlung verfügbar.",
     "advice": "Empfehlung",
     "fits": "passt",
     "collecting data": "Daten sammeln",
     "good to know": "gut zu wissen",
-    "HESC status": "HESC-Status",
+    "EV-Control Pro status": "EV-Control Pro-Status",
     "Disabled": "Aus",
     "Enabled": "An",
     "Configuration": "Konfiguration",

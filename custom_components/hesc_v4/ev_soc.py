@@ -253,7 +253,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], context: dict[str, Any], now: i
         sess["told"][kind] = True
         for sv in services:
             msgs.append({"payload": {"protocol": "http", "method": "post", "path": "/api/services/notify/" + sv[7:],
-                                     "data": {"title": "HESC P2 · EV battery level", "message": notice}}})
+                                     "data": {"title": "EV-Control Pro P2 · EV battery level", "message": notice}}})
     ctx["X"] = X
 
     p1now = flow.get("hescNoticeP1")
@@ -287,7 +287,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], context: dict[str, Any], now: i
         msgs.append({"payload": {"protocol": "http", "method": "post", "path": "/api/states/sensor.hesc_ev_soc", "data": {
             "state": "unknown" if soc is None else _s(js_round(soc)),
             "attributes": {
-                "friendly_name": "HESC EV battery level", "unit_of_measurement": "%", "device_class": "battery", "icon": "mdi:car-battery",
+                "friendly_name": "EV-Control Pro EV battery level", "unit_of_measurement": "%", "device_class": "battery", "icon": "mdi:car-battery",
                 "source": source, "source_name": src_name, "estimated": estimated, "exact": _r1(soc),
                 "main_sensor": main_id or None, "backup_sensor": backup_id or None,
                 "last_known": _r1(sess["last"]) if sess else None,
@@ -304,7 +304,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], context: dict[str, Any], now: i
         ctx["notice"], ctx["noticeSince"] = notice, since
         msgs.append({"payload": {"protocol": "http", "method": "post", "path": "/api/states/sensor.hesc_notice", "data": {
             "state": notice[:250] if notice else "none",
-            "attributes": {"friendly_name": "HESC notice", "icon": "mdi:alert-circle-outline" if notice else "mdi:check-circle-outline",
+            "attributes": {"friendly_name": "EV-Control Pro notice", "icon": "mdi:alert-circle-outline" if notice else "mdi:check-circle-outline",
                            "kind": kind or None, "prio": prio or None,
                            "link": ("/hesc-v4/charge-plan" if prio == 1 else "/hesc-v4/settings") if notice else None,
                            "since": _iso(since) if notice else None}}}})

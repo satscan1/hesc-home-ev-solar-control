@@ -122,8 +122,8 @@ def target_mode(st: dict[str, Any], on_val: str, off_val: str) -> str:
 
 def notice(want: str, mode: Any, target: str) -> tuple[str, str]:
     title = "Charger solar mode does not switch"
-    msg = ("HESC asked the charger to set its solar mode to " + str(target) + " but it still shows " + str(mode)
-           + ". HESC keeps trying. " + ("The charger stays paused meanwhile." if want == RUN
+    msg = ("EV-Control Pro asked the charger to set its solar mode to " + str(target) + " but it still shows " + str(mode)
+           + ". EV-Control Pro keeps trying. " + ("The charger stays paused meanwhile." if want == RUN
                                          else "The charger may charge from the grid meanwhile.")
            + " Please check the charger.")
     return title, msg

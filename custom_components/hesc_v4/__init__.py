@@ -25,7 +25,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .config_flow import apply_charger_type
 from . import model
-from .const import CONF_CHARGER_START_STOP, CONF_CHARGER_TYPE, CONF_EV_SOC, DOMAIN
+from .const import CONF_CHARGER_START_STOP, CONF_CHARGER_TYPE, CONF_EV_SOC, DISPLAY_NAME, DOMAIN
 from .coordinator import REPORT_WEBHOOK, HescConfigEntry, HescCoordinator
 from .entity import ENGLISH_NAMES, load_english_names
 from .panel import async_remove_dashboard, async_setup_dashboard, async_setup_websocket
@@ -125,6 +125,10 @@ def _remove_gone_entities(hass: HomeAssistant, entry: HescConfigEntry, coordinat
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HescConfigEntry) -> bool:
+    # 14-12-2026 (GitHub #1): the dashboard first, so it opens also when this setup fails further on
+    await async_setup_dashboard(hass)
+    if entry.title != DISPLAY_NAME:  # 14-12-2026: the new name also for an install that exists
+        hass.config_entries.async_update_entry(entry, title=DISPLAY_NAME)
     _search_empty_charger_fields(hass, entry)
     coordinator = HescCoordinator(hass, entry)
     _remove_gone_entities(hass, entry, coordinator)
@@ -312,7 +316,7 @@ def _schedule(hass: HomeAssistant, entry: HescConfigEntry, c: HescCoordinator) -
     async def _viewed(_hass: HomeAssistant, _webhook_id: str, _request: object) -> None:
         c.report_viewed()
 
-    webhook.async_register(hass, DOMAIN, "HESC v4 report viewed", REPORT_WEBHOOK, _viewed,
+    webhook.async_register(hass, DOMAIN, "EV-Control Pro report viewed", REPORT_WEBHOOK, _viewed,
                            allowed_methods=["POST"], local_only=False)
     on(lambda: webhook.async_unregister(hass, REPORT_WEBHOOK))
 

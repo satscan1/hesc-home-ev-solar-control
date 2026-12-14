@@ -165,7 +165,7 @@ class ContractStore:
         if mk is None or vat is None or mk.state in BAD or vat.state in BAD:
             return False  # old settings not there yet (start-up); try again on the next round
         self.values = cc.first_values(bool(flag and flag.state == "on"), float(mk.state), float(vat.state))
-        self.source = "eerste start: uit opslag en btw van HESC"
+        self.source = "eerste start: uit opslag en btw van EV-Control Pro"
         await self._save()
         self.loaded = True
         self._watch_pro()
@@ -322,7 +322,7 @@ class ContractStore:
             self.hass.data.setdefault(f"{PRO_DOMAIN}_door", {}).setdefault("apps", {})[ctx.id] = "HESC"
             for key, value in changes.items():
                 if key not in ids:
-                    raise ValueError("HESC volgt nu Batterijplan Pro; wijzig dit in Batterijplan Pro")
+                    raise ValueError("EV-Control Pro volgt nu Batterijplan Pro; wijzig dit in Batterijplan Pro")
                 eid, platform = ids[key]
                 if platform == "switch":
                     await self.hass.services.async_call("switch", "turn_on" if value else "turn_off", {"entity_id": eid}, blocking=True, context=ctx)
@@ -378,7 +378,7 @@ def _payload(s: ContractStore) -> dict[str, Any]:
 async def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     s = _first(hass)
     if s is None or not await s.async_load():
-        connection.send_error(msg["id"], "not_ready", "HESC contract settings are not loaded yet")
+        connection.send_error(msg["id"], "not_ready", "EV-Control Pro contract settings are not loaded yet")
         return
     connection.send_result(msg["id"], _payload(s))
 
@@ -390,7 +390,7 @@ async def ws_get(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 async def ws_set(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     s = _first(hass)
     if s is None or not await s.async_load():
-        connection.send_error(msg["id"], "not_ready", "HESC contract settings are not loaded yet")
+        connection.send_error(msg["id"], "not_ready", "EV-Control Pro contract settings are not loaded yet")
         return
     try:
         await s.async_set(msg["changes"])

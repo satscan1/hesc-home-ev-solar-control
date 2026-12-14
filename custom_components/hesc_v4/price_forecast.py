@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from . import contract_price as cp  # 12-12-2026
 from .jscompat import iso, js_json, js_to_fixed
 
 DEF = [
@@ -238,8 +239,11 @@ def run(S: dict[str, Any], H: Any, now: float) -> ForecastResult:
                 t += Q_MS
 
     attrs = {
-        "friendly_name": "HESC price forecast", "icon": "mdi:crystal-ball", "unit_of_measurement": "quarters",
-        "forecast": fc, "from": fc[0]["start"] if fc else None, "until": fc[-1]["end"] if fc else None,
+        "friendly_name": "EV-Control Pro price forecast", "icon": "mdi:crystal-ball", "unit_of_measurement": "quarters",
+        "forecast": fc,
+        # 12-12-2026: the same quarters with the contract price, for what the cards show; `forecast` stays the raw input of the planner
+        "forecast_allin": [{**r, "value": _fixed(cp.allin_or_raw(r["value"], r["start"]), 4)} for r in fc],
+        "from": fc[0]["start"] if fc else None, "until": fc[-1]["end"] if fc else None,
         "basis_days": basis, "history_days": len(keys), "index_days": H.get("index_days") or 0,
         "index_updated": H.get("index_updated") or None, "solar_p90": p90, "solar_today": sol_today,
         "solar_tomorrow": sol_tomorrow, "penalty": penalty, "updated": iso(now),

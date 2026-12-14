@@ -31,7 +31,7 @@ _R: list[tuple[str, str, str]] = [
     (r"Release — waiting for EV", "Vrijgave — wacht op de auto", "Freigabe — warte auf das Auto"),
     (r"Release — EV charging", "Vrijgave — auto laadt", "Freigabe — Auto lädt"),
     (r"Release ended: (.+)", "Vrijgave beëindigd: {t1}", "Freigabe beendet: {t1}"),
-    (r"HESC disabled", "HESC staat uit", "HESC ist aus"),
+    (r"EV-Control Pro disabled", "EV-Control Pro staat uit", "EV-Control Pro ist aus"),
     (r"standalone mode switched on", "zelfstandige stand aangezet", "Standalone-Modus eingeschaltet"),
     (r"inputs unavailable", "gegevens niet beschikbaar", "Eingangswerte nicht verfügbar"),
     (r"EV disconnected or charger not in solar mode", "auto losgekoppeld of laadpaal niet in zonnestand",
@@ -45,12 +45,12 @@ _R: list[tuple[str, str, str]] = [
     (r"EV stopped charging", "auto stopte met laden", "Auto hat aufgehört zu laden"),
     (r"solar below hold threshold", "zon onder de doorlaadgrens", "Sonne unter der Halteschwelle"),
     (r"maximum release duration", "maximale duur van de vrijgave", "maximale Freigabedauer"),
-    (r"Release requested: HESC asked HPVC for full PV, waiting for HPVC to confirm",
-     "Vrijgave gevraagd: HESC vroeg HPVC om volle zonnestroom, wacht op bevestiging van HPVC",
-     "Freigabe angefragt: HESC hat HPVC um volle PV-Leistung gebeten, warte auf die Bestätigung von HPVC"),
-    (r"Release requested: HESC would ask HPVC for full PV, waiting for HPVC to confirm",
-     "Vrijgave gevraagd: HESC zou HPVC om volle zonnestroom vragen, wacht op bevestiging van HPVC",
-     "Freigabe angefragt: HESC würde HPVC um volle PV-Leistung bitten, warte auf die Bestätigung von HPVC"),
+    (r"Release requested: EV-Control Pro asked HPVC for full PV, waiting for HPVC to confirm",
+     "Vrijgave gevraagd: EV-Control Pro vroeg HPVC om volle zonnestroom, wacht op bevestiging van HPVC",
+     "Freigabe angefragt: EV-Control Pro hat HPVC um volle PV-Leistung gebeten, warte auf die Bestätigung von HPVC"),
+    (r"Release requested: EV-Control Pro would ask HPVC for full PV, waiting for HPVC to confirm",
+     "Vrijgave gevraagd: EV-Control Pro zou HPVC om volle zonnestroom vragen, wacht op bevestiging van HPVC",
+     "Freigabe angefragt: EV-Control Pro würde HPVC um volle PV-Leistung bitten, warte auf die Bestätigung von HPVC"),
     (r"Conditions met, confirming \((\S+)/(\S+) min\)", "Voorwaarden in orde, even bevestigen ({1}/{2} min)",
      "Bedingungen erfüllt, kurz bestätigen ({1}/{2} Min)"),
     (r"Waiting for inputs: (.+)", "Wacht op gegevens: {t1}", "Warte auf Eingangswerte: {t1}"),
@@ -69,17 +69,17 @@ _R: list[tuple[str, str, str]] = [
     (r"Solar release: solar mode on, then the charger on", "Zonneladen vrijgegeven: eerst de zonnestand aan, dan de laadpaal aan",
      "Solarladen freigegeben: erst den Solarmodus an, dann die Wallbox an"),
     (r"Charger solar mode does not switch", "Zonnestand laadpaal schakelt niet", "Solarmodus der Wallbox schaltet nicht"),
-    (r"HESC asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. HESC keeps trying\. "
+    (r"EV-Control Pro asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. EV-Control Pro keeps trying\. "
      r"The charger stays paused meanwhile\. Please check the charger\.",
-     "HESC vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. HESC blijft het proberen. "
+     "EV-Control Pro vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. EV-Control Pro blijft het proberen. "
      "De laadpaal blijft intussen op pauze. Kijk even bij de laadpaal.",
-     "HESC hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. HESC versucht es weiter. "
+     "EV-Control Pro hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. EV-Control Pro versucht es weiter. "
      "Die Wallbox bleibt solange pausiert. Schau bitte nach der Wallbox."),
-    (r"HESC asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. HESC keeps trying\. "
+    (r"EV-Control Pro asked the charger to set its solar mode to (\S+) but it still shows (\S+)\. EV-Control Pro keeps trying\. "
      r"The charger may charge from the grid meanwhile\. Please check the charger\.",
-     "HESC vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. HESC blijft het proberen. "
+     "EV-Control Pro vroeg de laadpaal de zonnestand op {1} te zetten, maar hij staat nog op {2}. EV-Control Pro blijft het proberen. "
      "De laadpaal kan intussen van het net laden. Kijk even bij de laadpaal.",
-     "HESC hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. HESC versucht es weiter. "
+     "EV-Control Pro hat die Wallbox gebeten, den Solarmodus auf {1} zu stellen, sie zeigt aber noch {2}. EV-Control Pro versucht es weiter. "
      "Die Wallbox kann solange aus dem Netz laden. Schau bitte nach der Wallbox."),
     (r"EV is charging", "Auto laadt", "Auto lädt"),
     (r"Standalone \(no HPVC\): the charger starts on solar by itself",
@@ -142,15 +142,15 @@ _R: list[tuple[str, str, str]] = [
      "Wallbox hat {1}-mal den Start verweigert, keine weiteren Versuche für diesen Plan"),
     (r"Final check: one more try after refused starts", "Eindcontrole: nog één poging na geweigerde starts",
      "Schlusskontrolle: noch ein Versuch nach verweigerten Starts"),
-    (r"EV already charging, left alone", "Auto laadt al, HESC laat hem met rust", "Auto lädt schon, HESC lässt es in Ruhe"),
+    (r"EV already charging, left alone", "Auto laadt al, EV-Control Pro laat hem met rust", "Auto lädt schon, EV-Control Pro lässt es in Ruhe"),
     (r"charger back in its own solar mode \(grid top-up below (\S+)%\)",
      "laadpaal terug in zijn eigen zonnestand (bijladen van het net onder {1}%)",
      "Wallbox zurück in ihrem eigenen Solarmodus (Nachladen aus dem Netz unter {1}%)"),
     (r"pause refused 3x \(charger stays as it is\)", "pauzeren 3x geweigerd (laadpaal blijft zoals hij is)",
      "Pause 3x verweigert (Wallbox bleibt, wie sie ist)"),
-    (r"charger paused by HESC \(on again with sun, below (\S+)% or a plan\)",
-     "laadpaal gepauzeerd door HESC (weer aan bij zon, onder {1}% of bij een plan)",
-     "Wallbox von HESC pausiert (wieder an bei Sonne, unter {1}% oder bei einem Plan)"),
+    (r"charger paused by EV-Control Pro \(on again with sun, below (\S+)% or a plan\)",
+     "laadpaal gepauzeerd door EV-Control Pro (weer aan bij zon, onder {1}% of bij een plan)",
+     "Wallbox von EV-Control Pro pausiert (wieder an bei Sonne, unter {1}% oder bei einem Plan)"),
     (r"Planned: waiting for the first planned quarter", "Gepland: wacht op het eerste geplande kwartier",
      "Geplant: warte auf die erste geplante Viertelstunde"),
     # ---- home battery and EV (kickstart) ----
@@ -203,8 +203,8 @@ _R: list[tuple[str, str, str]] = [
     (r"Waiting", "Wacht", "Warte"),
     (r"today (\S+) of (\S+)", "vandaag {1} van {2}", "heute {1} von {2}"),
     # ---- charging current ----
-    (r"Off: the charger does not let HESC set its current", "Uit: de laadpaal laat HESC zijn laadstroom niet instellen",
-     "Aus: die Wallbox lässt HESC den Ladestrom nicht einstellen"),
+    (r"Off: the charger does not let EV-Control Pro set its current", "Uit: de laadpaal laat EV-Control Pro zijn laadstroom niet instellen",
+     "Aus: die Wallbox lässt EV-Control Pro den Ladestrom nicht einstellen"),
     (r"Measuring the charger's phases", "Meet de fasen van de laadpaal", "Misst die Phasen der Wallbox"),
     (r"Waiting: only while the charge plan charges from the grid", "Wacht: alleen als het laadplan van het net laadt",
      "Warte: nur, wenn der Ladeplan aus dem Netz lädt"),
@@ -220,7 +220,7 @@ _R: list[tuple[str, str, str]] = [
      "knapp in der Zeit ({1} Min übrig, {2} Min nötig bei voller Leistung)"),
     (r"back to the current from before", "terug naar de stroom van daarvoor", "zurück zum Strom von vorher"),
     (r"next change after (\S+) s", "volgende wijziging na {1} s", "nächste Änderung nach {1} s"),
-    (r"putting back HESC's own change", "zet de eigen wijziging van HESC terug", "nimmt die eigene Änderung von HESC zurück"),
+    (r"putting back EV-Control Pro's own change", "zet de eigen wijziging van EV-Control Pro terug", "nimmt die eigene Änderung von EV-Control Pro zurück"),
     (r"would set (\S+) A", "zou {1} A instellen", "würde {1} A einstellen"),
     # ---- notices, notifications ----
     (r"Battery level from (.+) \((.+) missing\)", "Accustand van {1} ({2} ontbreekt)", "Akkustand von {1} ({2} fehlt)"),
@@ -236,49 +236,49 @@ _R: list[tuple[str, str, str]] = [
      "{1}: Akkustand unbekannt, {2}% nicht bestätigt. Schau bitte nach dem Auto."),
     (r"(\S+ \S+): (\S+)% instead of (\S+)%\. Check the car\.", "{1}: {2}% in plaats van {3}%. Kijk even bij de auto.",
      "{1}: {2}% statt {3}%. Schau bitte nach dem Auto."),
-    (r"The charger did not start 3 times\. HESC stops trying for this plan\. Check the car and the charger\.",
-     "De laadpaal startte 3 keer niet. HESC probeert het niet meer voor dit plan. Kijk bij de auto en de laadpaal.",
-     "Die Wallbox hat 3-mal nicht gestartet. HESC versucht es für diesen Plan nicht mehr. Schau nach dem Auto und der Wallbox."),
-    (r"HESC could not switch the charger back on after 3 attempts \((.*)\)\. The EV may not charge as planned\. "
+    (r"The charger did not start 3 times\. EV-Control Pro stops trying for this plan\. Check the car and the charger\.",
+     "De laadpaal startte 3 keer niet. EV-Control Pro probeert het niet meer voor dit plan. Kijk bij de auto en de laadpaal.",
+     "Die Wallbox hat 3-mal nicht gestartet. EV-Control Pro versucht es für diesen Plan nicht mehr. Schau nach dem Auto und der Wallbox."),
+    (r"EV-Control Pro could not switch the charger back on after 3 attempts \((.*)\)\. The EV may not charge as planned\. "
      r"Please check the charger\.",
-     "HESC kon de laadpaal na 3 pogingen niet weer aanzetten ({1}). De auto laadt misschien niet zoals gepland. "
+     "EV-Control Pro kon de laadpaal na 3 pogingen niet weer aanzetten ({1}). De auto laadt misschien niet zoals gepland. "
      "Kijk even bij de laadpaal.",
-     "HESC konnte die Wallbox nach 3 Versuchen nicht wieder einschalten ({1}). Das Auto lädt vielleicht nicht wie geplant. "
+     "EV-Control Pro konnte die Wallbox nach 3 Versuchen nicht wieder einschalten ({1}). Das Auto lädt vielleicht nicht wie geplant. "
      "Schau bitte nach der Wallbox."),
-    (r"HESC P(\d) · (EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault|Charger does not pause|"
-     r"Charger does not resume|EV charges outside the plan|Charger solar mode does not switch)", "HESC P{1} · {t2}", "HESC P{1} · {t2}"),
+    (r"EV-Control Pro P(\d) · (EV goal not confirmed|EV goal missed|Charger refuses to start|Charger fault|Charger does not pause|"
+     r"Charger does not resume|EV charges outside the plan|Charger solar mode does not switch)", "EV-Control Pro P{1} · {t2}", "EV-Control Pro P{1} · {t2}"),
     # 13-11-2026 (charger_guard.py): a pause or resume that does not work; the push goes out at once
     (r"Charger does not pause", "Laadpaal pauzeert niet", "Wallbox pausiert nicht"),
     (r"Charger does not resume", "Laadpaal hervat niet", "Wallbox setzt das Laden nicht fort"),
-    (r"HESC asked the charger to pause (\S+) times but it still charges (\S+) W \(status: (.+)\)\. "
+    (r"EV-Control Pro asked the charger to pause (\S+) times but it still charges (\S+) W \(status: (.+)\)\. "
      r"Last error: (.+)\. Charging may continue outside the plan\. Please check the charger\.",
-     "HESC vroeg de laadpaal {1} keer te pauzeren, maar hij laadt nog steeds {2} W (status: {3}). Laatste fout: {4}. "
+     "EV-Control Pro vroeg de laadpaal {1} keer te pauzeren, maar hij laadt nog steeds {2} W (status: {3}). Laatste fout: {4}. "
      "Het laden kan buiten het plan doorgaan. Kijk even bij de laadpaal.",
-     "HESC hat die Wallbox {1}-mal um eine Pause gebeten, sie lädt aber weiter mit {2} W (Status: {3}). Letzter Fehler: {4}. "
+     "EV-Control Pro hat die Wallbox {1}-mal um eine Pause gebeten, sie lädt aber weiter mit {2} W (Status: {3}). Letzter Fehler: {4}. "
      "Das Laden kann außerhalb des Plans weiterlaufen. Schau bitte nach der Wallbox."),
-    (r"HESC asked the charger to resume (\S+) times but it is still paused \(status: (.+)\)\. "
+    (r"EV-Control Pro asked the charger to resume (\S+) times but it is still paused \(status: (.+)\)\. "
      r"Last error: (.+)\. The car may not charge as planned\. Please check the charger\.",
-     "HESC vroeg de laadpaal {1} keer te hervatten, maar hij staat nog op pauze (status: {2}). Laatste fout: {3}. "
+     "EV-Control Pro vroeg de laadpaal {1} keer te hervatten, maar hij staat nog op pauze (status: {2}). Laatste fout: {3}. "
      "De auto laadt misschien niet zoals gepland. Kijk even bij de laadpaal.",
-     "HESC hat die Wallbox {1}-mal gebeten, das Laden fortzusetzen, sie ist aber noch pausiert (Status: {2}). Letzter Fehler: {3}. "
+     "EV-Control Pro hat die Wallbox {1}-mal gebeten, das Laden fortzusetzen, sie ist aber noch pausiert (Status: {2}). Letzter Fehler: {3}. "
      "Das Auto lädt vielleicht nicht wie geplant. Schau bitte nach der Wallbox."),
     (r"EV goal not confirmed", "Doel niet bevestigd", "Ziel nicht bestätigt"),
     (r"EV goal missed", "Doel niet gehaald", "Ziel verfehlt"),
     (r"Charger refuses to start", "Laadpaal weigert te starten", "Wallbox verweigert den Start"),
     # BUG-2026-11-24: the charger charges outside the plan
     (r"EV charges outside the plan", "Auto laadt buiten het plan", "Auto lädt außerhalb des Plans"),
-    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. HESC tries to pause it\. "
+    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. EV-Control Pro tries to pause it\. "
      r"Check the charger and the car\.",
-     "De laadpaal laadt {1} W van het net buiten het plan (niet met de hand, niet in zonnestand). HESC probeert hem te pauzeren. "
+     "De laadpaal laadt {1} W van het net buiten het plan (niet met de hand, niet in zonnestand). EV-Control Pro probeert hem te pauzeren. "
      "Kijk even bij de laadpaal en de auto.",
-     "Die Wallbox lädt {1} W aus dem Netz außerhalb des Plans (nicht von Hand, nicht im Solarmodus). HESC versucht, sie zu pausieren. "
+     "Die Wallbox lädt {1} W aus dem Netz außerhalb des Plans (nicht von Hand, nicht im Solarmodus). EV-Control Pro versucht, sie zu pausieren. "
      "Schau bitte nach der Wallbox und dem Auto."),
-    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. No plan holds it: HESC "
+    (r"The charger charges (\S+) W from the grid outside the plan \(not by hand, not in solar mode\)\. No plan holds it: EV-Control Pro "
      r"does not pause it\. Check the charger and the car\.",
      "De laadpaal laadt {1} W van het net buiten het plan (niet met de hand, niet in zonnestand). Er is geen plan dat hem vasthoudt: "
-     "HESC pauzeert hem niet. Kijk even bij de laadpaal en de auto.",
+     "EV-Control Pro pauzeert hem niet. Kijk even bij de laadpaal en de auto.",
      "Die Wallbox lädt {1} W aus dem Netz außerhalb des Plans (nicht von Hand, nicht im Solarmodus). Kein Plan hält sie an: "
-     "HESC pausiert sie nicht. Schau bitte nach der Wallbox und dem Auto."),
+     "EV-Control Pro pausiert sie nicht. Schau bitte nach der Wallbox und dem Auto."),
     # v4 step 3: two cars on one charger, reminder at the cable swap time (decision 32)
     (r"Move the cable", "Kabel omzetten", "Kabel umstecken"),
     (r"Time to move the cable to (.+)\.", "Tijd om de kabel om te zetten naar {1}.", "Zeit, das Kabel auf {1} umzustecken."),
@@ -308,25 +308,25 @@ _R: list[tuple[str, str, str]] = [
     (r"(\d+) days, (\d+) months", "{1} dagen, {2} maanden", "{1} Tage, {2} Monate"),
     (r"in (\S+): (\S+) and (\S+)", "in {1}: {2} en {3}", "in {1}: {2} und {3}"),
     # v4 08-11: after a Home Assistant restart HESC controls the car according to the plan again
-    (r"HESC controls the charger again", "HESC regelt de laadpaal weer", "HESC steuert die Wallbox wieder"),
+    (r"EV-Control Pro controls the charger again", "EV-Control Pro regelt de laadpaal weer", "EV-Control Pro steuert die Wallbox wieder"),
     (r"Home Assistant restarted", "Home Assistant is herstart", "Home Assistant wurde neu gestartet"),
-    (r"HESC controls (.+) according to the plan again \(next charging moment (\d\d:\d\d)\)\.",
-     "HESC regelt {1} weer volgens plan (volgende laadmoment {2}).",
-     "HESC steuert {1} wieder nach Plan (nächster Ladezeitpunkt {2})."),
-    (r"HESC controls (.+) according to the plan again \(next charging moment none planned\)\.",
-     "HESC regelt {1} weer volgens plan (geen laadmoment gepland).",
-     "HESC steuert {1} wieder nach Plan (kein Ladezeitpunkt geplant)."),
+    (r"EV-Control Pro controls (.+) according to the plan again \(next charging moment (\d\d:\d\d)\)\.",
+     "EV-Control Pro regelt {1} weer volgens plan (volgende laadmoment {2}).",
+     "EV-Control Pro steuert {1} wieder nach Plan (nächster Ladezeitpunkt {2})."),
+    (r"EV-Control Pro controls (.+) according to the plan again \(next charging moment none planned\)\.",
+     "EV-Control Pro regelt {1} weer volgens plan (geen laadmoment gepland).",
+     "EV-Control Pro steuert {1} wieder nach Plan (kein Ladezeitpunkt geplant)."),
     (r"Charger fault", "Storing laadpaal", "Störung der Wallbox"),
-    (r"HESC P2 · EV battery level", "HESC P2 · Accustand auto", "HESC P2 · Akkustand Auto"),
-    (r"HESC test", "HESC-test", "HESC-Test"),
-    (r"No phone chosen yet: HESC notifications only appear inside Home Assistant\.",
-     "Nog geen telefoon gekozen: meldingen van HESC verschijnen alleen in Home Assistant.",
-     "Noch kein Telefon gewählt: Meldungen von HESC erscheinen nur in Home Assistant."),
-    (r"This phone gets the notifications from Home EV Solar Control\.",
-     "Deze telefoon krijgt de meldingen van Home EV Solar Control.",
-     "Dieses Telefon bekommt die Meldungen von Home EV Solar Control."),
+    (r"EV-Control Pro P2 · EV battery level", "EV-Control Pro P2 · Accustand auto", "EV-Control Pro P2 · Akkustand Auto"),
+    (r"EV-Control Pro test", "EV-Control Pro-test", "EV-Control Pro-Test"),
+    (r"No phone chosen yet: EV-Control Pro notifications only appear inside Home Assistant\.",
+     "Nog geen telefoon gekozen: meldingen van EV-Control Pro verschijnen alleen in Home Assistant.",
+     "Noch kein Telefon gewählt: Meldungen von EV-Control Pro erscheinen nur in Home Assistant."),
+    (r"This phone gets the notifications from EV-Control Pro\.",
+     "Deze telefoon krijgt de meldingen van EV-Control Pro.",
+     "Dieses Telefon bekommt die Meldungen von EV-Control Pro."),
     # ---- morning summary ----
-    (r"HESC · Morning summary", "HESC · Ochtendoverzicht", "HESC · Morgenübersicht"),
+    (r"EV-Control Pro · Morning summary", "EV-Control Pro · Ochtendoverzicht", "EV-Control Pro · Morgenübersicht"),
     (r"EV level unknown", "Auto: accustand onbekend", "Auto: Akkustand unbekannt"),
     (r"EV (\S+) %", "Auto {1} %", "Auto {1} %"),
     (r"EV (\S+) % \(estimated\)", "Auto {1} % (geschat)", "Auto {1} % (geschätzt)"),

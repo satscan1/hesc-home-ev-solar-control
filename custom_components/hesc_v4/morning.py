@@ -226,4 +226,4 @@ def summary(S: dict[str, Any], history: str, now: int) -> tuple[list[str], str |
 def messages(services: list[str], message: str) -> list[dict[str, Any]]:
     """The HA API posts v2 sends (one per phone)."""
     return [{"payload": {"protocol": "http", "method": "post", "path": "/api/services/notify/" + s[7:],
-                         "data": {"title": "HESC · Morning summary", "message": message}}} for s in services]
+                         "data": {"title": "EV-Control Pro · Morning summary", "message": message}}} for s in services]

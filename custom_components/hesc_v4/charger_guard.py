@@ -120,8 +120,8 @@ def notice(kind: str, *, tries: int, power_w: float | None, status: Any, error: 
     if kind == PAUSE:
         pw = "unknown" if power_w is None else str(int(round(power_w)))
         return ("Charger does not pause",
-                f"HESC asked the charger to pause {tries} times but it still charges {pw} W (status: {st}). "
+                f"EV-Control Pro asked the charger to pause {tries} times but it still charges {pw} W (status: {st}). "
                 f"Last error: {err}. Charging may continue outside the plan. Please check the charger.")
     return ("Charger does not resume",
-            f"HESC asked the charger to resume {tries} times but it is still paused (status: {st}). "
+            f"EV-Control Pro asked the charger to resume {tries} times but it is still paused (status: {st}). "
             f"Last error: {err}. The car may not charge as planned. Please check the charger.")

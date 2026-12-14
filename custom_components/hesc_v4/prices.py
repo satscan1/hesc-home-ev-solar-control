@@ -15,6 +15,7 @@ from typing import Any, Final
 
 from homeassistant.util import dt as dt_util
 
+from . import contract_price as cp  # the contract price (21-11-2026); shown next to the raw list since 12-12-2026
 from .templatecompat import (
     as_datetime,
     forgiving_float,
@@ -249,6 +250,20 @@ def survives_template(p: dict[str, Any]) -> bool:
     return all(finite(r["value"]) for r in p["today"] + p["tomorrow"])
 
 
+def _allin_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The quarters with the contract price as `value` (the raw price while there is no contract model yet)."""
+    return [{**r, "value": jinja_round(cp.allin_or_raw(r["value"], r["start"]), 5)} for r in rows]
+
+
+def _allin_now(p: dict[str, Any]) -> Any:
+    """The price of the running quarter, as the contract has it."""
+    now = dt_util.now()
+    for r in p["today"]:
+        if datetime.fromisoformat(r["start"]) <= now < datetime.fromisoformat(r["end"]):
+            return jinja_round(cp.allin_or_raw(p["now"], r["start"]), 5)
+    return p["now"]
+
+
 def sensor(get: Getter, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """State and attributes of v2's `sensor.hesc_prices` for adapter result `p`."""
     ok = survives_template(p)
@@ -258,6 +273,12 @@ def sensor(get: Getter, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     attrs: dict[str, Any] = {
         "raw_today": p["today"] if ok else "",
         "raw_tomorrow": p["tomorrow"] if ok else "",
+        # 12-12-2026: the state and these lists show what the user really pays (the contract price, the same
+        # number as the supplier shows). The raw lists above stay the input of the planner and the costs, so nothing is counted twice.
+        "allin_today": _allin_rows(p["today"]) if ok else "",
+        "allin_tomorrow": _allin_rows(p["tomorrow"]) if ok else "",
+        "raw_now": p["now"] if ok else "",
+        "all_in": cp.ready(),
         "tomorrow_valid": (len(p["tomorrow"]) > 0) if ok else False,
         "source_interval_min": p["step_min"] if ok else "",
         "source": _states(get, "input_select.hesc_price_source"),
@@ -275,9 +296,9 @@ def sensor(get: Getter, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         # v4 step 5, point 3: Grid Clock is always euro; say so when another currency is chosen
         cs = _states(get, "input_select.hesc_currency")
         if cs in CURRENCIES and cs != "EUR":
-            attrs["currency_note"] = f"Grid Clock gives prices in euro, not {cs}: HESC shows them in euro."
+            attrs["currency_note"] = f"Grid Clock gives prices in euro, not {cs}: EV-Control Pro shows them in euro."
     if ok:
-        state = jinja_str(p["now"])
+        state = jinja_str(_allin_now(p))
     else:
         state = ""
     return state, attrs

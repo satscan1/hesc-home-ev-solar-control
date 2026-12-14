@@ -442,7 +442,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
         p = prio or 1
         services = [x.strip() for x in txt("input_text.hesc_notify_services").split(",")]
         services = [x for x in services if x]
-        t = "HESC P" + _s(p) + " · " + title
+        t = "EV-Control Pro P" + _s(p) + " · " + title
         flow["hescNoticeP1"] = {"text": title + ": " + message, "at": now, "prio": p,
                                 "goal": meta["goal"] if (meta and meta.get("goal") is not None) else None}
         msgs1.append({"payload": {"action": "persistent_notification.create",
@@ -481,7 +481,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
     if _or0(X.get("refused")) >= 3 and not _truthy(X.get("refusedNotified")):
         X["refusedNotified"] = True
         notify("Charger refuses to start",
-               "The charger did not start 3 times. HESC stops trying for this plan. Check the car and the charger.",
+               "The charger did not start 3 times. EV-Control Pro stops trying for this plan. Check the car and the charger.",
                1, {"goal": goal})
         hist({"event": "start_refused", "rounds": X["refused"], "soc": soc, "goal": goal})
     if (plan_holds and not want and ev_charging and not by_hand and not _truthy(X.get("charging"))
@@ -603,7 +603,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             why += " · charger back in its own solar mode (grid top-up below " + _s(park_goal - MARGIN) + "%)"
         elif _truthy(pk) and not _truthy(X.get("charging")):
             why += (" · pause refused 3x (charger stays as it is)" if _truthy(pk.get("failed"))
-                    else " · charger paused by HESC (on again with sun, below " + _s(park_goal - MARGIN) + "% or a plan)")
+                    else " · charger paused by EV-Control Pro (on again with sun, below " + _s(park_goal - MARGIN) + "% or a plan)")
     # BUG-2026-11-24: the charger charges outside the plan (not HESC's grid charging, not a
     # planned quarter, not by hand, not in its own solar mode) = charging at full power from the grid. Status line at
     # once; after OUTSIDE_WARN_MIN minutes still charging one push (P1), again when it starts anew. HESC's pause of it
@@ -616,7 +616,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             X["outsideWarned"] = True
             notify("EV charges outside the plan",
                    "The charger charges " + _s(js_round(ev_pow or 0)) + " W from the grid outside the plan (not by hand, "
-                   "not in solar mode). " + ("HESC tries to pause it." if (plan_holds or on("input_boolean.hesc_charger_mode_by_hesc")) else "No plan holds it: HESC does not pause it.")
+                   "not in solar mode). " + ("EV-Control Pro tries to pause it." if (plan_holds or on("input_boolean.hesc_charger_mode_by_hesc")) else "No plan holds it: EV-Control Pro does not pause it.")
                    + " Check the charger and the car.", 1, {"goal": goal})
             hist({"event": "charging_outside_plan", "ev_w": ev_pow, "soc": soc, "goal": goal, "notified": True})
     elif not ev_charging:
@@ -632,7 +632,7 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
             hist({"event": "resume_retry", "attempt": rs["tries"]})
         else:
             hist({"event": "resume_failed", "attempts": rs["tries"], "reason": rs.get("reason", UNDEFINED)})
-            notify("Charger fault", "HESC could not switch the charger back on after 3 attempts (" + _s(rs.get("reason", UNDEFINED))
+            notify("Charger fault", "EV-Control Pro could not switch the charger back on after 3 attempts (" + _s(rs.get("reason", UNDEFINED))
                    + "). The EV may not charge as planned. Please check the charger.", 1)
             X["resume"] = None
 

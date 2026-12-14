@@ -549,7 +549,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     async def ws_save(hass: HomeAssistant, connection: Any, msg: dict[str, Any]) -> None:
         e = entry()
         if e is None:
-            connection.send_error(msg["id"], "not_set_up", "HESC v4 is not installed")
+            connection.send_error(msg["id"], "not_set_up", "EV-Control Pro is not installed")
             return
         current = e.options or e.data
         if msg["add_car"] and len(model.ev_ids(model.ensure_nested(current))) >= 2:
@@ -579,7 +579,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         unknown_car}. A car or charger source is set for `car` (its charger). HESC reloads."""
         e = entry()
         if e is None:
-            connection.send_error(msg["id"], "not_set_up", "HESC v4 is not installed")
+            connection.send_error(msg["id"], "not_set_up", "EV-Control Pro is not installed")
             return
         key, eid = sources.key_of(msg["key"]), str(msg["entity_id"] or "").strip()
         current = model.ensure_nested(e.options or e.data)
@@ -605,7 +605,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         unknown_value | empty | unknown_car}. No reload."""
         e = entry()
         if e is None:
-            connection.send_error(msg["id"], "not_set_up", "HESC v4 is not installed")
+            connection.send_error(msg["id"], "not_set_up", "EV-Control Pro is not installed")
             return
         current = model.ensure_nested(e.options or e.data)
         key = sources.value_key_of(msg["key"])
@@ -635,7 +635,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         """08-11: remove a car (only EV2) and its own charger. `check_only`: only the consequences."""
         e = entry()
         if e is None:
-            connection.send_error(msg["id"], "not_set_up", "HESC v4 is not installed")
+            connection.send_error(msg["id"], "not_set_up", "EV-Control Pro is not installed")
             return
         connection.send_result(msg["id"], await fleet_setup.async_remove_car(hass, e, msg["car"], msg["check_only"]))
 
@@ -647,7 +647,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
         """08-11: remove a charger (only charger 2); its car moves to charger 1 (they share it)."""
         e = entry()
         if e is None:
-            connection.send_error(msg["id"], "not_set_up", "HESC v4 is not installed")
+            connection.send_error(msg["id"], "not_set_up", "EV-Control Pro is not installed")
             return
         connection.send_result(msg["id"], await fleet_setup.async_remove_charger(hass, e, msg["charger"],
                                                                                  msg["check_only"]))

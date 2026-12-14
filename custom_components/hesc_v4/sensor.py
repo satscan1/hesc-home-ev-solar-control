@@ -168,7 +168,7 @@ class ComputedSensor(HescEntity, SensorEntity):
     """A v2 template/Node-RED sensor, computed by v3 (same state and attributes as v2's)."""
 
     # large lists that change often: shown, not stored in the recorder
-    _unrecorded_attributes = frozenset({"raw_today", "raw_tomorrow", "plan", "planning", "forecast", "dates", "days", "months", "outside_days", "outside_months", "phones", "profile", "last_difference"})
+    _unrecorded_attributes = frozenset({"raw_today", "raw_tomorrow", "allin_today", "allin_tomorrow", "forecast_allin", "plan", "planning", "forecast", "dates", "days", "months", "outside_days", "outside_months", "phones", "profile", "last_difference"})
 
     def __init__(self, coordinator: HescCoordinator, key: str, v2_id: str, ev: str = "ev1") -> None:
         super().__init__(coordinator, key, ev)

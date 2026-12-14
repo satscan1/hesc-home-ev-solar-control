@@ -399,8 +399,8 @@ def open_page(report_link: str = REPORT_LINK, lang: str = "en") -> str:
     """The launcher page (open.html): /local files are cached by the browser for a month, so the
     dashboard opens open.html, which loads the report with a unique query string."""
     T = _tr(lang)
-    return ('<!doctype html><html><head><meta charset="utf-8"><title>' + T('HESC report') + '</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-            '<body style="background:#0a121a;color:#ccc;font-family:sans-serif">' + T('Opening HESC report…') + '<script>location.replace("'
+    return ('<!doctype html><html><head><meta charset="utf-8"><title>' + T('EV-Control Pro report') + '</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+            '<body style="background:#0a121a;color:#ccc;font-family:sans-serif">' + T('Opening EV-Control Pro report…') + '<script>location.replace("'
             + report_link + '?t="+Date.now());</script></body></html>')
 
 
@@ -707,7 +707,7 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
             parts.append('<div class="adv-item"><div class="adv-t"><b>' + esc(_get(it, 'title')) + '</b> ' + chip + '</div><div class="mut">' + T('Measured: ')
                          + esc(_get(it, 'measured')) + '</div><div>' + esc(_get(it, 'advice')) + '</div></div>')
         adv_html = ('<h2>' + T('Advice') + '</h2><div class="sub">' + T('Based on the last ') + _str(_get(ADV, 'window_days'))
-                    + T(' days. Recalculated daily, so it can change with the seasons. HESC never changes a setting itself; you decide.') + '</div>'
+                    + T(' days. Recalculated daily, so it can change with the seasons. EV-Control Pro never changes a setting itself; you decide.') + '</div>'
                     + ('<div class="box warn">' + esc(changed) + '</div>' if _truthy(changed) else '') + '<div class="box">' + ''.join(parts) + '</div>')
 
     # ---- source reliability (15-min daylight intervals, not curtailed by HPVC) ----
@@ -797,7 +797,7 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
     since_txt = esc(fmt_ms(time_iso(rt_since)) if _truthy(rt_since) else '–')
     last_action = st('input_text.hesc_last_action')
     summary = kv([
-        (T('HESC status'), T('Disabled') if _seq(st('input_boolean.hesc_enabled'), 'off') else T('Enabled')),
+        (T('EV-Control Pro status'), T('Disabled') if _seq(st('input_boolean.hesc_enabled'), 'off') else T('Enabled')),
         (T('Configuration'), '<span style="color:var(--wr)">' + T('Attention: ') + esc(', '.join(issues)) + '</span>' if issues else T('Valid')),
         (T('Mode'), T('Shadow — evaluates only') if shadow else T('Live — asks HPVC for releases')),
         (T('Current state'), esc(_or(st('input_text.hesc_state'), '–'))),
@@ -835,8 +835,8 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
     cooldown = esc(fmt_ms(time_iso(cd)) if (_truthy(cd) and _cmp(cd, '>', now)) else T('none'))
     download = download_prefix + re.sub(r'[:T]', '-', iso(now)[:16]) + '.html'
 
-    out = ('<!doctype html><html lang="' + _lang_code(lang) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + T('HESC report') + '</title><style>' + _CSS + _CSS2 + '</style></head><body><div class="wrap">'
-           + '<header class="top"><div><h1>' + T('HESC report') + '</h1><div class="meta">' + esc(stamp) + ' · ' + version + T(' · history since ') + esc(fmt_t(first) if _truthy(first) else '–') + ' · ' + _str(len(rows)) + T(' records') + '</div></div><button class="dl" id="download">' + T('Download report') + '</button></header>'
+    out = ('<!doctype html><html lang="' + _lang_code(lang) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + T('EV-Control Pro report') + '</title><style>' + _CSS + _CSS2 + '</style></head><body><div class="wrap">'
+           + '<header class="top"><div><h1>' + T('EV-Control Pro report') + '</h1><div class="meta">' + esc(stamp) + ' · ' + version + T(' · history since ') + esc(fmt_t(first) if _truthy(first) else '–') + ' · ' + _str(len(rows)) + T(' records') + '</div></div><button class="dl" id="download">' + T('Download report') + '</button></header>'
            + '<nav>' + ''.join('<a href="#' + n[0] + '">' + T(n[1]) + '</a>' for n in _NAV) + '</nav>'
            + '<section id="summary"><h2>' + T('Executive Summary') + '</h2>' + summary + '</section>'
            + '<section id="live"><h2>' + T('Live Status') + '</h2><div class="kpis">' + live_cards + '</div></section>'
@@ -854,7 +854,7 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
                (T('Cooldown until'), cooldown),
                (T('History file'), '<code>' + history_path + '</code> · ' + _str(len(rows)) + T(' records · ') + _num_str(_round(_utf16_len(raw) / 1024)) + ' KiB'),
            ]) + '</section>'
-           + '<div class="sub" style="margin:20px 0">' + T('Home EV Solar Control works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.') + '</div></div>'
+           + '<div class="sub" style="margin:20px 0">' + T('EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.') + '</div></div>'
            + '<script>document.getElementById("download").addEventListener("click",function(){var b=new Blob(["<!doctype html>"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="' + download + '";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)});'
            + 'fetch("/api/webhook/' + webhook_id + '",{method:"POST",keepalive:true}).catch(function(){});</script></body></html>')
 

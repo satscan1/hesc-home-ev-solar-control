@@ -74,7 +74,7 @@ from .const import (
     FIRST_INSTALL_DEFAULTS,
     HPVC_GRID_HELPER,
     HPVC_PV_HELPER,
-    NAME,
+    DISPLAY_NAME,
 )
 from .ev_soc_finder import find_ev_soc_candidates
 from .profile import charger_profile
@@ -191,19 +191,19 @@ def ev_soc_hint(hass: HomeAssistant, values: dict[str, Any]) -> tuple[str | None
 def soc_hint(found: list[str]) -> tuple[str | None, str]:
     """(entity to pre-fill or None, explanation) from the battery-level sensors found."""
     if len(found) == 1:
-        return found[0], f"HESC found the battery level of your car: {found[0]}. Check it and continue."
+        return found[0], f"EV-Control Pro found the battery level of your car: {found[0]}. Check it and continue."
     if found:
         return None, (
-            "HESC found more than one possible battery level of a car: "
+            "EV-Control Pro found more than one possible battery level of a car: "
             + ", ".join(found)
             + ". Pick the one of your car."
         )
     return None, (
-        "HESC found no battery level of a car in Home Assistant. Ways to get one:\n"
+        "EV-Control Pro found no battery level of a car in Home Assistant. Ways to get one:\n"
         "1. The Home Assistant integration of your car brand (Settings > Devices & services, or HACS).\n"
         "2. An OBD2 plug-in module in the car that sends the battery level to Home Assistant "
         "(for example over MQTT).\n"
-        "Without a battery level HESC still works: it charges until the car stops by itself and learns how much "
+        "Without a battery level EV-Control Pro still works: it charges until the car stops by itself and learns how much "
         "a charge needs (v4)."
     )
 
@@ -531,7 +531,7 @@ class HescConfigFlow(ConfigFlow, domain=DOMAIN):
         nested = {"shared": {**shared, SETUP_DONE: False},
                   "evs": {model.EV1: {model.EV_NAME: "EV1", model.EV_CHARGER: model.CHARGER1}},
                   "chargers": {model.CHARGER1: charger}}
-        return self.async_create_entry(title=NAME, data=nested)
+        return self.async_create_entry(title=DISPLAY_NAME, data=nested)
 
     async def async_step_from_v3(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """v4 alpha next to v3 (decision 30-10-2026): take over v3's settings (v3 is only read). v3's setup
@@ -545,7 +545,7 @@ class HescConfigFlow(ConfigFlow, domain=DOMAIN):
         v3 = self.hass.config_entries.async_entries(PREV_DOMAIN)[0]
         values = {**v3_live_values(self.hass, dict(v3.options or v3.data)), "take_over_v3_pending": True}
         name = model.car_name(self.hass, values.get(CONF_EV_SOC))
-        return self.async_create_entry(title=NAME, data=model.nest(values, name=name))
+        return self.async_create_entry(title=DISPLAY_NAME, data=model.nest(values, name=name))
 
     @staticmethod
     @callback

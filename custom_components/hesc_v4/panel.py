@@ -62,7 +62,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 DASHBOARD_URL = "hesc-v4"
-DASHBOARD_TITLE = "HESC v4"  # v4 alpha runs next to v3, whose sidebar item is "HESC"
+DASHBOARD_TITLE = "EV-Control Pro"  # 14-12-2026: the new name; the address /hesc-v4 stays
 DASHBOARD_ICON = "hesc:ev-zon"
 DASHBOARD_FILE = Path(__file__).parent / "dashboard" / "hesc_v4_dashboard.yaml"
 ISSUE_URL_TAKEN = "dashboard_url_taken"
@@ -103,7 +103,7 @@ def build_config(raw: str, mapping: dict[str, str]) -> dict[str, Any]:
     """The dashboard as Home Assistant serves it: ids replaced, then parsed."""
     config = parse_yaml(replace_ids(raw, mapping))
     if not isinstance(config, dict) or not isinstance(config.get("views"), list):
-        raise HomeAssistantError("HESC dashboard file has no views")
+        raise HomeAssistantError("EV-Control Pro dashboard file has no views")
     return config
 
 
@@ -174,7 +174,7 @@ class HescDashboard:
         try:
             return await self.hass.async_add_executor_job(build_config, raw, mapping)
         except Exception:
-            _LOGGER.exception("HESC dashboard: filling in entity ids failed; serving the standard ids")
+            _LOGGER.exception("EV-Control Pro dashboard: filling in entity ids failed; serving the standard ids")
             return await self.hass.async_add_executor_job(build_config, raw, {})
 
     async def async_config_for(self, lang: str | None) -> dict[str, Any]:
@@ -308,7 +308,7 @@ class HescDashboard:
         )
 
     def _raise_taken(self) -> None:
-        _LOGGER.info("Address /%s is already in use: HESC does not add its own dashboard", DASHBOARD_URL)
+        _LOGGER.info("Address /%s is already in use: EV-Control Pro does not add its own dashboard", DASHBOARD_URL)
         ir.async_create_issue(
             self.hass, DOMAIN, ISSUE_URL_TAKEN, is_fixable=False, is_persistent=False,
             severity=ir.IssueSeverity.WARNING, translation_key=ISSUE_URL_TAKEN,
@@ -356,7 +356,7 @@ async def async_setup_dashboard(hass: HomeAssistant) -> None:
     try:
         await dash.async_register()
     except Exception:
-        _LOGGER.exception("HESC could not add its dashboard")
+        _LOGGER.exception("EV-Control Pro could not add its dashboard")
 
 
 @callback

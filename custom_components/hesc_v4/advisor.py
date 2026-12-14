@@ -333,9 +333,9 @@ def run(S: dict[str, Any], history_text: str, topic: str | None, flow: dict[str,
         runs_txt = (_s(n_mode) + " solar sessions (enough)") if n_mode >= MINRUNS else (_s(n_mode) + " of " + _s(MINRUNS) + " solar sessions")
         items.append({"key": "p_start", "title": "Start and hold threshold", "status": "waiting",
                       "measured": runs_txt + ", on " + _s(n_days) + " of " + _s(MINDAYS) + " days (" + mode_label + ").",
-                      "advice": ("No advice yet. HESC learns from the solar sessions that started while HPVC limited your panels, because only then does the start threshold decide anything; advice appears once enough of them, on enough different days, are collected."
+                      "advice": ("No advice yet. EV-Control Pro learns from the solar sessions that started while HPVC limited your panels, because only then does the start threshold decide anything; advice appears once enough of them, on enough different days, are collected."
                                  if limited_only else
-                                 "No advice yet. HESC learns from the solar sessions of the way you work now; advice appears once enough of them, on enough different days, are collected.")})
+                                 "No advice yet. EV-Control Pro learns from the solar sessions of the way you work now; advice appears once enough of them, on enough different days, are collected.")})
         summary = "Collecting data: " + (_s(n_mode) + " solar sessions" if n_mode >= MINRUNS else _s(n_mode) + " of " + _s(MINRUNS) + " solar sessions") + ", " + _s(n_days) + " of " + _s(MINDAYS) + " days"
 
     # 2. wait for the charger — only real (non-shadow) releases show the charger's start delay

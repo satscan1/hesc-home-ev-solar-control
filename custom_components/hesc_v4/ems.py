@@ -53,21 +53,21 @@ NOTIFY_ID = "hesc_ems_connect"
 TEXT = {
     "nl": {
         "switch": "Aansluiten op EMS",
-        "ask_title": "HESC: aansluiten op het EMS?",
-        "ask": "HESC ziet een andere SatScan-app in Home Assistant. Zal HESC aansluiten op het EMS "
-               "en zijn gegevens delen? Zet dan in HESC de schakelaar \"Aansluiten op EMS\" aan.",
+        "ask_title": "EV-Control Pro: aansluiten op het EMS?",
+        "ask": "EV-Control Pro ziet een andere SatScan-app in Home Assistant. Zal EV-Control Pro aansluiten op het EMS "
+               "en zijn gegevens delen? Zet dan in EV-Control Pro de schakelaar \"Aansluiten op EMS\" aan.",
     },
     "de": {
         "switch": "Mit EMS verbinden",
-        "ask_title": "HESC: mit dem EMS verbinden?",
-        "ask": "HESC sieht eine andere SatScan-App in Home Assistant. Soll HESC sich mit dem EMS "
-               "verbinden und seine Daten teilen? Dann schalte in HESC \"Mit EMS verbinden\" ein.",
+        "ask_title": "EV-Control Pro: mit dem EMS verbinden?",
+        "ask": "EV-Control Pro sieht eine andere SatScan-App in Home Assistant. Soll EV-Control Pro sich mit dem EMS "
+               "verbinden und seine Daten teilen? Dann schalte in EV-Control Pro \"Mit EMS verbinden\" ein.",
     },
     "en": {
         "switch": "Connect to EMS",
-        "ask_title": "HESC: connect to the EMS?",
-        "ask": "HESC sees another SatScan app in Home Assistant. Should HESC connect to the EMS "
-               "and share its data? Then turn on the switch \"Connect to EMS\" in HESC.",
+        "ask_title": "EV-Control Pro: connect to the EMS?",
+        "ask": "EV-Control Pro sees another SatScan app in Home Assistant. Should EV-Control Pro connect to the EMS "
+               "and share its data? Then turn on the switch \"Connect to EMS\" in EV-Control Pro.",
     },
 }
 
@@ -78,8 +78,8 @@ SHARED: dict[str, dict[str, Any]] = {
         "unit": "geen",
         "cad": 300,
         "cad_txt": "elke 5 minuten, en direct bij een wijziging",
-        "name": "HESC EMS laadt",
-        "about": "Laadt de auto nu? Volgens wat HESC zelf aanstuurt: gepauzeerd telt als nee.",
+        "name": "EV-Control Pro EMS laadt",
+        "about": "Laadt de auto nu? Volgens wat EV-Control Pro zelf aanstuurt: gepauzeerd telt als nee.",
         "extra": ["laadvermogen", "auto"],
     },
     "laadbehoefte": {
@@ -87,7 +87,7 @@ SHARED: dict[str, dict[str, Any]] = {
         "unit": "kWh",
         "cad": 900,
         "cad_txt": "elk kwartier, en direct bij een nieuw plan",
-        "name": "HESC EMS laadbehoefte",
+        "name": "EV-Control Pro EMS laadbehoefte",
         "about": "Hoeveel kWh er nog in de auto moet om het laaddoel te halen; 0 = geen behoefte.",
         "extra": ["deadline", "doel_soc", "huidige_soc", "max_laadvermogen", "auto"],
     },
@@ -96,10 +96,10 @@ SHARED: dict[str, dict[str, Any]] = {
         "unit": "ct/kWh",
         "cad": 900,
         "cad_txt": "elk kwartier, en direct bij nieuwe prijzen of een nieuw plan",
-        "name": "HESC EMS waarde laden nu",
-        "about": "Wat het kost als HESC dit kwartier niet laadt: de prijs van het goedkoopste "
-                 "andere kwartier voor de deadline dat HESC dan moet gebruiken; dat kan een verwachte prijs "
-                 "zijn (prijs_is_verwachting = ja). 0 = geen behoefte of HESC wil nu niet laden. "
+        "name": "EV-Control Pro EMS waarde laden nu",
+        "about": "Wat het kost als EV-Control Pro dit kwartier niet laadt: de prijs van het goedkoopste "
+                 "andere kwartier voor de deadline dat EV-Control Pro dan moet gebruiken; dat kan een verwachte prijs "
+                 "zijn (prijs_is_verwachting = ja). 0 = geen behoefte of EV-Control Pro wil nu niet laden. "
                  "zon_beschikbaar = ja als de lader nu op zon laadt.",
         "extra": ["prijs_nu", "alternatief_moment", "zon_beschikbaar", "deadline_in_gevaar", "auto", "prijsbasis",
                   "prijs_is_verwachting"],
@@ -111,11 +111,11 @@ SHARED: dict[str, dict[str, Any]] = {
         "unit": "kWh",
         "cad": 900,
         "cad_txt": "elk kwartier, en direct bij een nieuw plan of nieuwe prijzen",
-        "name": "HESC EMS laadplan",
+        "name": "EV-Control Pro EMS laadplan",
         "about": "Het laadplan van de auto per kwartier voor de komende 24 uur, of zo ver als er prijzen "
-                 "(bekend of verwacht) zijn. De waarde is het aantal kWh dat HESC in die periode van het net laadt; "
+                 "(bekend of verwacht) zijn. De waarde is het aantal kWh dat EV-Control Pro in die periode van het net laadt; "
                  "het aantal laadkwartieren staat in aantal_kwartieren. "
-                 "HESC plant alleen netladen per kwartier; laden op zon is geen kwartierplan, daarvan staat "
+                 "EV-Control Pro plant alleen netladen per kwartier; laden op zon is geen kwartierplan, daarvan staat "
                  "alleen het totaal in zon_kwh. Prijzen all-in in ct/kWh.",
         "extra": ["kwartieren", "totaal_kwh", "aantal_kwartieren", "zon_kwh", "deadline", "tot", "buiten_horizon", "auto", "prijsbasis"],
     },
@@ -124,13 +124,13 @@ SHARED: dict[str, dict[str, Any]] = {
         "ems": "ems.ev.laadprijs_dag",
         "unit": "ct/kWh",
         "cad": 300,
-        "cad_txt": "elke 5 minuten (zo vaak werkt HESC de laadkosten bij), en direct bij een wijziging",
-        "name": "HESC EMS laadprijs dag",
+        "cad_txt": "elke 5 minuten (zo vaak werkt EV-Control Pro de laadkosten bij), en direct bij een wijziging",
+        "name": "EV-Control Pro EMS laadprijs dag",
         "about": "Gemiddelde prijs per kWh die vandaag in de auto is geladen, all-in in ct/kWh (bedragen in euro). "
                  "Zon-kWh tellen mee als 0 euro (er is niets voor betaald; gemiste terugleververgoeding telt "
                  "niet mee), dus de prijs = netkosten all-in / (zon-kWh + net-kWh). Net-kWh zonder bekende "
                  "prijs tellen niet mee. 0 = vandaag nog niet geladen (zie kwh_vandaag). Per dag staat in "
-                 "dagen de prijsbasis: 'contract' = door HESC zelf met het energiecontract geteld, "
+                 "dagen de prijsbasis: 'contract' = door EV-Control Pro zelf met het energiecontract geteld, "
                  "'contract, omgerekend' = oudere dag zonder die telling, achteraf omgerekend uit de "
                  "dagtotalen met het huidige energiecontract.",
         "extra": ["kwh_vandaag", "kwh_zon_vandaag", "kwh_net_vandaag", "kosten_vandaag", "dagen", "auto", "prijsbasis"],
@@ -143,9 +143,9 @@ SHARED: dict[str, dict[str, Any]] = {
         "unit": "tijdstip",
         "cad": 900,
         "cad_txt": "elk kwartier, en direct bij nieuwe prijzen of een nieuwe verwachting",
-        "name": "HESC EMS prijsverwachting",
+        "name": "EV-Control Pro EMS prijsverwachting",
         "about": "Stroomprijs per kwartier vanaf nu, all-in in ct/kWh: eerst de bekende prijzen, daarna de "
-                 "verwachting van HESC. Per kwartier staat soort = bekend of verwachting. De waarde is het "
+                 "verwachting van EV-Control Pro. Per kwartier staat soort = bekend of verwachting. De waarde is het "
                  "begin van het laatste kwartier met een bekende prijs.",
         "extra": ["kwartieren", "bekend_tot", "verwachting_tot", "aantal_bekend", "aantal_verwachting", "prijsbasis"],
     },
@@ -245,7 +245,7 @@ def _calc_plan(hass: HomeAssistant, car: str = "ev1") -> dict[str, Any]:
     p, s = _plan(hass, car)
     sources = [{"id": s.entity_id, "soort": "afgeleid", "verplicht": True}] if s is not None else []
     if p is None:
-        return {"ok": False, "missing": f"laadplan van HESC (sensor.hesc_v4_{car}_charge_plan)",
+        return {"ok": False, "missing": f"laadplan van EV-Control Pro (sensor.hesc_v4_{car}_charge_plan)",
                 "sources": sources, "used": []}
     used = [s]
     to_ct, missing, _, _ = _all_in(hass)
@@ -254,7 +254,7 @@ def _calc_plan(hass: HomeAssistant, car: str = "ev1") -> dict[str, Any]:
     prices, _known_end, psrc, pused = _price_quarters(hass, to_ct)
     sources += psrc
     if not prices:
-        return {"ok": False, "missing": "prijzen van HESC (sensor.hesc_v4_prices)", "sources": sources, "used": used}
+        return {"ok": False, "missing": "prijzen van EV-Control Pro (sensor.hesc_v4_prices)", "sources": sources, "used": used}
     used += pused
     active = p.get("active") is True
     planned = sorted({_q(t) for t in (_ts(x) for x in (p.get("planned") or [])) if t is not None}) if active else []
@@ -316,7 +316,7 @@ def _calc_laadprijs_dag(hass: HomeAssistant, car: str = "ev1") -> dict[str, Any]
     s = hass.states.get(eid)
     sources = [{"id": eid, "soort": "afgeleid", "verplicht": True}] if s is not None else []
     if s is None or not isinstance(s.attributes.get("days"), list):
-        return {"ok": False, "missing": f"laadkosten van HESC ({eid})", "sources": sources, "used": []}
+        return {"ok": False, "missing": f"laadkosten van EV-Control Pro ({eid})", "sources": sources, "used": []}
     to_ct, missing, _, _ = _all_in(hass)
     if to_ct is None:
         return {"ok": False, "missing": missing, "sources": sources, "used": [s]}
@@ -343,7 +343,7 @@ def _calc_verwachting(hass: HomeAssistant) -> dict[str, Any]:
         return {"ok": False, "missing": missing, "sources": src, "used": []}
     prices, known_end, sources, used = _price_quarters(hass, to_ct)
     if known_end is None:
-        return {"ok": False, "missing": "prijzen van HESC (sensor.hesc_v4_prices)", "sources": sources, "used": used}
+        return {"ok": False, "missing": "prijzen van EV-Control Pro (sensor.hesc_v4_prices)", "sources": sources, "used": used}
     q0 = _q(time.time())
     rows = [{"tijd": _iso(dt_util.utc_from_timestamp(t)), "prijs": round(v, 2),
              "soort": "verwachting" if exp else "bekend"} for t, (v, exp) in sorted(prices.items()) if t >= q0]
@@ -389,7 +389,7 @@ def _calc_laadt(hass: HomeAssistant) -> dict[str, Any]:
         if sw is not None:
             used.append(sw)
     if not found:
-        return {"ok": False, "missing": "laadvermogen van HESC (sensor.hesc_v4_ev1_ev_charging_power)",
+        return {"ok": False, "missing": "laadvermogen van EV-Control Pro (sensor.hesc_v4_ev1_ev_charging_power)",
                 "sources": sources, "used": used}
     on, w, car = best
     return {"ok": True, "state": "ja" if on else "nee", "sources": sources, "used": used,
@@ -423,7 +423,7 @@ def _calc_laadbehoefte(hass: HomeAssistant) -> dict[str, Any]:
     plans = _cars_with_plan(hass)
     sources = [{"id": s.entity_id, "soort": "afgeleid", "verplicht": True} for _, _, s in plans]
     if not plans or all(p is None for _, p, _ in plans):
-        return {"ok": False, "missing": "laadplan van HESC (sensor.hesc_v4_ev1_charge_plan)",
+        return {"ok": False, "missing": "laadplan van EV-Control Pro (sensor.hesc_v4_ev1_charge_plan)",
                 "sources": sources, "used": []}
     used = [s for _, p, s in plans if p is not None]
     total = round(sum(_need(p) for _, p, _ in plans), 2)
@@ -465,7 +465,7 @@ def _calc_waarde(hass: HomeAssistant) -> dict[str, Any]:
         st = hass.states.get(hesc_ids.real(hass, "sensor.hesc_v4_prices"))
         if st is not None:
             sources.append({"id": st.entity_id, "soort": "afgeleid", "verplicht": True})
-        return {"ok": False, "missing": "laadplan van HESC (sensor.hesc_v4_ev1_charge_plan)",
+        return {"ok": False, "missing": "laadplan van EV-Control Pro (sensor.hesc_v4_ev1_charge_plan)",
                 "sources": sources, "used": []}
     used = [s for _, p, s in plans if p is not None]
     to_ct, missing, price_sources, price_used = _all_in(hass)
@@ -495,7 +495,7 @@ def _calc_waarde(hass: HomeAssistant) -> dict[str, Any]:
                  "prijs_is_verwachting": "nee"}
         return {"ok": True, "state": 0.0, "sources": sources, "used": used, "extra": extra}
     if known_end is None:
-        return {"ok": False, "missing": "prijzen van HESC (sensor.hesc_v4_prices)", "sources": sources, "used": used}
+        return {"ok": False, "missing": "prijzen van EV-Control Pro (sensor.hesc_v4_prices)", "sources": sources, "used": used}
     car, p, _ = first
     grid = {_q(t) for t in (_ts(x) for x in (p.get("planned") or [])) if t is not None}  # all net, known or expected
     short = p.get("short_of_time") is True
@@ -527,7 +527,7 @@ def _all_in(hass: HomeAssistant):
     from .contract_store import _first
     s = _first(hass)
     if s is None or not s.loaded:
-        return None, "contractinstellingen van HESC nog niet geladen", [], []
+        return None, "contractinstellingen van EV-Control Pro nog niet geladen", [], []
     model = s.model()
     return (lambda v, t: cc.buy_ct(model, int(t), v)), None, [], []
 
@@ -696,7 +696,7 @@ class EmsSwitch(SwitchEntity, RestoreEntity):
     def __init__(self, hass: HomeAssistant, entry) -> None:
         self._m = get_manager(hass, entry)
         self._attr_unique_id = f"{entry.entry_id}_ems_connect"
-        self._attr_name = "HESC v4 " + TEXT[_lang(hass)]["switch"]
+        self._attr_name = "EV-Control Pro " + TEXT[_lang(hass)]["switch"]
         self._attr_device_info = device_info(entry.entry_id)
         self.entity_id = "switch.hesc_v4_connect_to_ems"
         self._attr_is_on = False
