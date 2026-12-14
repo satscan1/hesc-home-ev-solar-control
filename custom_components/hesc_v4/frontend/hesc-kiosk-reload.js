@@ -1,9 +1,9 @@
-// HESC kiosk screen (a tablet on the wall).
-// 1. Since 3.0.0: on HESC's Kiosk page the Home Assistant menu (sidebar) and the top bar are hidden, so
-//    the kiosk-mode card is no longer needed. Only on the Kiosk page of a HESC dashboard (also a copy
+// EV-Control Pro kiosk screen (a tablet on the wall).
+// 1. Since 3.0.0: on EV-Control Pro's Kiosk page the Home Assistant menu (sidebar) and the top bar are hidden, so
+//    the kiosk-mode card is no longer needed. Only on the Kiosk page of a EV-Control Pro dashboard (also a copy
 //    made with "Add dashboard"); add ?disable_km to the address to keep the menu.
 // 2. Reload the page once after Home Assistant has restarted: a page that was opened before the restart
-//    keeps running without the HESC icon set (that file is only served once HESC has loaded). This waits
+//    keeps running without the EV-Control Pro icon set (that file is only served once EV-Control Pro has loaded). This waits
 //    until the connection is back and the icon file is served again, then reloads - only on the kiosk page.
 (() => {
   const ICONS = "/hesc_v4_frontend/hesc-icons.js";

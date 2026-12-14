@@ -1,8 +1,8 @@
-/* HESC v4 · First start in HESC's own panel (decision 01-11-2026 12:44 "B").
+/* EV-Control Pro · First start in EV-Control Pro's own panel (decision 01-11-2026 12:44 "B").
  *
- * custom:hesc-v4-first-start — shown at the top of the HESC v4 dashboard while the first start is not done
+ * custom:hesc-v4-first-start — shown at the top of the EV-Control Pro dashboard while the first start is not done
  * (sensor.hesc_v4_setup, attribute setup_done). Part 1 asks what a user knows without looking anything up,
- * part 2 only shows what HESC could not find, then "Klaar" saves everything in one go.
+ * part 2 only shows what EV-Control Pro could not find, then "Klaar" saves everything in one go.
  * Talks to the integration over the websocket: hesc_v4/setup/find, hesc_v4/setup/charger, hesc_v4/setup/save
  * (setup_wizard.py; answers format in docs/dev/v4-first-start.md). Texts NL/EN/DE, house style as the proefbord.
  * Decisions in the texts: 01-11 10:17-10:42, 11:50, 12:49 (order), 12:55 (amps per phase), 12:58 (Klaar).
@@ -11,96 +11,96 @@
 const FS_TXT = {
   nl: {
     step: (i, n) => `Eerste start · stap ${i} van ${n}`, next: "Volgende ›", back: "‹ Terug", done: "Klaar", saving: "Opslaan…",
-    shadow: "HESC v4 start in schaduwmodus: het kijkt mee en schakelt niets.",
+    shadow: "EV-Control Pro start in schaduwmodus: het kijkt mee en schakelt niets.",
     how: "Hoe laad je thuis?", one: "Eén auto", twoShared: "Twee auto's, één laadpaal", twoSharedSub: "om de beurt, jij zet de kabel om", twoOwn: "Twee auto's, elk een eigen laadpaal",
     house: "Je huis", phases: "hoofdaansluiting: aantal fasen", ph1: "1 fase", ph3: "3 fasen", dk: "Weet ik niet", amps: "ampère per fase", own: "zelf",
     lb: "heb je een load balancer die het huisverbruik meeneemt?", lbSub: "Bijvoorbeeld Wallbox Power Boost, of een laadpaal die via de slimme meter meekijkt.",
     yes: "Ja", no: "Nee", solar: "heb je zonnepanelen?", dynamic: "heb je dynamische energieprijzen?",
-    resp: "HESC houdt hiermee het laden binnen de aansluiting als comfort. Jij blijft verantwoordelijk dat je elektrische installatie niet overbelast raakt; dat regelen laadpaal, load balancer en installateur.",
+    resp: "EV-Control Pro houdt hiermee het laden binnen de aansluiting als comfort. Jij blijft verantwoordelijk dat je elektrische installatie niet overbelast raakt; dat regelen laadpaal, load balancer en installateur.",
     charger: (n) => n === 2 ? "Je laadpalen" : "Je laadpaal", chargerSub: "Het merk, en wat de installateur als maximum heeft ingesteld.", chargerN: (j) => `laadpaal ${j}`,
-    other: "Anders", maxA: "maximum dat de installateur heeft ingesteld", maxASub: "Weet je het niet, laat dan 16 A staan. Bij Easee, Peblar en Wallbox leest HESC dit straks zelf uit de laadpaal.",
+    other: "Anders", maxA: "maximum dat de installateur heeft ingesteld", maxASub: "Weet je het niet, laat dan 16 A staan. Bij Easee, Peblar en Wallbox leest EV-Control Pro dit straks zelf uit de laadpaal.",
     car: (n) => n === 2 ? "Je auto's" : "Je auto", carSub: "De naam komt uit Home Assistant; pas hem aan als je wilt.", carN: (j) => `Auto ${j}`,
     name: "naam", capacity: "accucapaciteit", capSub: "Staat in de specificaties van je auto.", atCharger: "aan laadpaal",
     sharing: "Om de beurt", sharingSub: "Beide auto's laden aan dezelfde laadpaal. De auto die 's avonds aan de paal hangt laadt eerst; de andere nadat jij de kabel hebt omgezet.",
     swap: "kabel omzetten uiterlijk om", remind: "Herinnering op je telefoon als het tijd is om de kabel om te zetten",
-    missingCharger: (b) => `Laadpaal: ${b}`, missingSub: "Dit kon HESC niet vinden. Kies het zelf:",
-    soc: (c) => `Accustand van ${c}`, socSub: "Welke sensor geeft het accu-% van deze auto?", socNone: "Geen: HESC schat het zelf. Je kunt de accustand ook zelf invullen op de startpagina of je telefoon.",
-    sources: "Zon en net", pv: "Zonnestroom nu", pvHpvc: "Je hebt ook HPVC. HESC vond daarom twee meters voor je zonnepanelen: die van HPVC en een eigen meter. De meter van HPVC telt soms maar een deel van je panelen. HESC heeft de meter gekozen die al je panelen samen telt. Klopt dat? Dan hoef je niets te doen.", grid: "Netvermogen nu", fcNow: "Zonverwachting nu", fc30: "Zonverwachting over 30 minuten",
-    hpvc: "HPVC gevonden", hpvcSub: "HPVC regelt je zonnepanelen bij negatieve prijzen. Zal HESC daarmee samenwerken?", hpvcNo: "Nee, HESC werkt op zichzelf",
-    price: "Waar komen je prijzen vandaan?", priceSub: "Een ✓ betekent dat HESC die bron in Home Assistant vond.", gridClock: "Grid Clock (heel Europa, 41 zones)",
+    missingCharger: (b) => `Laadpaal: ${b}`, missingSub: "Dit kon EV-Control Pro niet vinden. Kies het zelf:",
+    soc: (c) => `Accustand van ${c}`, socSub: "Welke sensor geeft het accu-% van deze auto?", socNone: "Geen: EV-Control Pro schat het zelf. Je kunt de accustand ook zelf invullen op de startpagina of je telefoon.",
+    sources: "Zon en net", pv: "Zonnestroom nu", pvHpvc: "Je hebt ook HPVC. EV-Control Pro vond daarom twee meters voor je zonnepanelen: die van HPVC en een eigen meter. De meter van HPVC telt soms maar een deel van je panelen. EV-Control Pro heeft de meter gekozen die al je panelen samen telt. Klopt dat? Dan hoef je niets te doen.", grid: "Netvermogen nu", fcNow: "Zonverwachting nu", fc30: "Zonverwachting over 30 minuten",
+    hpvc: "HPVC gevonden", hpvcSub: "HPVC regelt je zonnepanelen bij negatieve prijzen. Zal EV-Control Pro daarmee samenwerken?", hpvcNo: "Nee, EV-Control Pro werkt op zichzelf",
+    price: "Waar komen je prijzen vandaan?", priceSub: "Een ✓ betekent dat EV-Control Pro die bron in Home Assistant vond.", gridClock: "Grid Clock (heel Europa, 41 zones)",
     gcNote: "Grid Clock geeft de kale beursprijs. Vul opslag en btw in bij Kosten.", gcEuro: "Grid Clock levert altijd in euro.", now: "nu",
-    ready: "Klaar! HESC v4 gaat aan de slag.", readySub: "HESC start in schaduwmodus: het kijkt mee en schakelt niets. Zet hem aan op de startpagina als je zover bent. Alles kun je later wijzigen bij Instellingen.",
+    ready: "Klaar! EV-Control Pro gaat aan de slag.", readySub: "EV-Control Pro start in schaduwmodus: het kijkt mee en schakelt niets. Zet hem aan op de startpagina als je zover bent. Alles kun je later wijzigen bij Instellingen.",
     recommended: "aanbevolen", others: "Andere sensoren", gridHelp: "Het vermogen van je hele huis aan de elektriciteitsmeter (P1). Positief = afname, negatief = teruglevering.",
     confirm: "Ik begrijp dat ik zelf verantwoordelijk blijf voor mijn elektrische installatie.", found: "✓ = gevonden in je Home Assistant", device: "Welke laadpaal is het? Je hebt er meer van dit merk.",
     otherNote: "Je kiest straks zelf 4 sensoren of schakelaars van je laadpaal.", colour: "kleur", chargerShort: "Laadpaal",
     sumLoad: "Laden", sumHouse: "Huis", sumSun: "Zon", sumPrice: "Prijzen", unknownConn: "aansluiting onbekend", lbShort: "load balancer", fixed: "vast", none: "geen",
     choose: "— kies —", errors: { required: "verplicht", amps_invalid: "ampère tussen 6 en 250", capacity_invalid: "accucapaciteit tussen 10 en 150 kWh", installer_setting: "maximum tussen 6 en 32 A", unknown_charger: "onbekende laadpaal", two_cars_already: "er zijn al twee auto's" },
-    failed: "Opslaan lukte niet:", ws: "HESC v4 antwoordt niet. Herstart Home Assistant als je HESC v4 net hebt geïnstalleerd.",
+    failed: "Opslaan lukte niet:", broken: "EV-Control Pro kon de eerste start niet tonen. Je kunt EV-Control Pro ook instellen via Instellingen › Apparaten en diensten › EV-Control Pro › Configureren. Wat er misging:", ws: "EV-Control Pro antwoordt niet. Herstart Home Assistant als je EV-Control Pro net hebt geïnstalleerd.",
     fields: { ev_connected_sensor: "Auto aangesloten", ev_disconnected_values: "Waarden voor 'geen auto'", ev_power_sensor: "Laadvermogen", charger_mode_entity: "Stand van de laadpaal", charger_eco_values: "Waarde(n) voor zonneladen", charger_solar_switch_entity: "Schakelaar zonneladen", charger_start_stop_entity: "Start/stop", charger_resume_entity: "Hervatten", charger_current_entity: "Laadstroom", ev_green_energy_sensor: "Groene energie" },
   },
   en: {
     step: (i, n) => `First start · step ${i} of ${n}`, next: "Next ›", back: "‹ Back", done: "Done", saving: "Saving…",
-    shadow: "HESC v4 starts in shadow mode: it watches and switches nothing.",
+    shadow: "EV-Control Pro starts in shadow mode: it watches and switches nothing.",
     how: "How do you charge at home?", one: "One car", twoShared: "Two cars, one charger", twoSharedSub: "taking turns, you move the cable", twoOwn: "Two cars, each its own charger",
     house: "Your house", phases: "main connection: number of phases", ph1: "1 phase", ph3: "3 phases", dk: "Don't know", amps: "amps per phase", own: "other",
     lb: "do you have a load balancer that takes the house into account?", lbSub: "For example Wallbox Power Boost, or a charger that reads the smart meter.",
     yes: "Yes", no: "No", solar: "do you have solar panels?", dynamic: "do you have dynamic energy prices?",
-    resp: "HESC uses this to keep charging within the connection, as a comfort. You stay responsible for not overloading your electrical installation; charger, load balancer and installer take care of that.",
+    resp: "EV-Control Pro uses this to keep charging within the connection, as a comfort. You stay responsible for not overloading your electrical installation; charger, load balancer and installer take care of that.",
     charger: (n) => n === 2 ? "Your chargers" : "Your charger", chargerSub: "The brand, and the maximum the installer set.", chargerN: (j) => `charger ${j}`,
-    other: "Other", maxA: "maximum set by the installer", maxASub: "Don't know? Leave it at 16 A. For Easee, Peblar and Wallbox HESC reads it from the charger.",
+    other: "Other", maxA: "maximum set by the installer", maxASub: "Don't know? Leave it at 16 A. For Easee, Peblar and Wallbox EV-Control Pro reads it from the charger.",
     car: (n) => n === 2 ? "Your cars" : "Your car", carSub: "The name comes from Home Assistant; change it if you like.", carN: (j) => `Car ${j}`,
     name: "name", capacity: "battery capacity", capSub: "In your car's specifications.", atCharger: "on charger",
     sharing: "Taking turns", sharingSub: "Both cars charge on the same charger. The car on the charger in the evening goes first; the other after you move the cable.",
     swap: "move the cable at the latest at", remind: "Reminder on your phone when it is time to move the cable",
-    missingCharger: (b) => `Charger: ${b}`, missingSub: "HESC could not find this. Pick it yourself:",
-    soc: (c) => `Battery level of ${c}`, socSub: "Which sensor gives this car's battery %?", socNone: "None: HESC estimates it. You can also enter the battery level on the start page or your phone.",
-    sources: "Sun and grid", pv: "Solar power now", pvHpvc: "You also have HPVC, so HESC found two meters for your solar panels: the HPVC one and another one. The HPVC meter sometimes counts only part of your panels. HESC picked the meter that counts all your panels together. Is that right? Then you don't need to do anything.", grid: "Grid power now", fcNow: "Solar forecast now", fc30: "Solar forecast in 30 minutes",
-    hpvc: "HPVC found", hpvcSub: "HPVC controls your solar panels at negative prices. Should HESC work with it?", hpvcNo: "No, HESC works on its own",
-    price: "Where do your prices come from?", priceSub: "A ✓ means HESC found that source in Home Assistant.", gridClock: "Grid Clock (all of Europe, 41 zones)",
+    missingCharger: (b) => `Charger: ${b}`, missingSub: "EV-Control Pro could not find this. Pick it yourself:",
+    soc: (c) => `Battery level of ${c}`, socSub: "Which sensor gives this car's battery %?", socNone: "None: EV-Control Pro estimates it. You can also enter the battery level on the start page or your phone.",
+    sources: "Sun and grid", pv: "Solar power now", pvHpvc: "You also have HPVC, so EV-Control Pro found two meters for your solar panels: the HPVC one and another one. The HPVC meter sometimes counts only part of your panels. EV-Control Pro picked the meter that counts all your panels together. Is that right? Then you don't need to do anything.", grid: "Grid power now", fcNow: "Solar forecast now", fc30: "Solar forecast in 30 minutes",
+    hpvc: "HPVC found", hpvcSub: "HPVC controls your solar panels at negative prices. Should EV-Control Pro work with it?", hpvcNo: "No, EV-Control Pro works on its own",
+    price: "Where do your prices come from?", priceSub: "A ✓ means EV-Control Pro found that source in Home Assistant.", gridClock: "Grid Clock (all of Europe, 41 zones)",
     gcNote: "Grid Clock gives the bare market price. Enter mark-up and VAT under Costs.", gcEuro: "Grid Clock always delivers in euro.", now: "now",
-    ready: "Done! HESC v4 gets to work.", readySub: "HESC starts in shadow mode: it watches and switches nothing. Switch it on on the start page when you are ready. You can change everything later under Settings.",
+    ready: "Done! EV-Control Pro gets to work.", readySub: "EV-Control Pro starts in shadow mode: it watches and switches nothing. Switch it on on the start page when you are ready. You can change everything later under Settings.",
     recommended: "recommended", others: "Other sensors", gridHelp: "The power of your whole house at the electricity meter (P1). Positive = import, negative = export.",
     confirm: "I understand that I stay responsible for my electrical installation.", found: "✓ = found in your Home Assistant", device: "Which charger is it? You have more than one of this brand.",
     otherNote: "You will pick 4 sensors or switches of your charger yourself.", colour: "colour", chargerShort: "Charger",
     sumLoad: "Charging", sumHouse: "House", sumSun: "Sun", sumPrice: "Prices", unknownConn: "connection unknown", lbShort: "load balancer", fixed: "fixed", none: "none",
     choose: "— choose —", errors: { required: "required", amps_invalid: "amps between 6 and 250", capacity_invalid: "capacity between 10 and 150 kWh", installer_setting: "maximum between 6 and 32 A", unknown_charger: "unknown charger", two_cars_already: "there are already two cars" },
-    failed: "Saving failed:", ws: "HESC v4 does not answer. Restart Home Assistant if you just installed HESC v4.",
+    failed: "Saving failed:", broken: "EV-Control Pro could not show the first start. You can also set EV-Control Pro up under Settings › Devices & services › EV-Control Pro › Configure. What went wrong:", ws: "EV-Control Pro does not answer. Restart Home Assistant if you just installed EV-Control Pro.",
     fields: { ev_connected_sensor: "Car connected", ev_disconnected_values: "Values meaning 'no car'", ev_power_sensor: "Charging power", charger_mode_entity: "Charger mode", charger_eco_values: "Value(s) for solar charging", charger_solar_switch_entity: "Solar charging switch", charger_start_stop_entity: "Start/stop", charger_resume_entity: "Resume", charger_current_entity: "Charging current", ev_green_energy_sensor: "Green energy" },
   },
   de: {
     step: (i, n) => `Erster Start · Schritt ${i} von ${n}`, next: "Weiter ›", back: "‹ Zurück", done: "Fertig", saving: "Speichern…",
-    shadow: "HESC v4 startet im Schattenmodus: es schaut zu und schaltet nichts.",
+    shadow: "EV-Control Pro startet im Schattenmodus: es schaut zu und schaltet nichts.",
     how: "Wie lädst du zu Hause?", one: "Ein Auto", twoShared: "Zwei Autos, eine Wallbox", twoSharedSub: "abwechselnd, du steckst das Kabel um", twoOwn: "Zwei Autos, jedes eine eigene Wallbox",
     house: "Dein Haus", phases: "Hauptanschluss: Anzahl Phasen", ph1: "1 Phase", ph3: "3 Phasen", dk: "Weiß nicht", amps: "Ampere pro Phase", own: "andere",
     lb: "hast du ein Lastmanagement, das den Hausverbrauch berücksichtigt?", lbSub: "Zum Beispiel Wallbox Power Boost oder eine Wallbox, die den Smart Meter mitliest.",
     yes: "Ja", no: "Nein", solar: "hast du eine PV-Anlage?", dynamic: "hast du dynamische Strompreise?",
-    resp: "HESC hält damit das Laden als Komfort innerhalb des Anschlusses. Du bleibst verantwortlich, dass deine Elektroinstallation nicht überlastet wird; dafür sorgen Wallbox, Lastmanagement und Installateur.",
+    resp: "EV-Control Pro hält damit das Laden als Komfort innerhalb des Anschlusses. Du bleibst verantwortlich, dass deine Elektroinstallation nicht überlastet wird; dafür sorgen Wallbox, Lastmanagement und Installateur.",
     charger: (n) => n === 2 ? "Deine Wallboxen" : "Deine Wallbox", chargerSub: "Die Marke und das vom Installateur eingestellte Maximum.", chargerN: (j) => `Wallbox ${j}`,
-    other: "Andere", maxA: "vom Installateur eingestelltes Maximum", maxASub: "Weißt du es nicht, lass 16 A stehen. Bei Easee, Peblar und Wallbox liest HESC es aus der Wallbox.",
+    other: "Andere", maxA: "vom Installateur eingestelltes Maximum", maxASub: "Weißt du es nicht, lass 16 A stehen. Bei Easee, Peblar und Wallbox liest EV-Control Pro es aus der Wallbox.",
     car: (n) => n === 2 ? "Deine Autos" : "Dein Auto", carSub: "Der Name kommt aus Home Assistant; ändere ihn, wenn du willst.", carN: (j) => `Auto ${j}`,
     name: "Name", capacity: "Akkukapazität", capSub: "Steht in den technischen Daten deines Autos.", atCharger: "an Wallbox",
     sharing: "Abwechselnd", sharingSub: "Beide Autos laden an derselben Wallbox. Das Auto, das abends angesteckt ist, lädt zuerst; das andere, nachdem du das Kabel umgesteckt hast.",
     swap: "Kabel spätestens umstecken um", remind: "Erinnerung auf dem Handy, wenn das Kabel umgesteckt werden soll",
-    missingCharger: (b) => `Wallbox: ${b}`, missingSub: "Das hat HESC nicht gefunden. Wähle es selbst:",
-    soc: (c) => `Ladestand von ${c}`, socSub: "Welcher Sensor gibt den Akku-% dieses Autos?", socNone: "Keiner: HESC schätzt ihn. Du kannst den Ladestand auch auf der Startseite oder dem Handy eingeben.",
-    sources: "Sonne und Netz", pv: "PV-Leistung jetzt", pvHpvc: "Du hast auch HPVC. Darum hat HESC zwei Zähler für deine Solarmodule gefunden: den von HPVC und einen anderen. Der HPVC-Zähler zählt manchmal nur einen Teil deiner Module. HESC hat den Zähler gewählt, der alle Module zusammen zählt. Stimmt das? Dann musst du nichts tun.", grid: "Netzleistung jetzt", fcNow: "PV-Prognose jetzt", fc30: "PV-Prognose in 30 Minuten",
-    hpvc: "HPVC gefunden", hpvcSub: "HPVC regelt deine PV-Anlage bei negativen Preisen. Soll HESC damit zusammenarbeiten?", hpvcNo: "Nein, HESC arbeitet allein",
-    price: "Woher kommen deine Preise?", priceSub: "Ein ✓ heißt: HESC hat diese Quelle in Home Assistant gefunden.", gridClock: "Grid Clock (ganz Europa, 41 Zonen)",
+    missingCharger: (b) => `Wallbox: ${b}`, missingSub: "Das hat EV-Control Pro nicht gefunden. Wähle es selbst:",
+    soc: (c) => `Ladestand von ${c}`, socSub: "Welcher Sensor gibt den Akku-% dieses Autos?", socNone: "Keiner: EV-Control Pro schätzt ihn. Du kannst den Ladestand auch auf der Startseite oder dem Handy eingeben.",
+    sources: "Sonne und Netz", pv: "PV-Leistung jetzt", pvHpvc: "Du hast auch HPVC. Darum hat EV-Control Pro zwei Zähler für deine Solarmodule gefunden: den von HPVC und einen anderen. Der HPVC-Zähler zählt manchmal nur einen Teil deiner Module. EV-Control Pro hat den Zähler gewählt, der alle Module zusammen zählt. Stimmt das? Dann musst du nichts tun.", grid: "Netzleistung jetzt", fcNow: "PV-Prognose jetzt", fc30: "PV-Prognose in 30 Minuten",
+    hpvc: "HPVC gefunden", hpvcSub: "HPVC regelt deine PV-Anlage bei negativen Preisen. Soll EV-Control Pro damit zusammenarbeiten?", hpvcNo: "Nein, EV-Control Pro arbeitet allein",
+    price: "Woher kommen deine Preise?", priceSub: "Ein ✓ heißt: EV-Control Pro hat diese Quelle in Home Assistant gefunden.", gridClock: "Grid Clock (ganz Europa, 41 Zonen)",
     gcNote: "Grid Clock liefert den reinen Börsenpreis. Aufschlag und MwSt. unter Kosten eintragen.", gcEuro: "Grid Clock liefert immer in Euro.", now: "jetzt",
-    ready: "Fertig! HESC v4 legt los.", readySub: "HESC startet im Schattenmodus: es schaut zu und schaltet nichts. Schalte es auf der Startseite ein, wenn du so weit bist. Alles kannst du später unter Einstellungen ändern.",
+    ready: "Fertig! EV-Control Pro legt los.", readySub: "EV-Control Pro startet im Schattenmodus: es schaut zu und schaltet nichts. Schalte es auf der Startseite ein, wenn du so weit bist. Alles kannst du später unter Einstellungen ändern.",
     recommended: "empfohlen", others: "Andere Sensoren", gridHelp: "Die Leistung deines ganzen Hauses am Stromzähler (P1). Positiv = Bezug, negativ = Einspeisung.",
     confirm: "Ich verstehe, dass ich selbst für meine Elektroinstallation verantwortlich bleibe.", found: "✓ = in deinem Home Assistant gefunden", device: "Welche Wallbox ist es? Du hast mehrere dieser Marke.",
     otherNote: "Du wählst gleich selbst 4 Sensoren oder Schalter deiner Wallbox.", colour: "Farbe", chargerShort: "Wallbox",
     sumLoad: "Laden", sumHouse: "Haus", sumSun: "Sonne", sumPrice: "Preise", unknownConn: "Anschluss unbekannt", lbShort: "Lastmanagement", fixed: "fest", none: "keine",
     choose: "— wählen —", errors: { required: "Pflichtfeld", amps_invalid: "Ampere zwischen 6 und 250", capacity_invalid: "Kapazität zwischen 10 und 150 kWh", installer_setting: "Maximum zwischen 6 und 32 A", unknown_charger: "unbekannte Wallbox", two_cars_already: "es gibt schon zwei Autos" },
-    failed: "Speichern fehlgeschlagen:", ws: "HESC v4 antwortet nicht. Starte Home Assistant neu, wenn du HESC v4 gerade installiert hast.",
+    failed: "Speichern fehlgeschlagen:", broken: "EV-Control Pro konnte den ersten Start nicht anzeigen. Du kannst EV-Control Pro auch unter Einstellungen › Geräte & Dienste › EV-Control Pro › Konfigurieren einrichten. Was schiefging:", ws: "EV-Control Pro antwortet nicht. Starte Home Assistant neu, wenn du EV-Control Pro gerade installiert hast.",
     fields: { ev_connected_sensor: "Auto angesteckt", ev_disconnected_values: "Werte für 'kein Auto'", ev_power_sensor: "Ladeleistung", charger_mode_entity: "Modus der Wallbox", charger_eco_values: "Wert(e) für PV-Laden", charger_solar_switch_entity: "Schalter PV-Laden", charger_start_stop_entity: "Start/Stopp", charger_resume_entity: "Fortsetzen", charger_current_entity: "Ladestrom", ev_green_energy_sensor: "Grüne Energie" },
   },
 };
 // "Auto toevoegen" (decision 06-11-2026 19:25): the same card in add mode adds a second car
-Object.assign(FS_TXT.nl, { addHow: "Waar laadt de tweede auto?", addSame: "Aan dezelfde laadpaal", addSameSub: "om de beurt met de eerste auto", addOwn: "Aan een eigen laadpaal", addTitle: "Auto toevoegen", addDone: "Toevoegen", addFull: "Je hebt al twee auto's. Meer kan HESC niet.", addReadySub: "HESC voegt de tweede auto toe en herlaadt. De schaduwmodus blijft zoals hij is." });
-Object.assign(FS_TXT.en, { addHow: "Where does the second car charge?", addSame: "At the same charger", addSameSub: "taking turns with the first car", addOwn: "At its own charger", addTitle: "Add a car", addDone: "Add", addFull: "You already have two cars. HESC handles no more.", addReadySub: "HESC adds the second car and reloads. Shadow mode stays as it is." });
-Object.assign(FS_TXT.de, { addHow: "Wo lädt das zweite Auto?", addSame: "An derselben Wallbox", addSameSub: "abwechselnd mit dem ersten Auto", addOwn: "An einer eigenen Wallbox", addTitle: "Auto hinzufügen", addDone: "Hinzufügen", addFull: "Du hast schon zwei Autos. Mehr kann HESC nicht.", addReadySub: "HESC fügt das zweite Auto hinzu und lädt neu. Der Schattenmodus bleibt, wie er ist." });
+Object.assign(FS_TXT.nl, { addHow: "Waar laadt de tweede auto?", addSame: "Aan dezelfde laadpaal", addSameSub: "om de beurt met de eerste auto", addOwn: "Aan een eigen laadpaal", addTitle: "Auto toevoegen", addDone: "Toevoegen", addFull: "Je hebt al twee auto's. Meer kan EV-Control Pro niet.", addReadySub: "EV-Control Pro voegt de tweede auto toe en herlaadt. De schaduwmodus blijft zoals hij is." });
+Object.assign(FS_TXT.en, { addHow: "Where does the second car charge?", addSame: "At the same charger", addSameSub: "taking turns with the first car", addOwn: "At its own charger", addTitle: "Add a car", addDone: "Add", addFull: "You already have two cars. EV-Control Pro handles no more.", addReadySub: "EV-Control Pro adds the second car and reloads. Shadow mode stays as it is." });
+Object.assign(FS_TXT.de, { addHow: "Wo lädt das zweite Auto?", addSame: "An derselben Wallbox", addSameSub: "abwechselnd mit dem ersten Auto", addOwn: "An einer eigenen Wallbox", addTitle: "Auto hinzufügen", addDone: "Hinzufügen", addFull: "Du hast schon zwei Autos. Mehr kann EV-Control Pro nicht.", addReadySub: "EV-Control Pro fügt das zweite Auto hinzu und lädt neu. Der Schattenmodus bleibt, wie er ist." });
 const FS_BRANDS = ["Wallbox", "Alfen Eve", "Peblar", "myenergi Zappi", "go-e Charger", "Fronius Wattpilot", "SMA EV Charger", "evcc (any charger)", "Ohme", "Easee", "Other (manual)"];
 const FS_COLORS = ["#3fc8f4", "#ff8a65"];
 // decision 02-11 10:59: four car colours that mean nothing else on the dashboard
@@ -152,7 +152,7 @@ class HescV4FirstStart extends HTMLElement {
   getGridOptions() { return { columns: "full", rows: "auto" }; }
 
   set hass(raw) {
-    const hass = window.hescHass ? window.hescHass(raw) : raw;  // HESC's own entities under another id (hesc-ids.js)
+    const hass = window.hescHass ? window.hescHass(raw) : raw;  // EV-Control Pro's own entities under another id (hesc-ids.js)
     const first = !this._hass;
     this._hass = hass;
     const st = hass.states["sensor.hesc_v4_setup"];
@@ -167,7 +167,17 @@ class HescV4FirstStart extends HTMLElement {
 
   get t() { const l = (this._hass && (this._hass.locale?.language || this._hass.language) || "en").slice(0, 2); return FS_TXT[l] || FS_TXT.en; }
 
-  async _load() {
+  async _load() { // 14-12-2026 (GitHub #1): the first start never ends as an empty card; it says what went wrong
+    try { await this._load1(); } catch (e) { this._loading = false; this._broken(e); }
+  }
+
+  _broken(e) {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this.style.display = "";
+    this.shadowRoot.innerHTML = `<style>${FS_CSS}</style><ha-card><p class="sub note">${this.t.broken} ${fsEsc(e && e.message || e)}</p></ha-card>`;
+  }
+
+  async _load1() {
     if (this._loading) return;
     this._loading = true;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
@@ -188,7 +198,7 @@ class HescV4FirstStart extends HTMLElement {
       soc: [undefined, undefined], swap: "22:30", remind: true, ent: [{}, {}], src: {}, hpvc: true,
       price: (f.prices || [])[0] || null,
     };
-    if (one(f.cars)) this._a.soc[0] = undefined; // the one found is taken by HESC itself
+    if (one(f.cars)) this._a.soc[0] = undefined; // the one found is taken by EV-Control Pro itself
     if (this._add()) { // second car: ev1 keeps its colour, ev2 gets the first free one; the car found that is not ev1's comes first
       this._a.brand[1] = ""; // a second charger never starts as the first one's brand
       const c1 = ((this._hass.states["select.hesc_v4_ev1_colour"] || {}).state) || FS_PALETTE[0][0];
@@ -242,7 +252,7 @@ class HescV4FirstStart extends HTMLElement {
 
   _srcAsk() { // only what is missing (decision 10:28)
     const f = this._find, a = this._a, ask = [];
-    // 11-11-2026: HESC's own suggestion beats HPVC's solar sensor (HPVC may measure only part of the panels)
+    // 11-11-2026: EV-Control Pro's own suggestion beats HPVC's solar sensor (HPVC may measure only part of the panels)
     if (a.solar && ((f.pv || []).length !== 1 && !f.pv_from_hpvc || (f.pv_suggested && f.pv_from_hpvc && f.pv_suggested !== f.pv_from_hpvc))) ask.push("pv_power_sensor");
     if ((f.grid || []).length !== 1 && !f.grid_from_hpvc) ask.push("grid_power_sensor"); // 02-11 #9: taken from HPVC
     if (a.solar && !(f.forecast && f.forecast.forecast_now_sensor)) ask.push("forecast_now_sensor", "forecast_30m_sensor");
@@ -275,6 +285,10 @@ class HescV4FirstStart extends HTMLElement {
   }
 
   _render() {
+    try { this._draw(); } catch (e) { this._broken(e); }
+  }
+
+  _draw() {
     const t = this.t, a = this._a, f = this._find, steps = this._steps();
     this._i = Math.max(0, Math.min(this._i, steps.length - 1));
     const id = steps[this._i], last = id === "done", e = (k) => (this._err[k] ? `<div class="err">${t.errors[this._err[k]] || this._err[k]}</div>` : "");
@@ -334,7 +348,7 @@ class HescV4FirstStart extends HTMLElement {
       const j = +id.slice(3);
       body = `<h3>${t.soc(fsEsc(a.cars[j].name || t.carN(j + 1)))}</h3><p class="sub">${t.socSub}</p>${this._pickEnt(`soc.${j}`, a.soc[j], f.cars || [], ["sensor"], t.socNone)}`;
     } else if (id === "sources") {
-      if (!a.src.pv_power_sensor && f.pv_suggested) a.src.pv_power_sensor = f.pv_suggested; // 10-11: HESC's suggestion ready
+      if (!a.src.pv_power_sensor && f.pv_suggested) a.src.pv_power_sensor = f.pv_suggested; // 10-11: EV-Control Pro's suggestion ready
       const lab = { pv_power_sensor: t.pv, grid_power_sensor: t.grid, forecast_now_sensor: t.fcNow, forecast_30m_sensor: t.fc30 };
       const cand = { pv_power_sensor: f.pv, grid_power_sensor: f.grid };
       const hp = f.pv_suggested && f.pv_from_hpvc && f.pv_suggested !== f.pv_from_hpvc;
@@ -478,4 +492,4 @@ class HescV4FirstStart extends HTMLElement {
 
 if (!customElements.get("hesc-v4-first-start")) customElements.define("hesc-v4-first-start", HescV4FirstStart);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "hesc-v4-first-start", name: "HESC v4 · Eerste start", description: "The first start of HESC v4 (shown until it is done)." });
+window.customCards.push({ type: "hesc-v4-first-start", name: "EV-Control Pro · Eerste start", description: "The first start of EV-Control Pro (shown until it is done)." });

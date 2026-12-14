@@ -1,4 +1,4 @@
-// HESC's own dashboard cards (since 3.0.0): no button-card, apexcharts-card, card-mod or kiosk-mode
+// EV-Control Pro's own dashboard cards (since 3.0.0): no button-card, apexcharts-card, card-mod or kiosk-mode
 // needed. Loaded by the integration on every page (`/hesc_v4_frontend/hesc-cards.js?v=<version>`), so
 // the cards are in the card picker after a restart and a new version is loaded right after an update.
 //
@@ -10,8 +10,8 @@
 //   custom:hesc-option-button      One option of a select as a button (the Costs period)
 //   custom:hesc-style              Any card with a little extra CSS (what card-mod did for this dashboard)
 //
-// Entity ids: every card takes `entities:` (HESC's own ids); missing ones fall back to HESC's default
-// ids. HESC's built-in dashboard fills in the ids your installation really uses.
+// Entity ids: every card takes `entities:` (EV-Control Pro's own ids); missing ones fall back to EV-Control Pro's default
+// ids. EV-Control Pro's built-in dashboard fills in the ids your installation really uses.
 (() => {
 const boot = () => {
   if (customElements.get("hesc-solar-chart")) return;
@@ -48,12 +48,12 @@ const boot = () => {
       "Not enough sun": "Niet genoeg zon", "Used for control (bar)": "Gebruikt voor de regeling (balk)", "Normal forecast": "Normale verwachting",
       "Price": "Prijs", "Expected price": "Verwachte prijs", "Sun: start": "Zon: starten", "Sun: keep charging": "Zon: doorladen",
       "Grid plan": "Netplan", "Cheap chance": "Goedkope kans",
-      "No prices yet. Choose your price source on HESC's Settings page.": "Nog geen prijzen. Kies je prijsbron op de pagina Instellingen van HESC.",
+      "No prices yet. Choose your price source on EV-Control Pro's Settings page.": "Nog geen prijzen. Kies je prijsbron op de pagina Instellingen van EV-Control Pro.",
       "can start": "kan starten", "keeps charging": "laadt door", "kW forecast": "kW verwacht",
       "h solar charging": "u laden op zon", "no solar charging expected": "geen laden op zon verwacht",
       "Expected solar charging": "Verwacht laden op zon", "Today": "Vandaag", "Tomorrow": "Morgen",
       "not charged": "niet geladen", "no data yet": "nog geen gegevens",
-      "No data yet. HESC starts counting as soon as the EV charges.": "Nog geen gegevens. HESC begint te tellen zodra de auto laadt.",
+      "No data yet. EV-Control Pro starts counting as soon as the EV charges.": "Nog geen gegevens. EV-Control Pro begint te tellen zodra de auto laadt.",
       "Week": "Week", "this month": "deze maand", "last 12 weeks": "laatste 12 weken", "last 12 months": "laatste 12 maanden",
       "last 4 quarters": "laatste 4 kwartalen", "this year": "dit jaar", "Totals": "Totalen", "counting since": "geteld sinds",
       "Charged": "Geladen", "Charged outside the plan": "Geladen buiten plan", "not in the totals above": "niet in de totalen hierboven", "From sun": "Van de zon", "From grid": "Van het net", "Grid cost": "Kosten net",
@@ -71,9 +71,9 @@ const boot = () => {
       "Downloaded to this device.": "Wordt gedownload naar dit apparaat.", "One line per day of this month": "Eén regel per dag van deze maand",
       "One line per week, the last 12 weeks": "Eén regel per week, de laatste 12 weken", "One line per month, the last 12 months": "Eén regel per maand, de laatste 12 maanden",
       "One line per quarter, the last 4 quarters": "Eén regel per kwartaal, de laatste 4 kwartalen", "One line per year": "Eén regel per jaar",
-      "HESC is not ready": "HESC is nog niet klaar",
-      "This dashboard comes from the HESC integration. Install HESC (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
-        "Dit dashboard komt uit de integratie HESC. Installeer HESC (HACS → HESC v3), voeg het toe bij *Instellingen → Apparaten & diensten*, herstart Home Assistant en open deze pagina opnieuw.",
+      "EV-Control Pro is not ready": "EV-Control Pro is nog niet klaar",
+      "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
+        "Dit dashboard komt uit de integratie EV-Control Pro. Installeer EV-Control Pro (HACS → HESC v3), voeg het toe bij *Instellingen → Apparaten & diensten*, herstart Home Assistant en open deze pagina opnieuw.",
     },
   };
   TEXTS.de = {
@@ -83,12 +83,12 @@ const boot = () => {
     "Not enough sun": "Nicht genug Sonne", "Used for control (bar)": "Für die Regelung verwendet (Balken)", "Normal forecast": "Normale Prognose",
     "Price": "Preis", "Expected price": "Erwarteter Preis", "Sun: start": "Sonne: starten", "Sun: keep charging": "Sonne: weiterladen",
     "Grid plan": "Netzplan", "Cheap chance": "Günstige Gelegenheit",
-    "No prices yet. Choose your price source on HESC's Settings page.": "Noch keine Preise. Wähle deine Preisquelle auf der Seite Einstellungen von HESC.",
+    "No prices yet. Choose your price source on EV-Control Pro's Settings page.": "Noch keine Preise. Wähle deine Preisquelle auf der Seite Einstellungen von EV-Control Pro.",
     "can start": "kann starten", "keeps charging": "lädt weiter", "kW forecast": "kW Prognose",
     "h solar charging": "h Solarladen", "no solar charging expected": "kein Solarladen erwartet",
     "Expected solar charging": "Erwartetes Solarladen", "Today": "Heute", "Tomorrow": "Morgen",
     "not charged": "nicht geladen", "no data yet": "noch keine Daten",
-    "No data yet. HESC starts counting as soon as the EV charges.": "Noch keine Daten. HESC beginnt zu zählen, sobald das Auto lädt.",
+    "No data yet. EV-Control Pro starts counting as soon as the EV charges.": "Noch keine Daten. EV-Control Pro beginnt zu zählen, sobald das Auto lädt.",
     "Week": "Woche", "this month": "dieser Monat", "last 12 weeks": "letzte 12 Wochen", "last 12 months": "letzte 12 Monate",
     "last 4 quarters": "letzte 4 Quartale", "this year": "dieses Jahr", "Totals": "Summen", "counting since": "gezählt seit",
     "Charged": "Geladen", "Charged outside the plan": "Außerhalb des Plans geladen", "not in the totals above": "nicht in den Summen oben", "From sun": "Von der Sonne", "From grid": "Aus dem Netz", "Grid cost": "Kosten Netz",
@@ -106,9 +106,9 @@ const boot = () => {
     "Downloaded to this device.": "Wird auf dieses Gerät heruntergeladen.", "One line per day of this month": "Eine Zeile pro Tag dieses Monats",
     "One line per week, the last 12 weeks": "Eine Zeile pro Woche, die letzten 12 Wochen", "One line per month, the last 12 months": "Eine Zeile pro Monat, die letzten 12 Monate",
     "One line per quarter, the last 4 quarters": "Eine Zeile pro Quartal, die letzten 4 Quartale", "One line per year": "Eine Zeile pro Jahr",
-    "HESC is not ready": "HESC ist noch nicht bereit",
-    "This dashboard comes from the HESC integration. Install HESC (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
-      "Dieses Dashboard kommt aus der Integration HESC. Installiere HESC (HACS → HESC v3), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
+    "EV-Control Pro is not ready": "EV-Control Pro ist noch nicht bereit",
+    "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
+      "Dieses Dashboard kommt aus der Integration EV-Control Pro. Installiere EV-Control Pro (HACS → HESC v3), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
   };
   const WEEKDAYS = { en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], nl: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"], de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] };
   const MONTH_NAMES = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -140,7 +140,7 @@ const boot = () => {
       if (this._hass) this._render(true);
     }
     set hass(raw) {
-      const hass = window.hescHass ? window.hescHass(raw) : raw;  // HESC's own entities under another id (hesc-ids.js)
+      const hass = window.hescHass ? window.hescHass(raw) : raw;  // EV-Control Pro's own entities under another id (hesc-ids.js)
       this._hass = hass;
       LANG = langOf(hass);
       const key = LANG + "|" + this._watch().map((id) => (hass.states[id] || {}).last_updated || "").join("|");
@@ -151,7 +151,7 @@ const boot = () => {
     st(name) { return this._hass && this._hass.states[this.id(name)]; }
     num(name, fallback) { const v = Number((this.st(name) || {}).state); return Number.isFinite(v) ? v : fallback; }
     source(attr) {
-      // a source the dashboard names (HESC fills in the one chosen in its setup), else the setup sensor
+      // a source the dashboard names (EV-Control Pro fills in the one chosen in its setup), else the setup sensor
       const key = { hesc_solar_today_sensor: "solar_today", hesc_solar_tomorrow_sensor: "solar_tomorrow" }[attr];
       const named = key && (this._config.entities || {})[key];
       return named || String(((this.st("setup") || {}).attributes || {})[attr] || "").trim();
@@ -565,7 +565,7 @@ const boot = () => {
         tt.textContent = this._config.title.replace(unit[0], "(" + minor + " " + unit[2] + " kWh)");
       }
       const n = Date.now();
-      const p = [...(src.raw_today || []), ...(src.raw_tomorrow || [])].find((x) => new Date(x.start).getTime() <= n && n < new Date(x.end).getTime());
+      const p = [...(src.allin_today || src.raw_today || []), ...(src.allin_tomorrow || src.raw_tomorrow || [])].find((x) => new Date(x.start).getTime() <= n && n < new Date(x.end).getTime());
       this._setChips(p ? [{ value: (Math.round(p.value * 1000) / 10).toLocaleString(LANG, { minimumFractionDigits: 1 }), name: "", color: "#009ac7" }] : []);
       this._draw();
     }
@@ -603,9 +603,10 @@ const boot = () => {
       };
       const sunW = (t) => { for (const x of rows) { const a = new Date(x.period_start).getTime(); if (t >= a && t < a + 1800000) return (parseFloat(x[fk]) || 0) * 1000; } return 0; };
       const src = (S[this.id("prices")] || {}).attributes || {};
-      const known = [...(src.raw_today || []), ...(src.raw_tomorrow || [])];
+      const known = [...(src.allin_today || src.raw_today || []), ...(src.allin_tomorrow || src.raw_tomorrow || [])];  // 12-12-2026: the contract price, as the supplier shows it
       const last = known.length ? Math.max(...known.map((p) => new Date(p.end).getTime())) : 0;
-      const fc = (((S[this.id("price_forecast")] || {}).attributes || {}).forecast || [])
+      const fa = ((S[this.id("price_forecast")] || {}).attributes || {});
+      const fc = (fa.forecast_allin || fa.forecast || [])
         .filter((p) => new Date(p.start).getTime() >= last).map((p) => Object.assign({}, p, { fc: true }));
       const all = [...known, ...fc];
       const tm = (p) => new Date(p.start).getTime();
@@ -613,7 +614,7 @@ const boot = () => {
       const is = {
         grid: (p) => planned.has(tm(p)),
         // 3.1.0: where the sun can start charging, the sun wins over a cheap chance (it is cheaper, and it is
-        // what HESC really does), so that quarter is shown green only
+        // what EV-Control Pro really does), so that quarter is shown green only
         cheap: (p) => !p.fc && oppOn && !isNaN(thr) && p.value <= thr && !sunSkip(tm(p)) && !(sunW(tm(p)) >= start),
         sun: (p) => sunW(tm(p)) >= start,
         hold: (p) => { const w = sunW(tm(p)); return w >= hold && w < start; },
@@ -632,7 +633,7 @@ const boot = () => {
       const x0 = new Date(); x0.setHours(0, 0, 0, 0);
       const d = this._data();
       this._d = d;
-      if (!d.all.length) { this._empty = tr("No prices yet. Choose your price source on HESC's Settings page."); return null; }
+      if (!d.all.length) { this._empty = tr("No prices yet. Choose your price source on EV-Control Pro's Settings page."); return null; }
       const s = d.series;
       return {
         width, height: this._config.height || 280, x0: x0.getTime(), x1: x0.getTime() + 48 * 3600000, yMin: 0, nowLine: true, hourStep: 3, rotateLabels: true,
@@ -745,36 +746,32 @@ const boot = () => {
       const A = (states[this.id("costs")] || {}).attributes || {};
       const sv = (id) => Number((states[id] || {}).state) || 0;
       const allIn = (states[this.id("costs_all_in")] || {}).state === "on";
-      const feed = Number(A.feed_in_now) || 0;  // the contract's feed-in price now (no separate HESC setting)
+      const feed = Number(A.feed_in_now) || 0;  // the contract's feed-in price now (no separate EV-Control Pro setting)
       const mk = allIn ? 0 : sv(this.id("costs_markup"));
       const vat = allIn ? 0 : sv(this.id("costs_vat"));
       const since = A.since ? new Date(A.since + "T00:00:00") : null;
       const today = new Date(); today.setHours(0, 0, 0, 0);
-      // 13-11-2026: o = the row of "outside the plan" for that day/month (outside_days / outside_months: date, kWh, raw cost, kWh without price)
-      const conv = (r, dateStr, o) => ({ d: new Date(dateStr + "T12:00:00"), sun: Number(r[1]) || 0, grid: Number(r[2]) || 0,
+      // 14-12-2026: charged outside the plan counts in the totals like any grid energy (the integration adds it to the days)
+      const conv = (r, dateStr) => ({ d: new Date(dateStr + "T12:00:00"), sun: Number(r[1]) || 0, grid: Number(r[2]) || 0,
         gridCost: (r.length > 5 && r[5] !== null && isFinite(Number(r[5]))) ? Number(r[5]) : ((Number(r[3]) || 0) + (Number(r[2]) || 0) * mk) * (1 + vat / 100),  /* 21-11-2026: contract cost */ sunValue: (r.length > 6 && r[6] !== null && isFinite(Number(r[6]))) ? Number(r[6]) : (Number(r[1]) || 0) * feed /* 25-11-2026: contract feed-in */, noPrice: Number(r[4]) || 0,
-        out: o ? Number(o[1]) || 0 : 0, outCost: o ? ((Number(o[2]) || 0) + (Number(o[1]) || 0) * mk) * (1 + vat / 100) : 0 });
+      });
       // decision 07-11-2026 23:31: with a second car its costs are added, and every total keeps the share per car
       const id2 = (this._config.entities || {}).costs2 || "sensor.hesc_v4_ev2_charging_costs";
       const A2 = states[id2] && (states[id2].attributes || {}).days ? states[id2].attributes : null;
       const carOf = (k) => ({ name: (states["text.hesc_v4_" + k + "_car_name"] || {}).state || k.toUpperCase(),
         col: ((states["select.hesc_v4_" + k + "_colour"] || {}).attributes || {}).hex || (k === "ev1" ? "#06B6D4" : "#3fc8f4") });
       const CARS = A2 ? [carOf("ev1"), carOf("ev2")] : null;
-      const listOf = (X) => { const od = {}, om = {};
-        (X.outside_days || []).forEach((r) => { od[r[0]] = r; }); (X.outside_months || []).forEach((r) => { om[r[0]] = r; });
-        const withOut = (rows, o) => { const have = new Set(rows.map((r) => r[0])); const all = rows.slice();
-          Object.keys(o).forEach((k) => { if (!have.has(k)) all.push([k, 0, 0, 0, 0]); }); return all.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); };
-        return { days: withOut(X.days || [], od).map((r) => conv(r, r[0], od[r[0]])),
-          months: withOut(X.months || [], om).map((r) => Object.assign(conv(r, r[0] + "-15", om[r[0]]), { key: r[0] })) }; };
+      const listOf = (X) => ({ days: (X.days || []).map((r) => conv(r, r[0])),
+        months: (X.months || []).map((r) => Object.assign(conv(r, r[0] + "-15"), { key: r[0] })) });
       const merge = (lists, keyOf) => { const m = new Map();
-        lists.forEach((L, ci) => L.forEach((x) => { const k = keyOf(x); const y = m.get(k) || { d: x.d, key: x.key, sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0, parts: lists.map(() => null) };
-          ["sun", "grid", "gridCost", "sunValue", "noPrice", "out", "outCost"].forEach((f) => { y[f] += x[f] || 0; }); y.parts[ci] = x; m.set(k, y); }));
+        lists.forEach((L, ci) => L.forEach((x) => { const k = keyOf(x); const y = m.get(k) || { d: x.d, key: x.key, sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, parts: lists.map(() => null) };
+          ["sun", "grid", "gridCost", "sunValue", "noPrice"].forEach((f) => { y[f] += x[f] || 0; }); y.parts[ci] = x; m.set(k, y); }));
         return [...m.values()].sort((a, b) => a.d - b.d); };
       const L1 = listOf(A), L2 = A2 ? listOf(A2) : null;
       const days = L2 ? merge([L1.days, L2.days], (x) => x.d.toDateString()) : L1.days;
       const months = L2 ? merge([L1.months, L2.months], (x) => x.key) : L1.months;
       const sum = (list) => list.reduce((a, x) => ({ sun: a.sun + x.sun, grid: a.grid + x.grid, gridCost: a.gridCost + x.gridCost, sunValue: a.sunValue + x.sunValue,
-        noPrice: a.noPrice + (x.noPrice || 0), out: a.out + (x.out || 0), outCost: a.outCost + (x.outCost || 0) }), { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0 });
+        noPrice: a.noPrice + (x.noPrice || 0) }), { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0 });
       const PA = (states[this.id("prices")] || {}).attributes || {};
       const SYM = PA.symbol || "€", MIN = PA.minor || "ct";
       const DEC = PA.decimal === "." ? "." : ",";
@@ -800,14 +797,13 @@ const boot = () => {
           '<div style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--secondary-text-color)">' + trend(a, prev) + "<span>" + label + "</span></div>" +
           bar(a, max) + '<div style="font-size:16px;font-weight:600;color:var(--primary-text-color)">' + (t > 0 ? eur(cost(a)) : "–") + "</div>" +
           '<div style="font-size:11px;color:var(--secondary-text-color)">' + (t > 0 ? n1(t) + " kWh · " + pct +
-            '% <ha-icon icon="hesc:zon" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' : ((a.out || 0) > 0 ? "" : (emptyText !== undefined ? emptyText : tr("not charged")))) +
-          ((a.out || 0) > 0 ? '<div style="color:#f59e0b">' + tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + "</div>" : "") + "</div></div>"; };
+            '% <ha-icon icon="hesc:zon" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' : (emptyText !== undefined ? emptyText : tr("not charged"))) + "</div></div>"; };
       const ZERO = { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0 };
       const P = (states[this.id("costs_period")] || {}).state || "Days";
       if (this._config.view === "window") { this._window(P, A, days, months, sum, eur, n1, bar, cost, trend, isoWeek, MONTHS, since, today, L1, L2, CARS, feed, allIn, mk, vat, MIN, DEC); return; }
       let out = "";
       if (this._config.view === "tiles") {
-        if (!A.days) { this._body.innerHTML = '<div style="color:var(--secondary-text-color)">' + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>"; return; }
+        if (!A.days) { this._body.innerHTML = '<div style="color:var(--secondary-text-color)">' + esc(tr("No data yet. EV-Control Pro starts counting as soon as the EV charges.")) + "</div>"; return; }
         if (P === "Days") {
           const y = today.getFullYear(), m = today.getMonth();
           const first = new Date(y, m, 1); const nDays = new Date(y, m + 1, 0).getDate();
@@ -866,8 +862,6 @@ const boot = () => {
         box(tr("From grid"), n1(a.grid) + " kWh", "#94a3b8") + box(tr("Grid cost"), eur(a.gridCost), "var(--primary-text-color)") +
         box(tr("Solar value (feed-in)"), eur(a.sunValue), "#22c55e") + box(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh", "var(--primary-text-color)") +
         "</div>" + bar(a, tot) +
-        (a.out > 0 ? '<div style="font-size:13px;margin:6px 0;color:#f59e0b"><ha-icon icon="hesc:waarschuwing" style="--mdc-icon-size:14px;vertical-align:-2px;margin-right:4px"></ha-icon>' +
-          tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + ' <span style="color:var(--secondary-text-color);font-size:11px">(' + tr("not in the totals above") + ")</span></div>" : "") +
         (perCar ? '<div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 12px;font-size:12px;margin:6px 0">' + perCar.map((x, ci) => {
           const t = x.sun + x.grid; return '<b style="color:' + CARS[ci].col + '">' + esc(CARS[ci].name) + "</b><span>" + n1(t) + " kWh · " + (t > 0 ? Math.round(x.sun / t * 100) : 0) + "% " + lc(tr("sun")) +
             "</span><span>" + n1(x.grid) + " kWh " + lc(tr("Grid")) + '</span><b style="text-align:right">' + eur(x.gridCost + x.sunValue) + "</b>"; }).join("") + "</div>" : "") +
@@ -878,7 +872,7 @@ const boot = () => {
     // the Kosten window in the house style of Batterijplan Pro's window "Opbrengst"
     // (batterijplan-pro2-cards.js, BpOpbrengst): period buttons over the full width, Totals in one row of 5, the month
     // as a calendar Mon-Sun, compact tiles (arrow + day, bar, amount), the arrows and bar explained below, export at
-    // the bottom. Layout and CSS 1-to-1 from Pro; the content is HESC's (kWh, sun %, costs, charged outside the plan).
+    // the bottom. Layout and CSS 1-to-1 from Pro; the content is EV-Control Pro's (kWh, sun %, costs).
     _window(P, A, days, months, sum, eur, n1, bar, cost, trend, isoWeek, MONTHS, since, today, L1, L2, CARS, feed, allIn, mk, vat, MIN, DEC) {
       const css = "<style>.pp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 10px}" +
         ".pk{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--divider-color);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);padding:8px 2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -893,15 +887,14 @@ const boot = () => {
         "@media (max-width:600px){.kal .tl{padding:5px 4px}.kal .tl .w{font-size:11px}.kal .tl .s,.kal .tl .o{display:none}.pk{font-size:11px}}</style>";
       const knop = ["Days", "Weeks", "Months", "Quarters", "Year"];
       const kop = "<div class='pp'>" + knop.map((k) => "<button class='pk" + (k === P ? " on" : "") + "' data-per='" + k + "'>" + esc(tr(k)) + "</button>").join("") + "</div>";
-      if (!A.days) { this._body.innerHTML = css + kop + "<div class='vt'>" + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>"; this._wireW(); return; }
-      const ZERO = { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0, out: 0, outCost: 0 };
-      // a tile: arrow + label, bar (sun green / grid grey, or the cars' colours), amount, one short line; outside the plan in orange
+      if (!A.days) { this._body.innerHTML = css + kop + "<div class='vt'>" + esc(tr("No data yet. EV-Control Pro starts counting as soon as the EV charges.")) + "</div>"; this._wireW(); return; }
+      const ZERO = { sun: 0, grid: 0, gridCost: 0, sunValue: 0, noPrice: 0 };
+      // a tile: arrow + label, bar (sun green / grid grey, or the cars' colours), amount, one short line
       const vak = (label, a, max, prev, dim, onder, lang) => { const t = a.sun + a.grid, pct = t > 0 ? Math.round(a.sun / t * 100) : 0;
         const s = t > 0 ? n1(t) + " kWh" + (lang ? " · " + pct + "% " + lc(tr("sun")) : "") : (onder || "");
-        const o = (a.out || 0) > 0 ? (lang ? tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) : "⚠ " + n1(a.out) + " kWh") : "";
-        return "<div class='tl" + (dim ? " dim" : "") + "'" + ((a.out || 0) > 0 ? " title='" + esc(tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost)) + "'" : "") + "><div class='h'>" +
+        return "<div class='tl" + (dim ? " dim" : "") + "'><div class='h'>" +
           (dim ? "<span>•</span>" : trend(a, prev)) + "<span>" + esc(label) + "</span></div>" + bar(a, max) +
-          "<div class='w'>" + (t > 0 && !dim ? esc(eur(cost(a))) : "–") + "</div><div class='s'>" + esc(s) + "</div>" + (o ? "<div class='o'>" + esc(o) + "</div>" : "") + "</div>"; };
+          "<div class='w'>" + (t > 0 && !dim ? esc(eur(cost(a))) : "–") + "</div><div class='s'>" + esc(s) + "</div></div>"; };
       let raster = "";
       if (P === "Days") {
         const jr = today.getFullYear(), mn = today.getMonth(), nDag = new Date(jr, mn + 1, 0).getDate(), off = (new Date(jr, mn, 1).getDay() + 6) % 7;
@@ -909,7 +902,7 @@ const boot = () => {
         const max = Math.max(...Object.values(perDag).map((x) => x.sun + x.grid), 1);
         raster = "<div class='mnd'>" + esc(MONTHS[mn] + " " + jr) + "</div><div class='kal'>" + weekdays().map((w) => "<div class='wd'>" + esc(w) + "</div>").join("") + "<div></div>".repeat(off);
         for (let dd = 1; dd <= nDag; dd++) { const dt = new Date(jr, mn, dd), x = perDag[dd], voor = since && dt < since, later = dt > today;
-          raster += x && x.sun + x.grid + (x.out || 0) > 0 ? vak(String(dd), x, max, perDag[dd - 1], false, "")
+          raster += x && x.sun + x.grid > 0 ? vak(String(dd), x, max, perDag[dd - 1], false, "")
             : vak(String(dd), x || ZERO, max, null, true, voor ? tr("no data yet") : later ? "" : tr("not charged")); }
         raster += "</div>";
         this._csvRows = Object.keys(perDag).map(Number).filter((dd) => new Date(jr, mn, dd) <= today).sort((p, q) => p - q)
@@ -927,7 +920,7 @@ const boot = () => {
         const max = Math.max(...toon.map((r) => r.a.sun + r.a.grid), 1);
         this._csvRows = toon.slice().reverse();
         raster = toon.length ? "<div class='tls'>" + toon.map((r, i) => vak(r.label, r.a, max, rijen[i + 1] ? rijen[i + 1].a : null, false, "", true)).join("") + "</div>"
-          : "<div class='vt'>" + esc(tr("No data yet. HESC starts counting as soon as the EV charges.")) + "</div>";
+          : "<div class='vt'>" + esc(tr("No data yet. EV-Control Pro starts counting as soon as the EV charges.")) + "</div>";
       }
       // totals over the same scope as the tiles (as the totals view)
       let scope = "";
@@ -948,7 +941,6 @@ const boot = () => {
         bx(tr("Charged"), n1(tot) + " kWh") + bx(tr("From sun"), n1(a.sun) + " kWh", pct + "%", "#22c55e") + bx(tr("From grid"), n1(a.grid) + " kWh", "", "#94a3b8") +
         bx(tr("Costs"), eur(cost(a)), tr("Grid") + " " + eur(a.gridCost) + " · " + lc(tr("sun")) + " " + eur(a.sunValue)) +
         bx(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh") + "</div>" + bar(a, tot) +
-        ((a.out || 0) > 0 ? "<div class='vt' style='color:#f59e0b;font-size:12px'>⚠ " + esc(tr("Charged outside the plan") + ": " + n1(a.out) + " kWh, " + eur(a.outCost) + " (" + tr("not in the totals above") + ")") + "</div>" : "") +
         (perCar ? perCar.map((x, ci) => { const t = x.sun + x.grid; return "<div class='vt'><b style='color:" + CARS[ci].col + "'>" + esc(CARS[ci].name) + "</b> " +
           esc(n1(t) + " kWh · " + (t > 0 ? Math.round(x.sun / t * 100) : 0) + "% " + lc(tr("sun")) + " · " + eur(x.gridCost + x.sunValue)) + "</div>"; }).join("") : "") +
         "<div class='vt'>" + esc((CARS ? "" : tr("Bar: green = sun, grey = grid.") + " ") + tr("Grid") + ": " + how + " · " + lc(tr("sun")) + ": " + tr("feed-in price of the contract") + " (" + eur(feed) + "/kWh)") +
@@ -968,8 +960,8 @@ const boot = () => {
       if (c) c.addEventListener("click", () => {
         const sep = LANG === "en" ? "," : ";", dec = (v) => (LANG === "en" ? v.toFixed(3) : v.toFixed(3).replace(".", ","));
         const rijen = (this._csvRows || []).map((r) => { const x = r.a; return r.label + sep +
-          [x.sun, x.grid, x.gridCost, x.sunValue, x.gridCost + x.sunValue, x.out || 0, x.outCost || 0].map(dec).join(sep); });
-        const head = ["Period", "Sun kWh", "Grid kWh", "Grid cost", "Sun value", "Costs", "Outside the plan kWh", "Outside the plan cost"].map((h) => tr(h)).join(sep);
+          [x.sun, x.grid, x.gridCost, x.sunValue, x.gridCost + x.sunValue].map(dec).join(sep); });
+        const head = ["Period", "Sun kWh", "Grid kWh", "Grid cost", "Sun value", "Costs"].map((h) => tr(h)).join(sep);
         const naam = this._csvName || "hesc-laadkosten.csv";
         const url = URL.createObjectURL(new Blob(["﻿" + [head].concat(rijen).join("\r\n")], { type: "text/csv;charset=utf-8" })), el = document.createElement("a");
         el.href = url; el.download = naam; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -1050,11 +1042,11 @@ const boot = () => {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // One-click dashboard: Settings → Dashboards → Add dashboard → "HESC" (HA 2026.5+), or in the raw
+  // One-click dashboard: Settings → Dashboards → Add dashboard → "EV-Control Pro" (HA 2026.5+), or in the raw
   // configuration editor of an empty dashboard (any version):
   //   strategy:
   //     type: custom:hesc
-  // The dashboard is HESC's own (the same as in the sidebar), with HESC's entity ids filled in and the
+  // The dashboard is EV-Control Pro's own (the same as in the sidebar), with EV-Control Pro's entity ids filled in and the
   // page links pointing at this dashboard's own address.
   class HescDashboardStrategy extends HTMLElement {
     static async generate(config, hass) {
@@ -1064,8 +1056,8 @@ const boot = () => {
       try {
         return await hass.callWS({ type: "hesc_v4/dashboard", url_path: url, language });
       } catch (e) {
-        return { title: "HESC", views: [{ title: "HESC", cards: [{ type: "markdown", content:
-          "## " + tr("HESC is not ready") + "\n" + tr("This dashboard comes from the HESC integration. Install HESC (HACS → HESC v3), add it under " +
+        return { title: "EV-Control Pro", views: [{ title: "EV-Control Pro", cards: [{ type: "markdown", content:
+          "## " + tr("EV-Control Pro is not ready") + "\n" + tr("This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under " +
           "*Settings → Devices & services*, restart Home Assistant and open this page again.") + "\n\n<small>" + esc(e && e.message ? e.message : e) + "</small>" }] }] };
       }
     }
@@ -1073,8 +1065,8 @@ const boot = () => {
 
   customElements.define("ll-strategy-dashboard-hesc", HescDashboardStrategy);
   window.customStrategies = window.customStrategies || [];
-  window.customStrategies.push({ type: "hesc", strategyType: "dashboard", name: "HESC · Home EV Solar Control",
-    description: "HESC's dashboard as your own copy: solar charging, charge plan, settings and costs.",
+  window.customStrategies.push({ type: "hesc", strategyType: "dashboard", name: "EV-Control Pro · EV-Control Pro",
+    description: "EV-Control Pro's dashboard as your own copy: solar charging, charge plan, settings and costs.",
     documentationURL: "https://github.com/satscan1/hesc-home-ev-solar-control" });
 
   customElements.define("hesc-solar-chart", HescSolarChart);
@@ -1085,7 +1077,7 @@ const boot = () => {
   customElements.define("hesc-option-button", HescOptionButton);
   customElements.define("hesc-style", HescStyle);
 
-  // A dashboard opened while this file was still loading shows an (invisible) error card for each HESC
+  // A dashboard opened while this file was still loading shows an (invisible) error card for each EV-Control Pro
   // card; Home Assistant replaces it once the card exists, but that signal is lost when the error card
   // was not on the page yet at that moment. Ask those cards to rebuild a few times after loading.
   const rescue = (root) => {
@@ -1100,12 +1092,12 @@ const boot = () => {
 
   window.customCards = window.customCards || [];
   [
-    ["hesc-solar-chart", "HESC · Solar forecast vs actual · EV", "The last 12 hours: solar forecast, solar power and EV charging."],
-    ["hesc-solar-forecast", "HESC · Solar charging forecast", "Today and tomorrow per half hour, coloured by HESC's start and keep-charging thresholds."],
-    ["hesc-price-chart", "HESC · Day-ahead prices", "Prices per quarter with the charge plan, the sun and cheap chances."],
-    ["hesc-expected-solar", "HESC · Expected solar charging", "When the car can charge on sun today and tomorrow."],
-    ["hesc-costs", "HESC · Charging costs", "Totals or tiles per day, week, month, quarter or year (view: totals or tiles)."],
-    ["hesc-option-button", "HESC · Option button", "One option of a select as a button."],
+    ["hesc-solar-chart", "EV-Control Pro · Solar forecast vs actual · EV", "The last 12 hours: solar forecast, solar power and EV charging."],
+    ["hesc-solar-forecast", "EV-Control Pro · Solar charging forecast", "Today and tomorrow per half hour, coloured by EV-Control Pro's start and keep-charging thresholds."],
+    ["hesc-price-chart", "EV-Control Pro · Day-ahead prices", "Prices per quarter with the charge plan, the sun and cheap chances."],
+    ["hesc-expected-solar", "EV-Control Pro · Expected solar charging", "When the car can charge on sun today and tomorrow."],
+    ["hesc-costs", "EV-Control Pro · Charging costs", "Totals or tiles per day, week, month, quarter or year (view: totals or tiles)."],
+    ["hesc-option-button", "EV-Control Pro · Option button", "One option of a select as a button."],
   ].forEach(([type, name, description]) => window.customCards.push({ type, name, description, preview: false, documentationURL: "https://github.com/satscan1/hesc-home-ev-solar-control" }));
 };
   // Home Assistant's frontend swaps the browser's custom element registry for its own while it starts
