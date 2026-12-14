@@ -760,85 +760,85 @@
       "rep_mon_time": {
         "name": "Weekplan maandag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_mon_goal": {
         "name": "Weekplan maandag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_tue_time": {
         "name": "Weekplan dinsdag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_tue_goal": {
         "name": "Weekplan dinsdag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_wed_time": {
         "name": "Weekplan woensdag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_wed_goal": {
         "name": "Weekplan woensdag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_thu_time": {
         "name": "Weekplan donderdag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_thu_goal": {
         "name": "Weekplan donderdag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_fri_time": {
         "name": "Weekplan vrijdag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_fri_goal": {
         "name": "Weekplan vrijdag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_sat_time": {
         "name": "Weekplan zaterdag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_sat_goal": {
         "name": "Weekplan zaterdag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_sun_time": {
         "name": "Weekplan zondag: klaar om",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "rep_sun_goal": {
         "name": "Weekplan zondag: laaddoel",
         "state": {
-          "Standard": "Standaard"
+          "standard": "Standaard"
         }
       },
       "plug_reminder_time": {

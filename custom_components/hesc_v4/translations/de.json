@@ -760,85 +760,85 @@
       "rep_mon_time": {
         "name": "Wochenplan Montag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_mon_goal": {
         "name": "Wochenplan Montag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_tue_time": {
         "name": "Wochenplan Dienstag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_tue_goal": {
         "name": "Wochenplan Dienstag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_wed_time": {
         "name": "Wochenplan Mittwoch: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_wed_goal": {
         "name": "Wochenplan Mittwoch: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_thu_time": {
         "name": "Wochenplan Donnerstag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_thu_goal": {
         "name": "Wochenplan Donnerstag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_fri_time": {
         "name": "Wochenplan Freitag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_fri_goal": {
         "name": "Wochenplan Freitag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sat_time": {
         "name": "Wochenplan Samstag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sat_goal": {
         "name": "Wochenplan Samstag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sun_time": {
         "name": "Wochenplan Sonntag: fertig um",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "rep_sun_goal": {
         "name": "Wochenplan Sonntag: Ladeziel",
         "state": {
-          "Standard": "Standard"
+          "standard": "Standard"
         }
       },
       "plug_reminder_time": {
