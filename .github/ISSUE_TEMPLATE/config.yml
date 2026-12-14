@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Questions and chat (Discord)
+    url: https://discord.gg/eASY4eu7rF
+    about: Ask a question or join in. A problem or a wish can also go here as an issue.

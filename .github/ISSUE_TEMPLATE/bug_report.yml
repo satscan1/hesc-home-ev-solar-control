@@ -1,5 +1,5 @@
 name: Something does not work
-description: Report a problem with HESC
+description: Report a problem with EV-Control Pro
 labels: [bug]
 body:
   - type: markdown
@@ -10,8 +10,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: HESC version
-      description: Shown under the logo on the HESC dashboard, for example 3.0.0.
+      label: EV-Control Pro version
+      description: Shown under the logo on the EV-Control Pro dashboard, for example 1.0.0.
     validations:
       required: true
   - type: input

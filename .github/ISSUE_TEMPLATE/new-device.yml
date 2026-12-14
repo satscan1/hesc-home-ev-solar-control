@@ -1,0 +1,55 @@
+name: New device
+description: A charger or car that EV-Control Pro does not know yet.
+title: "[New device] "
+labels: [new-device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. For a question, [Discord](https://discord.gg/eASY4eu7rF) is quicker.
+        Please do not paste anything personal (names, addresses, IP addresses, tokens).
+  - type: input
+    id: version
+    attributes:
+      label: EV-Control Pro version
+      description: Shown under the logo on the EV-Control Pro dashboard.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+      placeholder: "Example brand"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and version
+    validations:
+      required: true
+  - type: input
+    id: integration
+    attributes:
+      label: The Home Assistant integration that gives the sensors
+      description: The name of the integration (Settings → Devices & services), for example Modbus or the name of an app.
+    validations:
+      required: true
+  - type: dropdown
+    id: charger
+    attributes:
+      label: Charger type you chose in EV-Control Pro
+      options: [Wallbox, Alfen Eve, Peblar, myenergi Zappi, go-e Charger, Fronius Wattpilot, SMA EV Charger, Ohme, Easee, "evcc (any charger)", "Other (manual)"]
+  - type: textarea
+    id: sensors
+    attributes:
+      label: The sensors and switches, only the last part of each name
+      description: One per line.
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Check
+      options:
+        - label: There is nothing personal in what I wrote.
+          required: true
