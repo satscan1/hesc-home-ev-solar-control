@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "HESC v4",
-        "description": "HESC v4 installeren? Open daarna \"HESC v4\" in de zijbalk: de eerste start vraagt hoe je thuis laadt en zoekt je laadpaal, auto en bronnen. HESC v4 start in schaduwmodus: het kijkt mee en schakelt niets."
+        "title": "EV-Control Pro",
+        "description": "EV-Control Pro installeren? Open daarna \"EV-Control Pro\" in de zijbalk: de eerste start vraagt hoe je thuis laadt en zoekt je laadpaal, auto en bronnen. EV-Control Pro start in schaduwmodus: het kijkt mee en schakelt niets."
       },
       "from_v3": {
         "title": "Overnemen van HESC v3",
-        "description": "HESC v3 is geïnstalleerd. HESC v4 kan starten met de instellingen daarvan: bronnen, laadpaal, auto, plannen en geschiedenis. HESC v3 wordt alleen gelezen en blijft ongewijzigd draaien. HESC v4 start in schaduwmodus: het schakelt niets.",
+        "description": "HESC v3 is geïnstalleerd. EV-Control Pro kan starten met de instellingen daarvan: bronnen, laadpaal, auto, plannen en geschiedenis. HESC v3 wordt alleen gelezen en blijft ongewijzigd draaien. EV-Control Pro start in schaduwmodus: het schakelt niets.",
         "data": {
           "take_over": "Instellingen van HESC v3 overnemen"
         }
@@ -19,7 +19,7 @@
       "hpvc_required": "Kies de entiteiten van HPVC, of zet standalone aan.",
       "pv_required": "Kies een sensor voor zonnestroom, of neem hem uit HPVC.",
       "phases_all_or_none": "Kies alle drie de fasen (drie verschillende sensoren), of laat alle drie leeg.",
-      "installer_setting": "Dit is een instelling van de installateur of de huisaansluiting. HESC verandert die nooit: kies de gewone laadstroom."
+      "installer_setting": "Dit is een instelling van de installateur of de huisaansluiting. EV-Control Pro verandert die nooit: kies de gewone laadstroom."
     },
     "abort": {
       "already_configured": "HESC v3 is al ingesteld.",
@@ -56,15 +56,15 @@
           "solar_today_sensor": "Niet verplicht. Solcast (attribuut detailedForecast) of Open-Meteo Solar Forecast (attribuut watts).",
           "solar_tomorrow_sensor": "Niet verplicht.",
           "irradiance_sensor": "W/m², of een luxmeter (lx wordt omgerekend, ongeveer 120 lx per W/m²); nodig als het weerstation gebruikt wordt.",
-          "forecast_now_sensor": "Niet verplicht. Heb je geen zonverwachting, laat dan alle velden voor de verwachting leeg: HESC plant dan op prijzen en laadt op gemeten zon. Koos je wel een verwachting voor vandaag, kies deze dan ook; anders geeft HESC het laden op zon niet vrij bij een laadpaal waarvan HESC de zonnestand schakelt. Met thuisbatterij heeft zo'n paal ook de verwachting voor vandaag nodig.",
-          "grid_power_l1_sensor": "Niet verplicht, voor het fase-advies: het netvermogen per fase van je meter (W of kW, netto). Het plus- of minteken zoekt HESC zelf uit.",
+          "forecast_now_sensor": "Niet verplicht. Heb je geen zonverwachting, laat dan alle velden voor de verwachting leeg: EV-Control Pro plant dan op prijzen en laadt op gemeten zon. Koos je wel een verwachting voor vandaag, kies deze dan ook; anders geeft EV-Control Pro het laden op zon niet vrij bij een laadpaal waarvan EV-Control Pro de zonnestand schakelt. Met thuisbatterij heeft zo'n paal ook de verwachting voor vandaag nodig.",
+          "grid_power_l1_sensor": "Niet verplicht, voor het fase-advies: het netvermogen per fase van je meter (W of kW, netto). Het plus- of minteken zoekt EV-Control Pro zelf uit.",
           "grid_power_l2_sensor": "Niet verplicht, zie fase 1.",
           "grid_power_l3_sensor": "Niet verplicht, zie fase 1."
         }
       },
       "ev": {
         "title": "Elektrische auto",
-        "description": "Hoe HESC de auto ziet.\n\n{soc_hint}",
+        "description": "Hoe EV-Control Pro de auto ziet.\n\n{soc_hint}",
         "data": {
           "ev_connected_sensor": "Auto aangesloten",
           "ev_disconnected_values": "Waarden die 'geen auto' betekenen",
@@ -75,13 +75,13 @@
         "data_description": {
           "ev_disconnected_values": "Gescheiden door komma's, hoofdletters maken niet uit.",
           "ev_power_sensor": "W of kW; kW wordt omgerekend.",
-          "ev_soc_sensor": "Aanbevolen. Voor het laaddoel, de minimumlading en 'auto vol'. Zonder deze sensor plant HESC alleen in kWh.",
+          "ev_soc_sensor": "Aanbevolen. Voor het laaddoel, de minimumlading en 'auto vol'. Zonder deze sensor plant EV-Control Pro alleen in kWh.",
           "ev_green_energy_sensor": "Niet verplicht."
         }
       },
       "charger": {
         "title": "Entiteiten van de laadpaal",
-        "description": "Hoe HESC de zonnestand van de laadpaal ziet.",
+        "description": "Hoe EV-Control Pro de zonnestand van de laadpaal ziet.",
         "data": {
           "charger_mode_entity": "Entiteit voor de laadstand",
           "charger_eco_values": "Waarde(n) voor de zonnestand",
@@ -95,12 +95,12 @@
           "charger_solar_switch_entity": "Niet verplicht; alleen voor laadpalen die ook een schakelaar nodig hebben om op zon te laden.",
           "charger_start_stop_entity": "Niet verplicht.",
           "charger_resume_entity": "Niet verplicht.",
-          "charger_current_entity": "Niet verplicht. Hiermee zet HESC de laadpaal lager terwijl hij van het net laadt, zodat meer van de lading uit de zon komt (de auto is nog steeds op tijd vol). Wallbox: \"Maximum charging current\" (daarvoor is een Wallbox-beheerdersaccount nodig)."
+          "charger_current_entity": "Niet verplicht. Hiermee zet EV-Control Pro de laadpaal lager terwijl hij van het net laadt, zodat meer van de lading uit de zon komt (de auto is nog steeds op tijd vol). Wallbox: \"Maximum charging current\" (daarvoor is een Wallbox-beheerdersaccount nodig)."
         }
       },
       "hpvc": {
         "title": "HPVC",
-        "description": "HESC werkt samen met HPVC, of op zichzelf.",
+        "description": "EV-Control Pro werkt samen met HPVC, of op zichzelf.",
         "data": {
           "standalone": "Zonder HPVC (standalone)",
           "hpvc_enabled_entity": "Entiteit 'HPVC aan'",
@@ -121,7 +121,7 @@
       "hpvc_required": "Kies de entiteiten van HPVC, of zet standalone aan.",
       "pv_required": "Kies een sensor voor zonnestroom, of neem hem uit HPVC.",
       "phases_all_or_none": "Kies alle drie de fasen (drie verschillende sensoren), of laat alle drie leeg.",
-      "installer_setting": "Dit is een instelling van de installateur of de huisaansluiting. HESC verandert die nooit: kies de gewone laadstroom."
+      "installer_setting": "Dit is een instelling van de installateur of de huisaansluiting. EV-Control Pro verandert die nooit: kies de gewone laadstroom."
     }
   },
   "entity": {
@@ -403,7 +403,7 @@
         "name": "Zonnestroom en net uit HPVC"
       },
       "enabled": {
-        "name": "HESC aan"
+        "name": "EV-Control Pro aan"
       },
       "rep_enabled": {
         "name": "Weekplan"
@@ -499,7 +499,7 @@
         "name": "Herinnering: kabel omzetten"
       },
       "car_controlled": {
-        "name": "HESC stuurt deze auto"
+        "name": "EV-Control Pro stuurt deze auto"
       },
       "contract_bonus_auto": {
         "name": "Bonus overdag: zonsopkomst tot zonsondergang (automatisch)"
@@ -953,12 +953,12 @@
   },
   "issues": {
     "no_solar_forecast": {
-      "title": "HESC werkt zonder zonverwachting",
-      "description": "HESC plant netladen nu alleen op prijzen en laadt op de zon die het meet (zonnestroom, of je zonlicht- of luxsensor). Het laadplan rekent niet op zon, zodat het nooit te laat laadt, en de kickstart staat uit.\n\nMet een zonverwachting plant HESC slimmer. Installeer er een van deze en kies de sensoren in het instelscherm van HESC (Instellingen → Apparaten & diensten → HESC → Configureren → Bronnen):\n- **Solcast PV Forecast** (HACS, aanbevolen): verwachting nu, over 30 minuten en vandaag.\n- **Open-Meteo Solar Forecast** (HACS): zet de sensor \"power production next 30 minutes\" aan.\n- **Forecast.Solar** (ingebouwd): HESC leest de verwachtingsreeks zelf.\n\nDeze melding verdwijnt zodra er een verwachting gekozen is."
+      "title": "EV-Control Pro werkt zonder zonverwachting",
+      "description": "EV-Control Pro plant netladen nu alleen op prijzen en laadt op de zon die het meet (zonnestroom, of je zonlicht- of luxsensor). Het laadplan rekent niet op zon, zodat het nooit te laat laadt, en de kickstart staat uit.\n\nMet een zonverwachting plant EV-Control Pro slimmer. Installeer er een van deze en kies de sensoren in het instelscherm van EV-Control Pro (Instellingen → Apparaten & diensten → EV-Control Pro → Configureren → Bronnen):\n- **Solcast PV Forecast** (HACS, aanbevolen): verwachting nu, over 30 minuten en vandaag.\n- **Open-Meteo Solar Forecast** (HACS): zet de sensor \"power production next 30 minutes\" aan.\n- **Forecast.Solar** (ingebouwd): EV-Control Pro leest de verwachtingsreeks zelf.\n\nDeze melding verdwijnt zodra er een verwachting gekozen is."
     },
     "dashboard_url_taken": {
-      "title": "HESC-dashboard niet toegevoegd: {url} is al in gebruik",
-      "description": "HESC brengt een eigen dashboard mee (zijbalk: **HESC**, adres {url}). Een ander dashboard gebruikt dat adres al, waarschijnlijk een dashboard dat je zelf hebt gemaakt door de YAML van HESC te plakken. HESC laat dat dashboard met rust.\n\nWil je het dashboard dat bij HESC hoort (het wordt samen met HESC bijgewerkt): verwijder je eigen dashboard bij Instellingen → Dashboards, en herlaad daarna HESC (Instellingen → Apparaten & diensten → HESC v3 → ⋮ → Herladen) of herstart Home Assistant. Komt het adres uit configuration.yaml of een andere integratie, maak het daar vrij.\n\nWil je je eigen dashboard houden: negeer deze melding."
+      "title": "EV-Control Pro-dashboard niet toegevoegd: {url} is al in gebruik",
+      "description": "EV-Control Pro brengt een eigen dashboard mee (zijbalk: **EV-Control Pro**, adres {url}). Een ander dashboard gebruikt dat adres al, waarschijnlijk een dashboard dat je zelf hebt gemaakt door de YAML van EV-Control Pro te plakken. EV-Control Pro laat dat dashboard met rust.\n\nWil je het dashboard dat bij EV-Control Pro hoort (het wordt samen met EV-Control Pro bijgewerkt): verwijder je eigen dashboard bij Instellingen → Dashboards, en herlaad daarna EV-Control Pro (Instellingen → Apparaten & diensten → HESC v3 → ⋮ → Herladen) of herstart Home Assistant. Komt het adres uit configuration.yaml of een andere integratie, maak het daar vrij.\n\nWil je je eigen dashboard houden: negeer deze melding."
     }
   },
   "services": {
@@ -1134,7 +1134,7 @@
     },
     "battery_level": {
       "name": "Accustand nu",
-      "description": "Voor een auto zonder accustand-sensor: de accustand van nu (bijvoorbeeld afgelezen in de auto). HESC telt erbij op wat er sindsdien geladen is; het geldt tot de auto losgekoppeld wordt.",
+      "description": "Voor een auto zonder accustand-sensor: de accustand van nu (bijvoorbeeld afgelezen in de auto). EV-Control Pro telt erbij op wat er sindsdien geladen is; het geldt tot de auto losgekoppeld wordt.",
       "fields": {
         "level": {
           "name": "Accustand",
@@ -1148,7 +1148,7 @@
     },
     "export": {
       "name": "Rapport",
-      "description": "Maak het rapport: volledige back-up (alles, blijft in de eigen map van HESC), anoniem om te delen (zonder namen, entiteiten of telefoons) of kort voor een bugmelding (Engelse tekst voor een GitHub-issue).",
+      "description": "Maak het rapport: volledige back-up (alles, blijft in de eigen map van EV-Control Pro), anoniem om te delen (zonder namen, entiteiten of telefoons) of kort voor een bugmelding (Engelse tekst voor een GitHub-issue).",
       "fields": {
         "form": {
           "name": "Vorm",
@@ -1166,7 +1166,7 @@
       "message": "Tijd {time} kan niet: gebruik een kwartier, bijvoorbeeld 07:00 of 07:15."
     },
     "not_loaded": {
-      "message": "HESC is niet ingesteld of draait niet."
+      "message": "EV-Control Pro is niet ingesteld of draait niet."
     },
     "no_repeating_day": {
       "message": "Het weekplan staat uit of heeft geen dag ingesteld: er is geen dag om over te slaan."
@@ -1181,22 +1181,22 @@
       "message": "De auto is niet aangesloten."
     },
     "no_battery_level": {
-      "message": "HESC kent de accustand van de auto niet, dus kan het niet zien wanneer het laaddoel gehaald is."
+      "message": "EV-Control Pro kent de accustand van de auto niet, dus kan het niet zien wanneer het laaddoel gehaald is."
     },
     "charge_now_close": {
-      "message": "De auto staat al op {soc}%: minder dan 3% onder {goal}% of erboven, dus HESC begint niet met laden."
+      "message": "De auto staat al op {soc}%: minder dan 3% onder {goal}% of erboven, dus EV-Control Pro begint niet met laden."
     },
     "grid_not_set_up": {
-      "message": "Netladen is niet ingesteld (een start/stop-schakelaar, of een laadstand-entiteit met een waarde voor 'nu laden'), dus HESC kan nu niet laden."
+      "message": "Netladen is niet ingesteld (een start/stop-schakelaar, of een laadstand-entiteit met een waarde voor 'nu laden'), dus EV-Control Pro kan nu niet laden."
     },
     "no_such_car": {
-      "message": "HESC heeft geen {car}."
+      "message": "EV-Control Pro heeft geen {car}."
     },
     "vacation_end_before_start": {
       "message": "De laatste vakantiedag ligt vóór de eerste."
     },
     "first_start_not_done": {
-      "message": "Maak eerst de eerste start af in het paneel HESC v4."
+      "message": "Maak eerst de eerste start af in het paneel EV-Control Pro."
     }
   }
 }
