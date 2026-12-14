@@ -72,8 +72,8 @@ const boot = () => {
       "One line per week, the last 12 weeks": "Eén regel per week, de laatste 12 weken", "One line per month, the last 12 months": "Eén regel per maand, de laatste 12 maanden",
       "One line per quarter, the last 4 quarters": "Eén regel per kwartaal, de laatste 4 kwartalen", "One line per year": "Eén regel per jaar",
       "EV-Control Pro is not ready": "EV-Control Pro is nog niet klaar",
-      "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
-        "Dit dashboard komt uit de integratie EV-Control Pro. Installeer EV-Control Pro (HACS → HESC v3), voeg het toe bij *Instellingen → Apparaten & diensten*, herstart Home Assistant en open deze pagina opnieuw.",
+      "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → EV-Control Pro), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
+        "Dit dashboard komt uit de integratie EV-Control Pro. Installeer EV-Control Pro (HACS → EV-Control Pro), voeg het toe bij *Instellingen → Apparaten & diensten*, herstart Home Assistant en open deze pagina opnieuw.",
     },
   };
   TEXTS.de = {
@@ -107,8 +107,8 @@ const boot = () => {
     "One line per week, the last 12 weeks": "Eine Zeile pro Woche, die letzten 12 Wochen", "One line per month, the last 12 months": "Eine Zeile pro Monat, die letzten 12 Monate",
     "One line per quarter, the last 4 quarters": "Eine Zeile pro Quartal, die letzten 4 Quartale", "One line per year": "Eine Zeile pro Jahr",
     "EV-Control Pro is not ready": "EV-Control Pro ist noch nicht bereit",
-    "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
-      "Dieses Dashboard kommt aus der Integration EV-Control Pro. Installiere EV-Control Pro (HACS → HESC v3), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
+    "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → EV-Control Pro), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
+      "Dieses Dashboard kommt aus der Integration EV-Control Pro. Installiere EV-Control Pro (HACS → EV-Control Pro), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
   };
   const WEEKDAYS = { en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], nl: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"], de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] };
   const MONTH_NAMES = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -1057,7 +1057,7 @@ const boot = () => {
         return await hass.callWS({ type: "hesc_v4/dashboard", url_path: url, language });
       } catch (e) {
         return { title: "EV-Control Pro", views: [{ title: "EV-Control Pro", cards: [{ type: "markdown", content:
-          "## " + tr("EV-Control Pro is not ready") + "\n" + tr("This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → HESC v3), add it under " +
+          "## " + tr("EV-Control Pro is not ready") + "\n" + tr("This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → EV-Control Pro), add it under " +
           "*Settings → Devices & services*, restart Home Assistant and open this page again.") + "\n\n<small>" + esc(e && e.message ? e.message : e) + "</small>" }] }] };
       }
     }
