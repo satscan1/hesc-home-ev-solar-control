@@ -219,7 +219,7 @@ class ContractStore:
         return pro_source_present(self.hass)
 
     def leader(self) -> str:
-        return PRO_SOURCE if self.following() else "HESC"
+        return PRO_SOURCE if self.following() else "EV-Control Pro"
 
     def _tracked(self) -> tuple[tuple[str, ...], tuple[str, ...]]:
         """The ids to follow: Pro's contract fields, and the two switches "connect to EMS"."""
@@ -319,7 +319,7 @@ class ContractStore:
             # HESC goes to Pro's own setting (same key, _pro_ids); HESC then takes it over from Pro as always.
             ids = _pro_ids(self.hass)
             ctx = Context()  # (Pro besluit G) HESC puts its name on the call, so Pro's action log says "andere app: HESC"
-            self.hass.data.setdefault(f"{PRO_DOMAIN}_door", {}).setdefault("apps", {})[ctx.id] = "HESC"
+            self.hass.data.setdefault(f"{PRO_DOMAIN}_door", {}).setdefault("apps", {})[ctx.id] = "EV-Control Pro"
             for key, value in changes.items():
                 if key not in ids:
                     raise ValueError("EV-Control Pro volgt nu Batterijplan Pro; wijzig dit in Batterijplan Pro")

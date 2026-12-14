@@ -22,8 +22,8 @@
       "installer_setting": "This is a setting of the installer or the house connection. EV-Control Pro never changes it: choose the normal charging current."
     },
     "abort": {
-      "already_configured": "HESC v3 is already set up.",
-      "single_instance_allowed": "HESC v3 is already set up."
+      "already_configured": "EV-Control Pro is already set up.",
+      "single_instance_allowed": "EV-Control Pro is already set up."
     }
   },
   "options": {
@@ -995,7 +995,7 @@
       "message": "{date} has already passed."
     },
     "charge_now_shadow": {
-      "message": "Shadow mode is on: HESC v3 switches nothing, so it cannot charge now."
+      "message": "Shadow mode is on: EV-Control Pro switches nothing, so it cannot charge now."
     },
     "ev_not_connected": {
       "message": "The EV is not plugged in."
