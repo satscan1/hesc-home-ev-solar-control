@@ -91,7 +91,7 @@ HESC now controls the charger itself, counts with your real energy contract and 
 - The separate "feed-in compensation" is no longer used: the value of the sun comes from your contract.
 - The old cost settings block and the old download card.
 
-Manual: README. All changes (Dutch): WIJZIGINGEN-4.1.0.md.
+Manual: README.
 
 ### Nederlands
 
@@ -143,7 +143,7 @@ HESC stuurt de laadpaal nu zelf aan, rekent met je echte energiecontract en heef
 - De losse terugleververgoeding wordt niet meer gebruikt: de waarde van de zon komt uit je contract.
 - Het oude blok met kosteninstellingen en de oude downloadkaart.
 
-Handleiding: README.nl.md. Alle wijzigingen: WIJZIGINGEN-4.1.0.md.
+Handleiding: README.nl.md.
 
 ### Deutsch
 
@@ -195,7 +195,7 @@ HESC steuert die Wallbox jetzt selbst, rechnet mit deinem echten Stromvertrag un
 - Die separate Einspeisevergütung wird nicht mehr verwendet: der Wert der Sonne kommt aus deinem Vertrag.
 - Der alte Block mit Kosteneinstellungen und die alte Download-Karte.
 
-Anleitung: README.de.md. Alle Änderungen (Niederländisch): WIJZIGINGEN-4.1.0.md.
+Anleitung: README.de.md.
 
 ## 4.0.0-beta.1 · 08-11-2026
 

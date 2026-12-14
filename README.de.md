@@ -17,8 +17,6 @@ einzurichten, mit einem eigenen Panel in Home Assistant und mit **zwei Autos und
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-de.png" width="100%" alt="EV-Control Pro auf einen Blick"></p>
 
 > **Neu in 1.0.0 "No Stress": HESC heißt jetzt EV-Control Pro.** Dieselbe App unter neuem Namen. An deiner Installation ändert sich nichts: Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0: Die Versionsnummer beginnt wieder bei 1.0.0.
->
-> **Neu in 4.1.0.** EV-Control Pro schaltet die Wallbox jetzt selbst. Lies zuerst, [was du vor dem Update prüfst](RELEASE_NOTES_4.1.0.md#deutsch).
 
 Das Panel folgt der Sprache deines Home-Assistant-Profils: Niederländisch, Deutsch, und Englisch für alle anderen Sprachen.
 

@@ -17,8 +17,6 @@ up, with its own panel in Home Assistant and with **two cars and two chargers**.
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-en.png" width="100%" alt="EV-Control Pro at a glance"></p>
 
 > **New in 1.0.0 "No Stress": HESC is now EV-Control Pro.** The same app under a new name. Nothing changes for your installation: your settings, entities and history stay as they are. It follows HESC 4.1.0: the version numbering starts again at 1.0.0.
->
-> **New in 4.1.0.** EV-Control Pro now switches the charger itself. Read [before you update](RELEASE_NOTES_4.1.0.md) first.
 
 The panel follows the language of your Home Assistant profile: Dutch, German, and English for every other language.
 

@@ -17,8 +17,6 @@ te stellen, met een eigen paneel in Home Assistant en met **twee auto's en twee 
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-nl.png" width="100%" alt="EV-Control Pro in één oogopslag"></p>
 
 > **Nieuw in 1.0.0 "No Stress": HESC heet nu EV-Control Pro.** Dezelfde app met een nieuwe naam. Voor je installatie verandert er niets: je instellingen, entiteiten en geschiedenis blijven zoals ze zijn. Het is de opvolger van HESC 4.1.0: de versienummering begint weer bij 1.0.0.
->
-> **Nieuw in 4.1.0.** EV-Control Pro schakelt de laadpaal nu zelf. Lees eerst [wat je vóór het bijwerken controleert](RELEASE_NOTES_4.1.0.md#nederlands).
 
 Het paneel volgt de taal van je Home Assistant-profiel: Nederlands, Duits, en Engels voor alle andere talen.
 
