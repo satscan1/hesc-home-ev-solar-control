@@ -1,6 +1,6 @@
-<p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/hesc-v4-logo.png" width="160" alt="EV-Control Pro"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/satscan1/ev-control-pro/main/docs/images/hesc-v4-logo.png" width="160" alt="EV-Control Pro"></p>
 
-<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
+<p align="center"><a href="https://github.com/satscan1/ev-control-pro/releases"><img src="https://img.shields.io/github/v/release/satscan1/ev-control-pro?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/ev-control-pro"><img src="https://img.shields.io/github/stars/satscan1/ev-control-pro?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
 <p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-home-ev-solar-control&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open EV-Control Pro in HACS"></a></p>
 
@@ -14,7 +14,7 @@ EV-Control Pro laadt je elektrische auto zoveel mogelijk met je eigen zonnestroo
 goedkoopste momenten als de zon niet genoeg is. EV-Control Pro is de opvolger van HESC v3: eenvoudiger in
 te stellen, met een eigen paneel in Home Assistant en met **twee auto's en twee laadpalen**.
 
-<p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-nl.png" width="100%" alt="EV-Control Pro in één oogopslag"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/satscan1/ev-control-pro/main/docs/images/infographic-nl.png" width="100%" alt="EV-Control Pro in één oogopslag"></p>
 
 > **Nieuw in 1.0.0 "No Stress": HESC heet nu EV-Control Pro.** Dezelfde app met een nieuwe naam. Voor je installatie verandert er niets: je instellingen, entiteiten en geschiedenis blijven zoals ze zijn. Het is de opvolger van HESC 4.1.0: de versienummering begint weer bij 1.0.0.
 
@@ -51,7 +51,7 @@ De bedragen op de plaat zijn voorbeeldcijfers.
 
 ## 1. Installeren
 
-1. Vanaf Home Assistant 2026.11: **Instellingen → Marketplace**, zoek op **EV-Control Pro** en installeer hem. (Niet gevonden? **Add from link** → `satscan1/hesc-home-ev-solar-control`.) Nog op 2026.10: dezelfde zoekopdracht in HACS. Herstart Home Assistant.
+1. Vanaf Home Assistant 2026.11: **Instellingen → Marketplace**, zoek op **EV-Control Pro** en installeer hem. (Niet gevonden? **Add from link** → `satscan1/ev-control-pro`.) Nog op 2026.10: dezelfde zoekopdracht in HACS. Herstart Home Assistant.
 2. *Instellingen → Apparaten & diensten → Integratie toevoegen → EV-Control Pro*.
 3. Eén vraag: **EV-Control Pro installeren?** Heb je HESC v3, dan kun je ook de instellingen van v3 overnemen.
 4. In de zijbalk verschijnt **EV-Control Pro**. Daar begint de eerste start.
@@ -177,7 +177,7 @@ Schermafbeeldingen: proefbord met demo-gegevens (verzonnen auto's, prijzen en la
 
 ## Vragen en problemen
 
-Maak een melding aan op [GitHub Issues](https://github.com/satscan1/hesc-home-ev-solar-control/issues), of vraag het op [Discord](https://discord.gg/eASY4eu7rF). In het dashboard brengen de knop **Melden** (nieuw apparaat, bug of wens) en de knop **Discord** ernaast je daarheen.
+Maak een melding aan op [GitHub Issues](https://github.com/satscan1/ev-control-pro/issues), of vraag het op [Discord](https://discord.gg/eASY4eu7rF). In het dashboard brengen de knop **Melden** (nieuw apparaat, bug of wens) en de knop **Discord** ernaast je daarheen.
 
 ## Steun dit project
 

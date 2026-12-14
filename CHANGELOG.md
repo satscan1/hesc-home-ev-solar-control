@@ -301,7 +301,7 @@ First beta of HESC v4, the successor of HESC v3. Manual: [README.md](README.md) 
 
 The first release of HESC as a Home Assistant integration. It can do everything HESC v2 can,
 without Node-RED and without a YAML package. HESC v2 stays available; see
-[the HESC page](https://github.com/satscan1/hesc-home-ev-solar-control).
+[the HESC page](https://github.com/satscan1/ev-control-pro).
 
 **New compared with v2**
 - One integration with a setup screen. HESC finds your charger, car and meter by itself, also

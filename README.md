@@ -1,6 +1,6 @@
-<p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/hesc-v4-logo.png" width="160" alt="EV-Control Pro"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/satscan1/ev-control-pro/main/docs/images/hesc-v4-logo.png" width="160" alt="EV-Control Pro"></p>
 
-<p align="center"><a href="https://github.com/satscan1/hesc-home-ev-solar-control/releases"><img src="https://img.shields.io/github/v/release/satscan1/hesc-home-ev-solar-control?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/hesc-home-ev-solar-control"><img src="https://img.shields.io/github/stars/satscan1/hesc-home-ev-solar-control?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
+<p align="center"><a href="https://github.com/satscan1/ev-control-pro/releases"><img src="https://img.shields.io/github/v/release/satscan1/ev-control-pro?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/ev-control-pro"><img src="https://img.shields.io/github/stars/satscan1/ev-control-pro?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
 <p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-home-ev-solar-control&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open EV-Control Pro in HACS"></a></p>
 
@@ -14,7 +14,7 @@ EV-Control Pro charges your electric car with your own solar power as much as it
 the cheapest moments when the sun is not enough. EV-Control Pro is the successor of HESC v3: easier to set
 up, with its own panel in Home Assistant and with **two cars and two chargers**.
 
-<p align="center"><img src="https://raw.githubusercontent.com/satscan1/hesc-home-ev-solar-control/main/docs/images/infographic-en.png" width="100%" alt="EV-Control Pro at a glance"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/satscan1/ev-control-pro/main/docs/images/infographic-en.png" width="100%" alt="EV-Control Pro at a glance"></p>
 
 > **New in 1.0.0 "No Stress": HESC is now EV-Control Pro.** The same app under a new name. Nothing changes for your installation: your settings, entities and history stay as they are. It follows HESC 4.1.0: the version numbering starts again at 1.0.0.
 
@@ -51,7 +51,7 @@ The amounts in the picture are sample figures.
 
 ## 1. Install
 
-1. From Home Assistant 2026.11: **Settings → Marketplace**, search for **EV-Control Pro** and install it. (Not found? **Add from link** → `satscan1/hesc-home-ev-solar-control`.) Still on 2026.10: the same search in HACS. Restart Home Assistant.
+1. From Home Assistant 2026.11: **Settings → Marketplace**, search for **EV-Control Pro** and install it. (Not found? **Add from link** → `satscan1/ev-control-pro`.) Still on 2026.10: the same search in HACS. Restart Home Assistant.
 2. *Settings → Devices & services → Add integration → EV-Control Pro*.
 3. One question: **Install EV-Control Pro?** With HESC v3 installed you can also take over v3's settings.
 4. **EV-Control Pro** appears in the sidebar. The first start begins there.
@@ -177,7 +177,7 @@ Screenshots: test board with demo data (invented cars, prices and charging histo
 
 ## Questions and problems
 
-Open an issue on [GitHub Issues](https://github.com/satscan1/hesc-home-ev-solar-control/issues), or ask on [Discord](https://discord.gg/eASY4eu7rF). In the dashboard the button **Feedback** (new device, bug or wish) and the button **Discord** next to it take you there.
+Open an issue on [GitHub Issues](https://github.com/satscan1/ev-control-pro/issues), or ask on [Discord](https://discord.gg/eASY4eu7rF). In the dashboard the button **Feedback** (new device, bug or wish) and the button **Discord** next to it take you there.
 
 ## Support this project
 
