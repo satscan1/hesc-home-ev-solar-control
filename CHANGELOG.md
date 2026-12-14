@@ -1,5 +1,16 @@
 # Changelog
 
+## EV-Control Pro 1.0.1 – "No Stress" · 14-12-2026
+
+### English
+- Home Assistant's own check (hassfest) is green again. The "Standard" choice of a weekday in the repeating plan now has a key Home Assistant accepts. You see the same word, and your choice stays as it was.
+
+### Nederlands
+- De eigen controle van Home Assistant (hassfest) is weer groen. De keuze "Standaard" voor een weekdag in het herhaalplan heeft nu een sleutel die Home Assistant accepteert. Je ziet hetzelfde woord, en je keuze blijft zoals hij was.
+
+### Deutsch
+- Die eigene Prüfung von Home Assistant (hassfest) ist wieder grün. Die Auswahl „Standard" eines Wochentags im Wiederholungsplan hat jetzt einen Schlüssel, den Home Assistant akzeptiert. Du siehst dasselbe Wort, und deine Auswahl bleibt erhalten.
+
 ## EV-Control Pro 1.0.0 – "No Stress" · 14-12-2026
 
 *Smart EV Charging Management*
