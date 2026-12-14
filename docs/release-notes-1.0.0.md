@@ -25,7 +25,7 @@
 ### ✨ Small things that make a difference
 - Charger commands show up in the Home Assistant logbook as "EV-Control Pro", with the reason.
 - The plug-in reminder comes only when the next charging moment is within 24 hours, and not during a planned vacation.
-- All changes are in the [CHANGELOG](https://github.com/satscan1/hesc-home-ev-solar-control/blob/main/CHANGELOG.md).
+- All changes are in the [CHANGELOG](https://github.com/satscan1/ev-control-pro/blob/main/CHANGELOG.md).
 
 ### ⬆ Updating
 1. Update EV-Control Pro in HACS.
