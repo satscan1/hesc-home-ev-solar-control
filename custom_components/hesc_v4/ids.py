@@ -27,7 +27,14 @@ from .const import DOMAIN, NAME
 TRANSLATIONS_FILE = Path(__file__).parent / "translations" / "en.json"
 _NAMES: dict[str, str] = {}  # "<platform>:<translation key>" -> English entity name
 # An id HESC's own files name for an entity whose English name changed later: a fresh install gives it the id on the left.
-NAMED_AS = {"number.hesc_v4_charge_plan_opportunity_price_all_in": "number.hesc_v4_charge_plan_opportunity_price"}
+NAMED_AS = {
+    "number.hesc_v4_charge_plan_opportunity_price_all_in": "number.hesc_v4_charge_plan_opportunity_price",
+    # 1.0.2 (15-12-2026): 1.0.1 renamed these English names (HESC -> EV-Control Pro) but the dashboard still names the old ids; a fresh
+    # install gets the new ids, so the table maps the old ids onto them. An install that has the old ids is skipped (see id_map).
+    "switch.hesc_v4_ev_control_pro_enabled": "switch.hesc_v4_hesc_enabled",
+    "switch.hesc_v4_ev1_ev_control_pro_controls_this_car": "switch.hesc_v4_ev1_hesc_controls_this_car",
+    "switch.hesc_v4_ev2_ev_control_pro_controls_this_car": "switch.hesc_v4_ev2_hesc_controls_this_car",
+}
 
 
 def load_names() -> None:

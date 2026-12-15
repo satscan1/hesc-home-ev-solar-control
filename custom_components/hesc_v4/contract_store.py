@@ -14,6 +14,7 @@ The sensor "Contractbron" shows who leads.
 from __future__ import annotations
 
 from collections.abc import Callable
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -49,6 +50,7 @@ OLD_VAT = "input_number.hesc_costs_vat"
 BAD = ("unknown", "unavailable", "none", "")
 OPP = "input_number.hesc_plan_opportunity_price"  # v3 helper: never touched again (fix 23-11-2026)
 OPP_KEY = "plan_opportunity_price"  # HESC v4's own setting (number.hesc_v4_charge_plan_opportunity_price)
+FALLBACK_AFTER_S = 60.0  # 1.0.2 (15-12-2026): no old v2 helpers after this long = a clean install: start with neutral values
 PRO_DOMAIN = "batterijplan_pro"
 PRO_SOURCE = "Batterijplan Pro"
 HESC_EMS_SWITCH = "switch.hesc_v4_connect_to_ems"  # ems.py EmsSwitch (its id on a fresh install; ids.py finds the real one)
@@ -118,6 +120,7 @@ class ContractStore:
         self.opp_allin_v4 = False  # 23-11-2026: the v4 setting converted once
         self._opp_entities: list[Any] = []
         self._opp_busy = False
+        self._t0 = time.monotonic()  # when this store was made: the wait for late old helpers is counted from here
 
     def add_listener(self, fn: Callable[[], None]) -> Callable[[], None]:
         self._listeners.append(fn)
@@ -162,10 +165,20 @@ class ContractStore:
             return True
         st = self.hass.states
         mk, vat, flag = st.get(OLD_MARKUP), st.get(OLD_VAT), st.get(OLD_ALL_IN)
-        if mk is None or vat is None or mk.state in BAD or vat.state in BAD:
+        if mk is None or vat is None:
+            # 1.0.2 (15-12-2026): a clean install never has the old v2 helpers, so it waited for ever and every contract entity stayed
+            # unavailable. After a short wait (late loading helpers still go first) start with HESC's old defaults: all-in off,
+            # mark-up 0, VAT 0 = the raw price, exactly what the old helpers gave. An old helper that exists but is unavailable
+            # (below) still waits as before.
+            if time.monotonic() - self._t0 < FALLBACK_AFTER_S:
+                return False
+            self.values = cc.first_values(False, 0.0, 0.0)
+            self.source = "eerste start: standaardwaarden (geen oude instellingen gevonden)"
+        elif mk.state in BAD or vat.state in BAD:
             return False  # old settings not there yet (start-up); try again on the next round
-        self.values = cc.first_values(bool(flag and flag.state == "on"), float(mk.state), float(vat.state))
-        self.source = "eerste start: uit opslag en btw van EV-Control Pro"
+        else:
+            self.values = cc.first_values(bool(flag and flag.state == "on"), float(mk.state), float(vat.state))
+            self.source = "eerste start: uit opslag en btw van EV-Control Pro"
         await self._save()
         self.loaded = True
         self._watch_pro()
