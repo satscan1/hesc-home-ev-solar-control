@@ -1,5 +1,22 @@
 # Changelog
 
+## EV-Control Pro 5.0.0 – "No Stress" · 15-12-2026
+
+### English
+- **Why 5.0.0.** HESC went up to 4.1.0 before it became EV-Control Pro, and the Marketplace only offers an update when the number is higher. Versions 1.0.x were lower than 4.1.0, so HESC 4.x users saw no update. From now on the numbering continues at 5.0.0. Nothing else changes because of the number.
+- **The cards no longer fail with a configuration error after a restart.** After a restart the button row and the planning card were built twice, and the second build stopped with "Shadow root cannot be created on a host which already hosts a shadow tree". A card now reuses its own shadow root, in all EV-Control Pro cards. A reload is no longer needed.
+- **The check tiles show what is missing.** The tile "Home battery and EV" (and the other check tiles) stayed on "EV-Control Pro is reloading…". They now say what is missing, for example "home battery size".
+
+### Nederlands
+- **Waarom 5.0.0.** HESC kwam tot 4.1.0 voordat het EV-Control Pro werd, en de Marketplace biedt alleen een update aan als het nummer hoger is. Versies 1.0.x waren lager dan 4.1.0, dus HESC 4.x-gebruikers zagen geen update. Vanaf nu loopt de nummering door op 5.0.0. Verder verandert er door het nummer niets.
+- **De kaarten geven na een herstart geen configuratiefout meer.** Na een herstart werden de knoppenrij en de planningskaart twee keer opgebouwd, en de tweede keer stopte het met "Shadow root cannot be created on a host which already hosts a shadow tree". Een kaart gebruikt nu zijn eigen shadow root opnieuw, in alle EV-Control Pro-kaarten. Herladen is niet meer nodig.
+- **De controletegels tonen wat er ontbreekt.** De tegel "Thuisbatterij en EV" (en de andere controletegels) bleef op "EV-Control Pro laadt opnieuw…" staan. Ze zeggen nu wat er ontbreekt, bijvoorbeeld "home battery size".
+
+### Deutsch
+- **Warum 5.0.0.** HESC erreichte 4.1.0, bevor es EV-Control Pro wurde, und der Marketplace bietet nur ein Update an, wenn die Nummer höher ist. Versionen 1.0.x waren niedriger als 4.1.0, deshalb sahen HESC-4.x-Nutzer kein Update. Ab jetzt läuft die Nummerierung bei 5.0.0 weiter. Sonst ändert sich durch die Nummer nichts.
+- **Die Karten zeigen nach einem Neustart keinen Konfigurationsfehler mehr.** Nach einem Neustart wurden die Tastenreihe und die Planungskarte zweimal aufgebaut, und beim zweiten Mal brach es mit „Shadow root cannot be created on a host which already hosts a shadow tree“ ab. Eine Karte verwendet jetzt ihre eigene Shadow-Root wieder, in allen EV-Control-Pro-Karten. Neu laden ist nicht mehr nötig.
+- **Die Prüfkacheln zeigen, was fehlt.** Die Kachel „Heimbatterie und EV“ (und die anderen Prüfkacheln) blieb auf „EV-Control Pro lädt neu…“ stehen. Sie nennen jetzt, was fehlt, zum Beispiel „home battery size“.
+
 ## EV-Control Pro 1.0.2 – "No Stress" · 15-12-2026
 
 ### English
