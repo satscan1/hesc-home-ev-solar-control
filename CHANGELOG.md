@@ -1,5 +1,19 @@
 # Changelog
 
+## EV-Control Pro 1.0.2 – "No Stress" · 15-12-2026
+
+### English
+- The contract screen no longer stays grey on a clean install. Without old HESC settings the contract settings never loaded: all `hesc_contract_*` entities were unavailable, the Contract screen was grey and the EMS contract stayed blocked. They are now ready within a minute after start, with neutral values (the plain price, no mark-up). Installations that already have contract settings, or old HESC cost settings, do not change.
+- On a new installation the Overview could not find three switches (EV-Control Pro on/off and "EV-Control Pro controls this car" for both cars): they showed as off and could not be switched. They are found now. Existing installations are not touched.
+
+### Nederlands
+- Het contract-scherm blijft bij een schone installatie niet meer grijs. Zonder oude HESC-instellingen laadden de contractinstellingen nooit: alle `hesc_contract_*`-entiteiten waren unavailable, het Contract-scherm was grijs en het EMS-contract bleef geblokkeerd. Ze zijn nu binnen een minuut na het opstarten klaar, met neutrale waarden (de kale prijs, zonder opslag). Installaties die al contractinstellingen of oude HESC-kosteninstellingen hebben, veranderen niet.
+- Op een nieuwe installatie vond het Overzicht drie schakelaars niet (EV-Control Pro aan/uit en "EV-Control Pro stuurt deze auto" voor beide auto's): ze stonden op uit en waren niet te bedienen. Ze worden nu gevonden. Bestaande installaties blijven ongemoeid.
+
+### Deutsch
+- Der Vertragsbildschirm bleibt bei einer sauberen Installation nicht mehr grau. Ohne alte HESC-Einstellungen wurden die Vertragseinstellungen nie geladen: alle `hesc_contract_*`-Entitäten waren unavailable, der Vertragsbildschirm war grau und der EMS-Vertrag blieb blockiert. Sie sind jetzt innerhalb einer Minute nach dem Start bereit, mit neutralen Werten (der reine Preis, ohne Aufschlag). Installationen, die bereits Vertragseinstellungen oder alte HESC-Kosteneinstellungen haben, ändern sich nicht.
+- Auf einer neuen Installation fand die Übersicht drei Schalter nicht (EV-Control Pro ein/aus und „EV-Control Pro steuert dieses Auto“ für beide Autos): sie standen auf aus und waren nicht bedienbar. Sie werden jetzt gefunden. Bestehende Installationen bleiben unberührt.
+
 ## EV-Control Pro 1.0.1 – "No Stress" · 14-12-2026
 
 ### English
