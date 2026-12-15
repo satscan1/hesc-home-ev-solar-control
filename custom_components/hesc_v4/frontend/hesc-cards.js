@@ -161,7 +161,7 @@ const boot = () => {
     getGridOptions() { return { columns: "full", rows: "auto" }; }
     _shell(extraCss) {
       if (this._card) return;
-      this.attachShadow({ mode: "open" });
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       const title = this._config.title;
       const icon = this._config.icon;
       this.shadowRoot.innerHTML =

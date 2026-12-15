@@ -2721,7 +2721,7 @@
     return out;
   };
   class BatterijplanProApparaten extends HTMLElement {
-    constructor() { super(); this.attachShadow({ mode: 'open' }); this._f = { merk: '', model: '', soort: '1', ent: {}, opt: {}, num: {}, teken: '+laden', tekenIns: '+laden', lev: false }; this._mb = { id: 'anker1', host: '', profiel: '' }; this._kies = ''; this._open = {}; }
+    constructor() { super(); if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); this._f = { merk: '', model: '', soort: '1', ent: {}, opt: {}, num: {}, teken: '+laden', tekenIns: '+laden', lev: false }; this._mb = { id: 'anker1', host: '', profiel: '' }; this._kies = ''; this._open = {}; }
     setConfig(c) { this._c = c || {}; }
     set hass(h) {
       this._h = h; if (!this._c) return;
@@ -2882,7 +2882,7 @@
   var meldGev = function (H) { return ((((H || {})['sensor.hesc_v4t_bronnen'] || {}).attributes || {}).meldingen) || {}; };  // (21-11-2026) its own address: this block does not lean on the block Batterijprofielen
   var meldPad = function () { var p = String((window.location && window.location.pathname) || '').split('/')[1] || ''; return /^[a-z0-9][a-z0-9-]{0,59}$/.test(p) ? p : ''; };  // the address of the dashboard this card is on: where a tap on a message goes
   class BatterijplanProMeldingen extends HTMLElement {
-    constructor() { super(); this.attachShadow({ mode: 'open' }); this._fb = ''; this._fbT = 0; }
+    constructor() { super(); if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); this._fb = ''; this._fbT = 0; }
     setConfig(c) { this._c = c || {}; }
     set hass(h) {
       this._h = h; if (!this._c) return;

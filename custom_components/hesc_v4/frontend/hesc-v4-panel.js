@@ -100,6 +100,7 @@ function hv4TrCfg(o) {
   const orig = Element.prototype.attachShadow;
   if (orig.__hv4) return;
   const patched = function (init) {
+    if (this.shadowRoot && /^HESC-/.test(this.tagName)) return this.shadowRoot; // 15-12-2026: a second attachShadow on a EV-Control Pro element returns the first root, never throws
     const root = orig.call(this, init);
     if (/^HESC-V4/.test(this.tagName) && !/FIRST-START/.test(this.tagName) && hv4Lang() !== "nl") {
       new MutationObserver((ms) => ms.forEach((m) => {
@@ -1007,7 +1008,7 @@ class HescV4Buttons extends HTMLElement {
   }
 
   _build() {
-    const root = this.attachShadow({ mode: "open" });
+    const root = this.shadowRoot || this.attachShadow({ mode: "open" }); // 15-12-2026: setConfig is called again after a restart (names known): never a second attachShadow
     const c = this._config;
     root.innerHTML = `<style>${CSS}</style><ha-card><div class="rij">
       ${c.live ? `<span class="modus"><button class="pill s" id="live" type="button" role="switch" aria-checked="false"><span class="kn"><i></i></span><span class="tx"><b></b> <small id="lt"></small></span></button></span>` : ""}<hesc-ems-switch class="ems"></hesc-ems-switch>${c.live ? `<span class="streep"></span>` : ""}
@@ -1312,7 +1313,7 @@ class HescV4Planning extends HTMLElement {
     if (!this._done) {
       this._seed(hass); this._render(); this._done = true;
       { const ovw = this.shadowRoot && this.shadowRoot.querySelector("hesc-v4p-overview"); if (ovw) { if (!ovw._config) ovw.setConfig({ car: "ev1" }); ovw.hass = hass; } }
-      window.addEventListener("hesc-v4-mode", () => { this._mode(); this._status(this._hass); });
+      if (!this._modeOn) { this._modeOn = true; window.addEventListener("hesc-v4-mode", () => { this._mode(); this._status(this._hass); }); }
     }
     this._hass = hass;
     this._status(hass);
@@ -1479,7 +1480,7 @@ class HescV4Planning extends HTMLElement {
     const planTxt = `<div class="plan">
       <div data-car="ev1"><i style="background:var(--ev1)"></i><b>${ev1}</b><small class="conn" data-conn="ev1"></small><span>12:30–16:30 op zon (± 10 kWh) · 02:15–04:00 van het net (± 13 kWh) <em>→ 80% wo 07:30</em></span></div>
       <div><i style="background:var(--ev2)"></i><b>${ev2}</b><small class="conn" data-conn="ev2"></small><span id="pl-ev2">04:00–04:45 van het net (± 3 kWh) <em>→ 70% wo 07:30</em></span></div></div>`;
-    const root = this.attachShadow({ mode: "open" });
+    const root = this.shadowRoot || this.attachShadow({ mode: "open" }); // 15-12-2026: never a second attachShadow
     // config colors: {ev1, ev2} = the colour of each car in this card (without it the two house colours)
     for (const [c, v] of Object.entries(this._config.colors || {})) this.style.setProperty(`--${c}`, v);
     root.innerHTML = `<style>${PCSS}</style><div class="wrap">
@@ -2042,10 +2043,11 @@ class HescV4Fields extends HTMLElement {
         if (!src.length) return `<div class="f wide"><div class="nm">${r.name || r.attribute}${sub}</div><div class="hint">Geen geschikte sensoren gevonden. <button class="btn" data-setup="1">Instelscherm</button></div></div>`;
         return `<div class="f wide"><div class="nm">${r.name || r.attribute}${sub}</div><div class="ed" style="align-items:flex-start"><input type="hidden" data-sv="${i}" value="${t || ""}"><div class="bpl">${[...src.filter((c) => c.entity_id === t), ...(t && !src.some((c) => c.entity_id === t) && this._hass.states[t] ? [{ entity_id: t, name: this._hass.states[t].attributes.friendly_name, state: this._hass.states[t].state, unit: this._hass.states[t].attributes.unit_of_measurement }] : []), ...src.filter((c) => c.entity_id !== t && !["unavailable", "unknown"].includes(String(c.state)))].map((c) => `<label><input type="radio" name="sv${i}" data-svr="${c.entity_id}"${c.entity_id === t ? " checked" : ""}><span title="${c.name || c.entity_id}">${c.entity_id === t ? '<b style="color:var(--primary-color)">nu gekozen · </b>' : ""}${c.suggested ? '<b style="color:#66bb6a">voorstel · </b>' : ""}${c.name || c.entity_id}</span><small>${hv4Num(c.state, c.unit)} ${c.unit || ""}</small></label>`).join("")}<label><input type="radio" name="sv${i}" data-svr=""${t ? "" : " checked"}><span>— geen —</span><small></small></label></div><button class="btn" data-sok="${i}">OK</button></div></div>`; // decision 08-11-2026 09:23: the same short list with a suggestion as for the home batteries
       }
-      { const pd = (this._pendSrc || {})[i], loading = st && st.state !== "ok";
+      { const pd = (this._pendSrc || {})[i], loading = st && /^sensor\.[a-z0-9_]*setup$/.test(r.entity) && st.state !== "ok"; // 15-12-2026: only the setup sensors load; a check sensor (on/off) shows its "missing"
         if (pd && (t === pd.v || Date.now() - pd.at > 120000)) delete this._pendSrc[i];
         else if (pd) { const ps = this._hass.states[pd.v]; return `<div class="f attr"><div class="nm">${r.name || r.attribute}${sub}</div><span class="val">${pd.v ? (ps ? ps.attributes.friendly_name || pd.v : pd.v) : "geen"}<small style="color:#ffb74d">wordt opgeslagen</small></span></div>`; }
         else if (loading) return `<div class="f attr"><div class="nm">${r.name || r.attribute}${sub}</div><span class="val"><small>EV-Control Pro laadt opnieuw…</small></span></div>`; }
+      if (!/^sensor\.[a-z0-9_]*setup$/.test(r.entity)) return `<div class="f attr"><div class="nm">${r.name || r.attribute}${sub}</div><span class="val">${shown}</span></div>`; // 15-12-2026: a check sensor only shows what is missing (not editable)
       return `<div class="f attr" data-src="${i}" style="cursor:pointer" title="Tik om te wijzigen"><div class="nm">${r.name || r.attribute}${sub}</div><span class="val">${/<small>/.test(shown) ? shown.replace("</span><small>", " ›</span><small>") : shown + " ›"}</span></div>`;
     }
     if (r.show_if && ((this._hass.states[r.show_if.entity] || {}).state !== r.show_if.state)) return ""; // only when it matters
