@@ -48,6 +48,7 @@ Die Beträge im Bild sind Beispielzahlen.
 9. [Kosten, Solarprognose und Bericht](#9-kosten-solarprognose-und-bericht)
 10. [Wallbox-Steuerung, Stromvertrag und EMS](#10-wallbox-steuerung-stromvertrag-und-ems)
 11. [Was noch nicht fertig ist](#was-noch-nicht-fertig-ist)
+12. [Fehlerbehebung](docs/05-troubleshooting.de.md)
 
 ## 1. Installieren
 
@@ -176,6 +177,8 @@ Bildschirmfotos: Testboard mit Demodaten (erfundene Autos, Preise und Ladeverlau
 [Englisch](docs/images/v4/en/) und [Niederländisch](docs/images/v4/nl/).
 
 ## Fragen und Probleme
+
+Siehst du etwas Seltsames? Schau zuerst unter [Fehlerbehebung](docs/05-troubleshooting.de.md). 
 
 Erstelle ein Issue auf [GitHub Issues](https://github.com/satscan1/ev-control-pro/issues) oder frage auf [Discord](https://discord.gg/eASY4eu7rF). Im Dashboard führen dich der Button **Melden** (neues Gerät, Fehler oder Wunsch) und der Button **Discord** daneben dorthin.
 

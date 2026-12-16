@@ -48,6 +48,7 @@ The amounts in the picture are sample figures.
 9. [Costs, solar forecast and report](#9-costs-solar-forecast-and-report)
 10. [Charger control, energy contract and EMS](#10-charger-control-energy-contract-and-ems)
 11. [Not ready yet](#not-ready-yet)
+12. [Troubleshooting](docs/05-troubleshooting.md)
 
 ## 1. Install
 
@@ -176,6 +177,8 @@ Screenshots: test board with demo data (invented cars, prices and charging histo
 [Dutch](docs/images/v4/nl/) and [German](docs/images/v4/de/).
 
 ## Questions and problems
+
+Seeing something odd? First look at [Troubleshooting](docs/05-troubleshooting.md). 
 
 Open an issue on [GitHub Issues](https://github.com/satscan1/ev-control-pro/issues), or ask on [Discord](https://discord.gg/eASY4eu7rF). In the dashboard the button **Feedback** (new device, bug or wish) and the button **Discord** next to it take you there.
 

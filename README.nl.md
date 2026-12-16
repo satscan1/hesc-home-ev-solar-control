@@ -48,6 +48,7 @@ De bedragen op de plaat zijn voorbeeldcijfers.
 9. [Kosten, zonverwachting en rapport](#9-kosten-zonverwachting-en-rapport)
 10. [Laadpaalsturing, energiecontract en EMS](#10-laadpaalsturing-energiecontract-en-ems)
 11. [Wat nog niet klaar is](#wat-nog-niet-klaar-is)
+12. [Problemen oplossen](docs/05-troubleshooting.nl.md)
 
 ## 1. Installeren
 
@@ -176,6 +177,8 @@ Schermafbeeldingen: proefbord met demo-gegevens (verzonnen auto's, prijzen en la
 [Engels](docs/images/v4/en/) en [Duits](docs/images/v4/de/).
 
 ## Vragen en problemen
+
+Zie je iets vreemds? Kijk eerst bij [Problemen oplossen](docs/05-troubleshooting.nl.md). 
 
 Maak een melding aan op [GitHub Issues](https://github.com/satscan1/ev-control-pro/issues), of vraag het op [Discord](https://discord.gg/eASY4eu7rF). In het dashboard brengen de knop **Melden** (nieuw apparaat, bug of wens) en de knop **Discord** ernaast je daarheen.
 
