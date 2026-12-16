@@ -2,53 +2,17 @@
 
 ## EV-Control Pro 5.0.0 – "No Stress" · 15-12-2026
 
-### English
-- **Why 5.0.0.** HESC went up to 4.1.0 before it became EV-Control Pro, and the Marketplace only offers an update when the number is higher. Versions 1.0.x were lower than 4.1.0, so HESC 4.x users saw no update. From now on the numbering continues at 5.0.0. Nothing else changes because of the number.
-- **The cards no longer fail with a configuration error after a restart.** After a restart the button row and the planning card were built twice, and the second build stopped with "Shadow root cannot be created on a host which already hosts a shadow tree". A card now reuses its own shadow root, in all EV-Control Pro cards. A reload is no longer needed.
-- **The check tiles show what is missing.** The tile "Home battery and EV" (and the other check tiles) stayed on "EV-Control Pro is reloading…". They now say what is missing, for example "home battery size".
-
-### Nederlands
-- **Waarom 5.0.0.** HESC kwam tot 4.1.0 voordat het EV-Control Pro werd, en de Marketplace biedt alleen een update aan als het nummer hoger is. Versies 1.0.x waren lager dan 4.1.0, dus HESC 4.x-gebruikers zagen geen update. Vanaf nu loopt de nummering door op 5.0.0. Verder verandert er door het nummer niets.
-- **De kaarten geven na een herstart geen configuratiefout meer.** Na een herstart werden de knoppenrij en de planningskaart twee keer opgebouwd, en de tweede keer stopte het met "Shadow root cannot be created on a host which already hosts a shadow tree". Een kaart gebruikt nu zijn eigen shadow root opnieuw, in alle EV-Control Pro-kaarten. Herladen is niet meer nodig.
-- **De controletegels tonen wat er ontbreekt.** De tegel "Thuisbatterij en EV" (en de andere controletegels) bleef op "EV-Control Pro laadt opnieuw…" staan. Ze zeggen nu wat er ontbreekt, bijvoorbeeld "home battery size".
-
-### Deutsch
-- **Warum 5.0.0.** HESC erreichte 4.1.0, bevor es EV-Control Pro wurde, und der Marketplace bietet nur ein Update an, wenn die Nummer höher ist. Versionen 1.0.x waren niedriger als 4.1.0, deshalb sahen HESC-4.x-Nutzer kein Update. Ab jetzt läuft die Nummerierung bei 5.0.0 weiter. Sonst ändert sich durch die Nummer nichts.
-- **Die Karten zeigen nach einem Neustart keinen Konfigurationsfehler mehr.** Nach einem Neustart wurden die Tastenreihe und die Planungskarte zweimal aufgebaut, und beim zweiten Mal brach es mit „Shadow root cannot be created on a host which already hosts a shadow tree“ ab. Eine Karte verwendet jetzt ihre eigene Shadow-Root wieder, in allen EV-Control-Pro-Karten. Neu laden ist nicht mehr nötig.
-- **Die Prüfkacheln zeigen, was fehlt.** Die Kachel „Heimbatterie und EV“ (und die anderen Prüfkacheln) blieb auf „EV-Control Pro lädt neu…“ stehen. Sie nennen jetzt, was fehlt, zum Beispiel „home battery size“.
-
-## EV-Control Pro 1.0.2 – "No Stress" · 15-12-2026
-
-### English
-- The contract screen no longer stays grey on a clean install. Without old HESC settings the contract settings never loaded: all `hesc_contract_*` entities were unavailable, the Contract screen was grey and the EMS contract stayed blocked. They are now ready within a minute after start, with neutral values (the plain price, no mark-up). Installations that already have contract settings, or old HESC cost settings, do not change.
-- On a new installation the Overview could not find three switches (EV-Control Pro on/off and "EV-Control Pro controls this car" for both cars): they showed as off and could not be switched. They are found now. Existing installations are not touched.
-
-### Nederlands
-- Het contract-scherm blijft bij een schone installatie niet meer grijs. Zonder oude HESC-instellingen laadden de contractinstellingen nooit: alle `hesc_contract_*`-entiteiten waren unavailable, het Contract-scherm was grijs en het EMS-contract bleef geblokkeerd. Ze zijn nu binnen een minuut na het opstarten klaar, met neutrale waarden (de kale prijs, zonder opslag). Installaties die al contractinstellingen of oude HESC-kosteninstellingen hebben, veranderen niet.
-- Op een nieuwe installatie vond het Overzicht drie schakelaars niet (EV-Control Pro aan/uit en "EV-Control Pro stuurt deze auto" voor beide auto's): ze stonden op uit en waren niet te bedienen. Ze worden nu gevonden. Bestaande installaties blijven ongemoeid.
-
-### Deutsch
-- Der Vertragsbildschirm bleibt bei einer sauberen Installation nicht mehr grau. Ohne alte HESC-Einstellungen wurden die Vertragseinstellungen nie geladen: alle `hesc_contract_*`-Entitäten waren unavailable, der Vertragsbildschirm war grau und der EMS-Vertrag blieb blockiert. Sie sind jetzt innerhalb einer Minute nach dem Start bereit, mit neutralen Werten (der reine Preis, ohne Aufschlag). Installationen, die bereits Vertragseinstellungen oder alte HESC-Kosteneinstellungen haben, ändern sich nicht.
-- Auf einer neuen Installation fand die Übersicht drei Schalter nicht (EV-Control Pro ein/aus und „EV-Control Pro steuert dieses Auto“ für beide Autos): sie standen auf aus und waren nicht bedienbar. Sie werden jetzt gefunden. Bestehende Installationen bleiben unberührt.
-
-## EV-Control Pro 1.0.1 – "No Stress" · 14-12-2026
-
-### English
-- Home Assistant's own check (hassfest) is green again. The "Standard" choice of a weekday in the repeating plan now has a key Home Assistant accepts. You see the same word, and your choice stays as it was.
-
-### Nederlands
-- De eigen controle van Home Assistant (hassfest) is weer groen. De keuze "Standaard" voor een weekdag in het herhaalplan heeft nu een sleutel die Home Assistant accepteert. Je ziet hetzelfde woord, en je keuze blijft zoals hij was.
-
-### Deutsch
-- Die eigene Prüfung von Home Assistant (hassfest) ist wieder grün. Die Auswahl „Standard" eines Wochentags im Wiederholungsplan hat jetzt einen Schlüssel, den Home Assistant akzeptiert. Du siehst dasselbe Wort, und deine Auswahl bleibt erhalten.
-
-## EV-Control Pro 1.0.0 – "No Stress" · 14-12-2026
-
 *Smart EV Charging Management*
 
 ### English
-- **New name and new logo: EV-Control Pro.** HESC (Home EV Solar Control) is now called EV-Control Pro. It is the same app: nothing changes for your installation, your settings, entities and history stay as they are. It follows HESC 4.1.0: under the new name the version numbering starts again at 1.0.0. The name changes in Home Assistant, the dashboard, the texts and the documentation.
-- **Coming from HESC and HACS shows no update?** Open HACS → HESC / EV-Control Pro → ⋮ → Redownload → choose version v1.0.0 → Download, then restart Home Assistant. Do not remove the integration: your settings, entities and history stay.
+- **Why 5.0.0.** HESC went up to 4.1.0 before it became EV-Control Pro, and the Marketplace only offers an update when the number is higher. The in-between versions had a lower number than 4.1.0, so HESC 4.x users saw no update. From now on the numbering continues at 5.0.0. Nothing else changes because of the number.
+- **The cards no longer fail with a configuration error after a restart.** After a restart the button row and the planning card were built twice, and the second build stopped with "Shadow root cannot be created on a host which already hosts a shadow tree". A card now reuses its own shadow root, in all EV-Control Pro cards. A reload is no longer needed.
+- **The check tiles show what is missing.** The tile "Home battery and EV" (and the other check tiles) stayed on "EV-Control Pro is reloading…". They now say what is missing, for example "home battery size".
+- The contract screen no longer stays grey on a clean install. Without old HESC settings the contract settings never loaded: all `hesc_contract_*` entities were unavailable, the Contract screen was grey and the EMS contract stayed blocked. They are now ready within a minute after start, with neutral values (the plain price, no mark-up). Installations that already have contract settings, or old HESC cost settings, do not change.
+- On a new installation the Overview could not find three switches (EV-Control Pro on/off and "EV-Control Pro controls this car" for both cars): they showed as off and could not be switched. They are found now. Existing installations are not touched.
+- Home Assistant's own check (hassfest) is green again. The "Standard" choice of a weekday in the repeating plan now has a key Home Assistant accepts. You see the same word, and your choice stays as it was.
+- **New name and new logo: EV-Control Pro.** HESC (Home EV Solar Control) is now called EV-Control Pro. It is the same app: nothing changes for your installation, your settings, entities and history stay as they are. It follows HESC 4.1.0. The name changes in Home Assistant, the dashboard, the texts and the documentation.
+- **Coming from HESC and see no update?** In the Marketplace open HESC / EV-Control Pro → ⋮ → Redownload → choose the latest version → Download, then restart Home Assistant. Do not remove the integration: your settings, entities and history stay.
 - **The dashboard always opens.** When EV-Control Pro cannot start, or something goes wrong while the first start is shown, the dashboard now says so in plain words and where to look, instead of staying empty or showing a configuration error (GitHub #1, a charger of type "Other (manual)").
 - **Feedback and Discord buttons.** Feedback in the button row (for the administrator) opens a new page on GitHub for a new device, a bug or a wish; nothing is sent automatically. The Discord button next to it takes you to the SatScan Discord.
 - **Two cars: planning fixed.** The planning card on the main screen showed an example name instead of the second car, had the two car colours swapped in "Coming week" and showed a leftover test line. All three are fixed.
@@ -58,8 +22,14 @@
 - The plug-in reminder now only comes when the next charging moment is within 24 hours, and not during the vacation of the planning.
 
 ### Nederlands
-- **Nieuwe naam en nieuw logo: EV-Control Pro.** HESC (Home EV Solar Control) heet nu EV-Control Pro. Het is dezelfde app: voor je installatie verandert er niets, je instellingen, entiteiten en geschiedenis blijven zoals ze zijn. Het is de opvolger van HESC 4.1.0: onder de nieuwe naam begint de versienummering weer bij 1.0.0. De naam verandert in Home Assistant, het dashboard, de teksten en de documentatie.
-- **Kom je van HESC en toont HACS geen update?** Open HACS → HESC / EV-Control Pro → ⋮ → Opnieuw downloaden → kies versie v1.0.0 → Downloaden, en herstart daarna Home Assistant. Verwijder de integratie niet: je instellingen, entiteiten en historie blijven staan.
+- **Waarom 5.0.0.** HESC kwam tot 4.1.0 voordat het EV-Control Pro werd, en de Marketplace biedt alleen een update aan als het nummer hoger is. Tussenversies hadden een lager nummer dan 4.1.0, dus HESC 4.x-gebruikers zagen geen update. Vanaf nu loopt de nummering door op 5.0.0. Verder verandert er door het nummer niets.
+- **De kaarten geven na een herstart geen configuratiefout meer.** Na een herstart werden de knoppenrij en de planningskaart twee keer opgebouwd, en de tweede keer stopte het met "Shadow root cannot be created on a host which already hosts a shadow tree". Een kaart gebruikt nu zijn eigen shadow root opnieuw, in alle EV-Control Pro-kaarten. Herladen is niet meer nodig.
+- **De controletegels tonen wat er ontbreekt.** De tegel "Thuisbatterij en EV" (en de andere controletegels) bleef op "EV-Control Pro laadt opnieuw…" staan. Ze zeggen nu wat er ontbreekt, bijvoorbeeld "home battery size".
+- Het contract-scherm blijft bij een schone installatie niet meer grijs. Zonder oude HESC-instellingen laadden de contractinstellingen nooit: alle `hesc_contract_*`-entiteiten waren unavailable, het Contract-scherm was grijs en het EMS-contract bleef geblokkeerd. Ze zijn nu binnen een minuut na het opstarten klaar, met neutrale waarden (de kale prijs, zonder opslag). Installaties die al contractinstellingen of oude HESC-kosteninstellingen hebben, veranderen niet.
+- Op een nieuwe installatie vond het Overzicht drie schakelaars niet (EV-Control Pro aan/uit en "EV-Control Pro stuurt deze auto" voor beide auto's): ze stonden op uit en waren niet te bedienen. Ze worden nu gevonden. Bestaande installaties blijven ongemoeid.
+- De eigen controle van Home Assistant (hassfest) is weer groen. De keuze "Standaard" voor een weekdag in het herhaalplan heeft nu een sleutel die Home Assistant accepteert. Je ziet hetzelfde woord, en je keuze blijft zoals hij was.
+- **Nieuwe naam en nieuw logo: EV-Control Pro.** HESC (Home EV Solar Control) heet nu EV-Control Pro. Het is dezelfde app: voor je installatie verandert er niets, je instellingen, entiteiten en geschiedenis blijven zoals ze zijn. Het is de opvolger van HESC 4.1.0. De naam verandert in Home Assistant, het dashboard, de teksten en de documentatie.
+- **Kom je van HESC en zie je geen update?** Open in de Marketplace HESC / EV-Control Pro → ⋮ → Opnieuw downloaden → kies de nieuwste versie → Downloaden, en herstart daarna Home Assistant. Verwijder de integratie niet: je instellingen, entiteiten en historie blijven staan.
 - **Het dashboard opent altijd.** Als EV-Control Pro niet kan starten, of er gaat iets mis terwijl de eerste start getoond wordt, zegt het dashboard dat nu in gewone woorden en waar je moet kijken, in plaats van leeg te blijven of een configuratiefout te tonen (GitHub #1, een laadpaal van het type "Anders (handmatig)").
 - **Knoppen Melden en Discord.** Melden in de knoppenrij (voor de beheerder) opent een nieuwe pagina op GitHub voor een nieuw apparaat, een bug of een wens; er wordt niets automatisch meegestuurd. De Discord-knop ernaast brengt je naar de SatScan Discord.
 - **Twee auto's: planning hersteld.** De planningkaart op het hoofdscherm toonde een voorbeeldnaam in plaats van de tweede auto, had in "Komende week" de twee autokleuren omgedraaid en toonde een achtergebleven testregel. Alle drie zijn hersteld.
@@ -69,8 +39,14 @@
 - De herinnering om de auto aan te sluiten komt nu alleen als het eerstvolgende laadmoment binnen 24 uur ligt, en niet tijdens de vakantie van de planning.
 
 ### Deutsch
-- **Neuer Name und neues Logo: EV-Control Pro.** HESC (Home EV Solar Control) heißt jetzt EV-Control Pro. Es ist dieselbe App: An deiner Installation ändert sich nichts, Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0: Unter dem neuen Namen beginnt die Versionsnummer wieder bei 1.0.0. Der Name ändert sich in Home Assistant, im Dashboard, in den Texten und in der Dokumentation.
-- **Du kommst von HESC und HACS zeigt kein Update?** HACS → HESC / EV-Control Pro → ⋮ → Erneut herunterladen → Version v1.0.0 wählen → Herunterladen, danach Home Assistant neu starten. Die Integration nicht entfernen: Einstellungen, Entitäten und Verlauf bleiben erhalten.
+- **Warum 5.0.0.** HESC erreichte 4.1.0, bevor es EV-Control Pro wurde, und der Marketplace bietet nur ein Update an, wenn die Nummer höher ist. Zwischenversionen hatten eine niedrigere Nummer als 4.1.0, deshalb sahen HESC-4.x-Nutzer kein Update. Ab jetzt läuft die Nummerierung bei 5.0.0 weiter. Sonst ändert sich durch die Nummer nichts.
+- **Die Karten zeigen nach einem Neustart keinen Konfigurationsfehler mehr.** Nach einem Neustart wurden die Tastenreihe und die Planungskarte zweimal aufgebaut, und beim zweiten Mal brach es mit „Shadow root cannot be created on a host which already hosts a shadow tree“ ab. Eine Karte verwendet jetzt ihre eigene Shadow-Root wieder, in allen EV-Control-Pro-Karten. Neu laden ist nicht mehr nötig.
+- **Die Prüfkacheln zeigen, was fehlt.** Die Kachel „Heimbatterie und EV“ (und die anderen Prüfkacheln) blieb auf „EV-Control Pro lädt neu…“ stehen. Sie nennen jetzt, was fehlt, zum Beispiel „home battery size“.
+- Der Vertragsbildschirm bleibt bei einer sauberen Installation nicht mehr grau. Ohne alte HESC-Einstellungen wurden die Vertragseinstellungen nie geladen: alle `hesc_contract_*`-Entitäten waren unavailable, der Vertragsbildschirm war grau und der EMS-Vertrag blieb blockiert. Sie sind jetzt innerhalb einer Minute nach dem Start bereit, mit neutralen Werten (der reine Preis, ohne Aufschlag). Installationen, die bereits Vertragseinstellungen oder alte HESC-Kosteneinstellungen haben, ändern sich nicht.
+- Auf einer neuen Installation fand die Übersicht drei Schalter nicht (EV-Control Pro ein/aus und „EV-Control Pro steuert dieses Auto“ für beide Autos): sie standen auf aus und waren nicht bedienbar. Sie werden jetzt gefunden. Bestehende Installationen bleiben unberührt.
+- Die eigene Prüfung von Home Assistant (hassfest) ist wieder grün. Die Auswahl „Standard" eines Wochentags im Wiederholungsplan hat jetzt einen Schlüssel, den Home Assistant akzeptiert. Du siehst dasselbe Wort, und deine Auswahl bleibt erhalten.
+- **Neuer Name und neues Logo: EV-Control Pro.** HESC (Home EV Solar Control) heißt jetzt EV-Control Pro. Es ist dieselbe App: An deiner Installation ändert sich nichts, Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0. Der Name ändert sich in Home Assistant, im Dashboard, in den Texten und in der Dokumentation.
+- **Du kommst von HESC und siehst kein Update?** Im Marketplace HESC / EV-Control Pro → ⋮ → Erneut herunterladen → neueste Version wählen → Herunterladen, danach Home Assistant neu starten. Die Integration nicht entfernen: Einstellungen, Entitäten und Verlauf bleiben erhalten.
 - **Das Dashboard öffnet sich immer.** Wenn EV-Control Pro nicht starten kann oder beim Anzeigen des ersten Starts etwas schiefgeht, sagt das Dashboard das jetzt in einfachen Worten und wo du nachsehen kannst, statt leer zu bleiben oder einen Konfigurationsfehler zu zeigen (GitHub #1, eine Wallbox vom Typ „Andere (manuell)“).
 - **Buttons Melden und Discord.** Melden in der Button-Leiste (für den Administrator) öffnet eine neue Seite auf GitHub für ein neues Gerät, einen Fehler oder einen Wunsch; es wird nichts automatisch mitgesendet. Der Discord-Button daneben führt dich zum SatScan Discord.
 - **Zwei Autos: Planung korrigiert.** Die Planungskarte auf dem Hauptbildschirm zeigte einen Beispielnamen statt des zweiten Autos, hatte in "Kommende Woche" die beiden Autofarben vertauscht und zeigte eine übrig gebliebene Testzeile. Alle drei sind behoben.

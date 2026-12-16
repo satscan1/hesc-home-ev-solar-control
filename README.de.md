@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://github.com/satscan1/ev-control-pro/releases"><img src="https://img.shields.io/github/v/release/satscan1/ev-control-pro?include_prereleases" alt="Release"></a> <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS"></a> <a href="https://github.com/satscan1/ev-control-pro"><img src="https://img.shields.io/github/stars/satscan1/ev-control-pro?style=flat&logo=github" alt="Stars"></a> <a href="https://ko-fi.com/satscan"><img src="https://img.shields.io/badge/Ko--fi-satscan-FF5E5B?logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a></p>
 
-<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=hesc-home-ev-solar-control&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open EV-Control Pro in HACS"></a></p>
+<p align="center"><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=satscan1&repository=ev-control-pro&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open EV-Control Pro in HACS"></a></p>
 
 # EV-Control Pro — Smart EV Charging Management
 
@@ -11,12 +11,12 @@
 *English: [README.md](README.md) · Nederlands: [README.nl.md](README.nl.md)*
 
 EV-Control Pro lädt dein Elektroauto so viel wie möglich mit deinem eigenen Solarstrom und, wenn die Sonne
-nicht reicht, aus dem Netz zu den günstigsten Zeiten. EV-Control Pro ist der Nachfolger von HESC v3: einfacher
+nicht reicht, aus dem Netz zu den günstigsten Zeiten. EV-Control Pro ist der Nachfolger von HESC: einfacher
 einzurichten, mit einem eigenen Panel in Home Assistant und mit **zwei Autos und zwei Wallboxen**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/satscan1/ev-control-pro/main/docs/images/infographic-de.png" width="100%" alt="EV-Control Pro auf einen Blick"></p>
 
-> **Neu in 1.0.0 "No Stress": HESC heißt jetzt EV-Control Pro.** Dieselbe App unter neuem Namen. An deiner Installation ändert sich nichts: Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0: Die Versionsnummer beginnt wieder bei 1.0.0.
+> **Neu in 5.0.0 "No Stress": HESC heißt jetzt EV-Control Pro.** Dieselbe App unter neuem Namen. An deiner Installation ändert sich nichts: Einstellungen, Entitäten und Verlauf bleiben, wie sie sind. Es ist der Nachfolger von HESC 4.1.0.
 
 Das Panel folgt der Sprache deines Home-Assistant-Profils: Niederländisch, Deutsch, und Englisch für alle anderen Sprachen.
 
