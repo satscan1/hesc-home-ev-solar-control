@@ -13,7 +13,7 @@ body:
     attributes:
       label: EV-Control Pro version
       description: Shown under the logo on the EV-Control Pro dashboard.
-      placeholder: "1.0.0"
+      placeholder: "5.0.0"
     validations:
       required: true
   - type: input

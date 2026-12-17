@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: EV-Control Pro version
-      description: Shown under the logo on the EV-Control Pro dashboard, for example 1.0.0.
+      description: Shown under the logo on the EV-Control Pro dashboard, for example 5.0.0.
     validations:
       required: true
   - type: input
