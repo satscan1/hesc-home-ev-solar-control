@@ -14,7 +14,7 @@
 | 🔒 **Nothing changes for you** | Your settings, entities and history stay as they are. |
 
 ### ❓ Why 5.0.0?
-HESC went up to version 4.1.0 before it was renamed EV-Control Pro, and the Marketplace only offers an update when the new number is higher than the installed one. EV-Control Pro 1.0.0 to 1.0.2 were lower than 4.1.0, so HESC 4.x users saw no update. 5.0.0 is higher than everything before, so the update shows for everyone. The number is the only reason: there is no big change behind it.
+HESC went up to version 4.1.0 before it was renamed EV-Control Pro, and the Marketplace only offers an update when the new number is higher than the installed one. The in-between versions were lower than 4.1.0, so HESC 4.x users saw no update. 5.0.0 is higher than everything before, so the update shows for everyone. The number is the only reason: there is no big change behind it.
 
 ### ⬆ Updating
 1. Update EV-Control Pro in the Marketplace.
