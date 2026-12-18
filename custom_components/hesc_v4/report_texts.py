@@ -77,11 +77,14 @@ NL: dict[str, str] = {
     "Cooldown until": "Afkoelen tot",
     "History file": "Geschiedenisbestand",
     " records · ": " regels · ",
-    "EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
-    "switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.":
-        "EV-Control Pro werkt samen met Home PV Control (HPVC). Het enige wat het ooit schakelt is de "
-        "aan/uit-schakelaar van HPVC, en alleen als de schaduwmodus uit staat. In de schaduwmodus beoordeelt en "
-        "noteert het, maar schakelt het niets.",
+    "EV-Control Pro works alongside Batterijplan Pro and Home PV Control (HPVC). With Batterijplan Pro it shares the "
+    "charge plan: Pro steers the home battery, EV-Control Pro only the charger. With HPVC the only thing EV-Control Pro "
+    "ever switches is the on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but "
+    "switches nothing.":
+        "EV-Control Pro werkt samen met Batterijplan Pro en Home PV Control (HPVC). Met Batterijplan Pro deelt het het "
+        "laadplan: Pro stuurt de thuisbatterij, EV-Control Pro alleen de laadpaal. Bij HPVC is het enige wat EV-Control "
+        "Pro ooit schakelt de aan/uit-schakelaar, en alleen als de schaduwmodus uit staat. In de schaduwmodus beoordeelt "
+        "en noteert het, maar schakelt het niets.",
     # sessions and events
     "Release": "Vrijgave",
     " (shadow)": " (schaduw)",
@@ -262,10 +265,14 @@ DE: dict[str, str] = {
     "Cooldown until": "Abkühlen bis",
     "History file": "Verlaufsdatei",
     " records · ": " Einträge · ",
-    "EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off "
-    "switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.":
-        "EV-Control Pro arbeitet mit Home PV Control (HPVC) zusammen. Es schaltet nur den An/Aus-Schalter von "
-        "HPVC, und nur wenn der Schattenmodus aus ist. Im Schattenmodus bewertet und protokolliert es, schaltet aber nichts.",
+    "EV-Control Pro works alongside Batterijplan Pro and Home PV Control (HPVC). With Batterijplan Pro it shares the "
+    "charge plan: Pro steers the home battery, EV-Control Pro only the charger. With HPVC the only thing EV-Control Pro "
+    "ever switches is the on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but "
+    "switches nothing.":
+        "EV-Control Pro arbeitet mit Batterijplan Pro und Home PV Control (HPVC) zusammen. Mit Batterijplan Pro teilt es "
+        "den Ladeplan: Pro steuert den Heimspeicher, EV-Control Pro nur die Wallbox. Bei HPVC schaltet EV-Control Pro "
+        "ausschließlich den An/Aus-Schalter, und nur wenn der Schattenmodus aus ist. Im Schattenmodus bewertet und "
+        "protokolliert es, schaltet aber nichts.",
     "Release": "Freigabe",
     " (shadow)": " (Schatten)",
     "(shadow)": "(Schatten)",

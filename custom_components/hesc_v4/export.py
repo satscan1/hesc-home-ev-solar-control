@@ -177,7 +177,7 @@ _CSS = (
 _L: Final[dict[str, dict[str, Any]]] = {
     "nl": {"title": {"full": "EV-Control Pro — volledige back-up", "anonymous": "EV-Control Pro — anoniem om te delen",
                      "bug": "EV-Control Pro — kort voor een bugmelding"},
-           "made": "gemaakt", "download": "Rapport downloaden", "copy": "Tekst kopiëren",
+           "made": "gemaakt", "download": "Rapport downloaden", "copy": "Tekst kopiëren", "bug_note": "Dit blok is Engels, zodat je het in een melding kunt plakken.",
            "in": "Dit staat in het bestand", "out": "Dit zit er níet in",
            "share_in": {"full": ["alle instellingen, met namen, entiteiten en telefoons", "de planning en het geleerde laadvermogen per auto",
                                  "de stand en de laatste beslissingen per auto"],
@@ -204,7 +204,7 @@ _L: Final[dict[str, dict[str, Any]]] = {
            "data": "Data"},
     "de": {"title": {"full": "EV-Control Pro — vollständige Sicherung", "anonymous": "EV-Control Pro — anonym zum Teilen",
                      "bug": "EV-Control Pro — kurz für eine Fehlermeldung"},
-           "made": "erstellt", "download": "Bericht herunterladen", "copy": "Text kopieren",
+           "made": "erstellt", "download": "Bericht herunterladen", "copy": "Text kopieren", "bug_note": "Dieser Block ist Englisch, damit du ihn in eine Meldung einfügen kannst.",
            "in": "Das steht in der Datei", "out": "Das steht nicht darin",
            "share_in": {"full": ["alle Einstellungen, mit Namen, Entitäten und Telefonen", "die Planung und die gelernte Ladeleistung je Auto",
                                  "Stand und letzte Entscheidungen je Auto"],
@@ -229,6 +229,7 @@ def page(export: dict[str, Any], lang: str | None = "en") -> str:
     name = f"hesc-{v}-{str(export.get('created') or '')[:10]}.html"
     ins = "".join(f"<li>{escape(x)}</li>" for x in L["share_in"][v])
     outs = "".join(f"<li>{escape(x)}</li>" for x in L["share_out"][v])
+    note = f'<div class="sub">{escape(L["bug_note"])}</div>' if v == "bug" and L.get("bug_note") else ""  # 18-12-2026: the short text stays English
     copy = (f'<button onclick="navigator.clipboard.writeText(document.getElementById(\'t\').innerText)">'
             f'{escape(L["copy"])}</button> ') if v == "bug" else ""
     return (
@@ -240,7 +241,7 @@ def page(export: dict[str, Any], lang: str | None = "en") -> str:
         f'<div class="box"><div class="in"><b>{escape(L["in"])}</b><ul>{ins}</ul></div>'
         f'<div class="out"><b>{escape(L["out"])}</b><ul>{outs}</ul></div></div>'
         f'<p>{copy}<button onclick="dl()">{escape(L["download"])}</button></p>'
-        f'<h2>{escape(L["data"])}</h2><div class="box"><pre id="t">{escape(str(shown))}</pre></div>'
+        f'<h2>{escape(L["data"])}</h2>{note}<div class="box"><pre id="t">{escape(str(shown))}</pre></div>'
         f'<script type="application/json" id="{SCRIPT_ID}">{blob}</script>'
         "<script>function dl(){const b=new Blob([document.documentElement.outerHTML],{type:'text/html'});"
         f"const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download={json.dumps(name)};a.click();}}</script>"

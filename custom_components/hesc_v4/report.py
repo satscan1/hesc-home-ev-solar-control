@@ -25,6 +25,8 @@ from zoneinfo import ZoneInfo
 
 from .jscompat import UNDEFINED, iso, js_to_fixed
 from .report_texts import TEXTS
+from .solar import LABELS as _STATE_LABELS
+from .texts import translate as _translate_engine
 
 # Installation-specific texts of v2; v3 can pass its own to build() without touching the port.
 VERSION = "v2.0.0"
@@ -442,6 +444,15 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
     Advisor); global_advice: global hescAdvice, used when msg.advice is missing (`msg.advice ||
     global.get('hescAdvice')`); history_text: contents of the history file ('' if missing)."""
     T = _tr(lang)  # report language; English is v2's text unchanged
+
+    def ENG(v: Any) -> Any:
+        """18-12-2026: the sentences the engine writes (state, reason, advice, events) in the report language (texts.py rules); no rule: stays English."""
+        if not isinstance(v, str) or _lang_code(lang) == "en":
+            return v
+        out = _translate_engine(v, lang) or v
+        if _lang_code(lang) in ("nl", "de"):  # "1,450 W" (English thousands comma) -> "1.450 W"
+            out = re.sub(r"(?<![\d,.])(\d{1,3}(?:,\d{3})+)(?![\d])", lambda m: m.group(1).replace(",", "."), out)
+        return out
     S = S if _truthy(S) else {}
     tz_v, pa = _tz_of(S)
     tz = _str(tz_v)
@@ -609,11 +620,11 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
                       + '</td><td>' + kwh(_get(r, 'forecast_wh')) + '</td><td>' + kwh(_get(r, 'pv_wh')) + '</td><td><b>' + pct(_get(r, 'actual_vs_forecast_pct'))
                       + '</b></td><td>' + kwh(_get(r, 'ev_wh')) + '</td><td>' + ('–' if _nullish(g) else _str(g).replace('.', dec, 1))
                       + '</td><td>' + ((T('yes') if _truthy(_get(r, 'ev_started')) else T('no')) if _seq(_get(r, 'type'), 'release') else '–')
-                      + '</td><td>' + esc(_get(r, 'reason')) + soc_txt(r) + '</td></tr>')
+                      + '</td><td>' + esc(ENG(_get(r, 'reason'))) + soc_txt(r) + '</td></tr>')
     ev_rows = ''
     for r in list(reversed(events))[:30]:
         ctx = _get(r, 'ctx')
-        ev_rows += ('<tr><td>' + fmt_t(_get(r, 'ts')) + '</td><td>' + esc(_get(r, 'text')) + (' <span class="mut">' + T('(shadow)') + '</span>' if _truthy(_get(r, 'shadow')) else '')
+        ev_rows += ('<tr><td>' + fmt_t(_get(r, 'ts')) + '</td><td>' + esc(ENG(_get(r, 'text'))) + (' <span class="mut">' + T('(shadow)') + '</span>' if _truthy(_get(r, 'shadow')) else '')
                     + '</td><td>' + esc(_and(ctx, 'fc_now')) + ' W</td><td>' + esc(_and(ctx, 'irr')) + '</td><td>' + esc(_and(ctx, 'pv')) + ' W</td></tr>')
 
     # ---- settings & live ----
@@ -704,11 +715,11 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
             chip = _CHIP.get(_str(_get(it, 'status')), '')
             for word in ('advice', 'fits', 'collecting data', 'good to know'):
                 chip = chip.replace('>' + word + '<', '>' + T(word) + '<')
-            parts.append('<div class="adv-item"><div class="adv-t"><b>' + esc(_get(it, 'title')) + '</b> ' + chip + '</div><div class="mut">' + T('Measured: ')
-                         + esc(_get(it, 'measured')) + '</div><div>' + esc(_get(it, 'advice')) + '</div></div>')
+            parts.append('<div class="adv-item"><div class="adv-t"><b>' + esc(ENG(_get(it, 'title'))) + '</b> ' + chip + '</div><div class="mut">' + T('Measured: ')
+                         + esc(ENG(_get(it, 'measured'))) + '</div><div>' + esc(ENG(_get(it, 'advice'))) + '</div></div>')
         adv_html = ('<h2>' + T('Advice') + '</h2><div class="sub">' + T('Based on the last ') + _str(_get(ADV, 'window_days'))
                     + T(' days. Recalculated daily, so it can change with the seasons. EV-Control Pro never changes a setting itself; you decide.') + '</div>'
-                    + ('<div class="box warn">' + esc(changed) + '</div>' if _truthy(changed) else '') + '<div class="box">' + ''.join(parts) + '</div>')
+                    + ('<div class="box warn">' + esc(ENG(changed)) + '</div>' if _truthy(changed) else '') + '<div class="box">' + ''.join(parts) + '</div>')
 
     # ---- source reliability (15-min daylight intervals, not curtailed by HPVC) ----
     acc_rows = [x for x in rows if _seq(_get(x, 'type'), 'accuracy') and _cmp(_or(_get(x, 'hpvc_limited_share'), 0), '<', 0.1) and _cmp(_get(x, 'fc_w'), '>', 50)]
@@ -800,10 +811,10 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
         (T('EV-Control Pro status'), T('Disabled') if _seq(st('input_boolean.hesc_enabled'), 'off') else T('Enabled')),
         (T('Configuration'), '<span style="color:var(--wr)">' + T('Attention: ') + esc(', '.join(issues)) + '</span>' if issues else T('Valid')),
         (T('Mode'), T('Shadow — evaluates only') if shadow else T('Live — asks HPVC for releases')),
-        (T('Current state'), esc(_or(st('input_text.hesc_state'), '–'))),
-        (T('Reason'), esc(_or(st('input_text.hesc_reason'), '–'))),
+        (T('Current state'), esc(ENG(_or(st('input_text.hesc_state'), '–')))),
+        (T('Reason'), esc(ENG(_or(st('input_text.hesc_reason'), '–')))),
         (T('Status since'), since_txt),
-        (T('Last action'), T('None yet') if (not _truthy(last_action) or _seq(last_action, 'unknown') or _seq(last_action, 'unavailable')) else esc(last_action)),
+        (T('Last action'), T('None yet') if (not _truthy(last_action) or _seq(last_action, 'unknown') or _seq(last_action, 'unavailable')) else esc(ENG(last_action))),
         ('HPVC', (T('On') if _seq(hpvc_on, 'on') else T('Off') if _seq(hpvc_on, 'off') else esc(T(hpvc_on) if _seq(hpvc_on, 'missing') else hpvc_on)) + ' · ' + (T('limiting PV') if _seq(hpvc_lim, 'on') else T('not limiting'))),
         (T('Today so far'), today_text(_and(RT, 'day') if RT is not None else None)),
         (T('Runtime evaluation'), esc(_nl_full(now, tz))),
@@ -850,11 +861,11 @@ def build(S: dict[str, Any] | None, runtime: dict[str, Any] | None, advice: dict
            + '<section id="events"><details class="compact"><summary>' + T('Decisions and events') + ' · ' + _str(n_ev) + T(' entries (newest first)') + '</summary><div class="box"><table><tr><th>' + T('Time') + '</th><th>' + T('Event') + '</th><th>' + T('Forecast') + '</th><th>' + T('Irradiance') + '</th><th>PV</th></tr>' + (ev_rows or '<tr><td colspan="5" class="mut">' + T('No events yet.') + '</td></tr>') + '</table></div></details></section>'
            + '<section id="settings"><h2>' + T('Settings') + '</h2><div class="box"><table>' + _HESC_NAME.sub(lambda m: '<td>' + m.group(1).upper(), set_rows) + '</table></div><h2 style="margin-top:18px">' + T('Input check') + '</h2><div class="box"><table>' + live_rows + '</table></div></section>'
            + '<section id="runtime"><h2>' + T('Runtime') + '</h2>' + kv([
-               (T('Engine state'), esc(_or(rt_state, '–')) + T(' since ') + since_txt),
+               (T('Engine state'), esc(ENG(_STATE_LABELS.get(rt_state, rt_state) if isinstance(rt_state, str) else _or(rt_state, '–'))) + T(' since ') + since_txt),
                (T('Cooldown until'), cooldown),
                (T('History file'), '<code>' + history_path + '</code> · ' + _str(len(rows)) + T(' records · ') + _num_str(_round(_utf16_len(raw) / 1024)) + ' KiB'),
            ]) + '</section>'
-           + '<div class="sub" style="margin:20px 0">' + T('EV-Control Pro works alongside Home PV Control (HPVC). The only thing it ever switches is the HPVC on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.') + '</div></div>'
+           + '<div class="sub" style="margin:20px 0">' + T('EV-Control Pro works alongside Batterijplan Pro and Home PV Control (HPVC). With Batterijplan Pro it shares the charge plan: Pro steers the home battery, EV-Control Pro only the charger. With HPVC the only thing EV-Control Pro ever switches is the on/off switch, and only when shadow mode is off. In shadow mode it evaluates and logs, but switches nothing.') + '</div></div>'
            + '<script>document.getElementById("download").addEventListener("click",function(){var b=new Blob(["<!doctype html>"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="' + download + '";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)});'
            + 'fetch("/api/webhook/' + webhook_id + '",{method:"POST",keepalive:true}).catch(function(){});</script></body></html>')
 

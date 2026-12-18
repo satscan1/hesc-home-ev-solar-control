@@ -197,6 +197,9 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
     owns_ha = on("input_boolean.hesc_plan_owns_charging")
     if not _truthy(X):
         X = {"charging": owns_ha, "since": now, "last": {}}
+    # 17-12-2026: the moment of plugging in (was not connected, is connected now); not at the first round after a start
+    plugged_now = ev_conn and X.get("plug") is False
+    X["plug"] = bool(ev_conn)
     eff_goal = goal if (plan_active and goal is not None) else C["fullSoc"]
     if soc is None:
         below_goal = plan_active and need_kwh > 0
@@ -491,6 +494,14 @@ def run(S: dict[str, Any], flow: dict[str, Any], now: int) -> Result:  # noqa: C
         X["park"] = hold_park()
         hist({"event": "plan_hold", "reason": "charging outside the plan, paused until the next planned quarter",
               "soc": soc, "goal": goal})
+    if (plugged_now and not want and not plan_active and not sun_go and not in_solar and can_park and not by_hand
+            and not _truthy(X.get("charging")) and not _truthy(X.get("park")) and not C["shadow"]
+            and not on("input_boolean.hesc_charger_mode_by_hesc")):
+        # 17-12-2026: plugged in while no plan runs, no solar release and no "charge now": pause at once, before the Wallbox
+        # starts by itself at 8-11 kW (BUG-2026-11-24). With the charger order (charger_order.py) that does it.
+        msgs2.append(_act(sw_dom + ".turn_off", C["startStop"]))
+        X["park"] = hold_park()
+        hist({"event": "plug_pause", "reason": "plugged in, no plan, no sun release: paused at once", "soc": soc, "goal": goal})
     if want and not _truthy(X.get("charging")):
         start_grid()
         X["charging"], X["since"], X["startAt"], X["startTries"] = True, now, now, 0

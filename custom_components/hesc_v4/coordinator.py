@@ -1049,6 +1049,10 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         plugged = bool(inp is not None and inp.ev_connected)
         grid = ((flow.get("hescPlan") or {}).get("charging")) is True
         release = bool((self.kick_flow.get("hescKick") or {}).get("release"))
+        if flow.get("hescPlugAt"):  # 17-12-2026: remember the plug-in moment (hescPlugAt is dropped when the charger starts by itself)
+            flow["hescPlugSeen"] = flow["hescPlugAt"]
+        elif not plugged:
+            flow.pop("hescPlugSeen", None)
         st = flow.setdefault("hescOrder", {})
         mode_st = self.hass.states.get(order["mode"])
         r = self._guard_readings()
@@ -1059,7 +1063,7 @@ class HescCoordinator(DataUpdateCoordinator[Inputs]):
         day = release and not grid
         s = charger_order.step(st, want=want, now=dt_util.utcnow().timestamp(), mode=mode_st.state if mode_st else None,
                                on_val=order["on"], off_val=order["off"], plugged=plugged, at_rest=at_rest, running=running,
-                               sw_cmd_at=flow.get("hescSwCmd"), day=day)
+                               sw_cmd_at=flow.get("hescSwCmd"), day=day, plug_at=flow.get("hescPlugSeen"))
         if s.event:
             extra = {"reason": "grid charging" if grid else ("solar release" if release else "not charging by EV-Control Pro"),
                      "mode": mode_st.state if mode_st else None}

@@ -10,10 +10,11 @@ is on, HESC publishes three shared values, each with a health sensor:
   ems.ev.plan             the car's charge plan per quarter, next 24 hours (coordinator C-01, 23-11-2026)
   ems.ev.laadprijs_dag    average all-in price per kWh charged today, ct/kWh (coordinator C-02/C-07, 23-11-2026)
   ems.prijs.verwachting   all-in price per quarter, known plus HESC's forecast (coordinator C-03, 23-11-2026)
+  ems.ev.laadplan         the charge plan per quarter with the source of each part: net | thuisbatterij (experiment, 17-12-2026)
 
 HESC only publishes here. It works directly with the other SatScan apps and needs no coordinating app.
 With the switch off there are no extra sensors and HESC works exactly as before.
-This module only reads HESC's own entities; it never changes charging.
+This module only reads HESC's own entities (and, for ems.ev.laadplan, the shared value of Batterijplan Pro: auto_batterij.py); it never changes charging.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
+from . import auto_batterij as ab
 from . import contract_config as cc
 from . import ids as hesc_ids
 from .const import DOMAIN
@@ -53,18 +55,21 @@ NOTIFY_ID = "hesc_ems_connect"
 TEXT = {
     "nl": {
         "switch": "Aansluiten op EMS",
+        "exp": "Auto 's nachts uit de thuisbatterij laden (experiment)",
         "ask_title": "EV-Control Pro: aansluiten op het EMS?",
         "ask": "EV-Control Pro ziet een andere SatScan-app in Home Assistant. Zal EV-Control Pro aansluiten op het EMS "
                "en zijn gegevens delen? Zet dan in EV-Control Pro de schakelaar \"Aansluiten op EMS\" aan.",
     },
     "de": {
         "switch": "Mit EMS verbinden",
+        "exp": "Auto nachts aus dem Heimspeicher laden (Experiment)",
         "ask_title": "EV-Control Pro: mit dem EMS verbinden?",
         "ask": "EV-Control Pro sieht eine andere SatScan-App in Home Assistant. Soll EV-Control Pro sich mit dem EMS "
                "verbinden und seine Daten teilen? Dann schalte in EV-Control Pro \"Mit EMS verbinden\" ein.",
     },
     "en": {
         "switch": "Connect to EMS",
+        "exp": "Charge the car at night from the home battery (experiment)",
         "ask_title": "EV-Control Pro: connect to the EMS?",
         "ask": "EV-Control Pro sees another SatScan app in Home Assistant. Should EV-Control Pro connect to the EMS "
                "and share its data? Then turn on the switch \"Connect to EMS\" in EV-Control Pro.",
@@ -118,6 +123,20 @@ SHARED: dict[str, dict[str, Any]] = {
                  "EV-Control Pro plant alleen netladen per kwartier; laden op zon is geen kwartierplan, daarvan staat "
                  "alleen het totaal in zon_kwh. Prijzen all-in in ct/kWh.",
         "extra": ["kwartieren", "totaal_kwh", "aantal_kwartieren", "zon_kwh", "deadline", "tot", "buiten_horizon", "auto", "prijsbasis"],
+    },
+    # experiment "Auto 's nachts uit de thuisbatterij", next to "plan" (which stays as it is).
+    "laadplan": {
+        "ems": "ems.ev.laadplan",
+        "unit": "kWh",
+        "cad": 900,
+        "cad_txt": "elke 30 seconden gecontroleerd, weggeschreven bij een wijziging en minstens elk kwartier",
+        "name": "EV-Control Pro EMS laadplan met bron",
+        "about": "Het laadplan van de auto (de kwartieren van ems.ev.plan) met per deel de bron: net of thuisbatterij. De waarde is het totaal "
+                 "aantal kWh van het plan. Thuisbatterij komt alleen voor als de schakelaar 'Auto 's nachts uit de thuisbatterij laden' aan staat "
+                 "en Batterijplan Pro een bruikbare vrijgave deelt (ems.batterij.vrij_voor_auto: actueel, gezond, hoogstens 30 minuten oud); "
+                 "anders is elk deel net, zoals in ems.ev.plan. De bron is een label: Batterijplan Pro stuurt de batterij. "
+                 "Zon staat er nog niet in.",
+        "extra": ["kwartieren", "totaal_kwh", "kwh_thuisbatterij", "kwh_net", "experiment", "vrijgave_gebruikt", "reden_niet", "vrijgave", "auto"],
     },
     # C-02 coordinator 23-11-2026; C-07: every shared price in ct/kWh, amounts in euro.
     "laadprijs_dag": {
@@ -289,6 +308,33 @@ def _calc_plan(hass: HomeAssistant, car: str = "ev1") -> dict[str, Any]:
              "buiten_horizon": sum(1 for x in planned if x >= end or x < q0), "auto": car.upper(),
              "prijsbasis": PRICE_BASIS}
     return {"ok": True, "state": round(total, 2), "sources": sources, "used": used, "extra": extra}
+
+
+def _calc_laadplan(hass: HomeAssistant, car: str = "ev1") -> dict[str, Any]:
+    """ems.ev.laadplan: the quarters of the charge plan (as ems.ev.plan), each part with its source. The plan itself is not changed."""
+    base = _calc_plan(hass, car)
+    if not base.get("ok"):
+        return base
+    rows = [{"t": t, "kwh": r["kwh"]} for r in base["extra"]["kwartieren"] if r.get("laadt") for t in [_ts(r.get("tijd"))] if t is not None]
+    aan = ab.experiment_aan(hass)
+    vrij = ab.lees(hass)  # read only (this runs only with the EMS connection on); with the experiment off it is only shown ('kijken')
+    plan = ab.laadplan(rows, vrij, aan)
+    kwh_bat = sum(p["kw"] for p in plan if p["bron"] == "thuisbatterij") / 4
+    kwh_net = sum(p["kw"] for p in plan if p["bron"] == "net") / 4
+    sources, used = list(base["sources"]), list(base["used"])
+    if vrij.get("aanwezig"):
+        sources.append({"id": vrij["sensor"], "soort": "canoniek", "verplicht": False})
+        ps = hass.states.get(vrij["sensor"])
+        if ps is not None:
+            used.append(ps)
+    vg = None
+    if vrij.get("aanwezig"):
+        vg = {k: vrij.get(k) for k in ("kwh", "stand", "vermogen_w", "van", "tot", "reden", "prijs_grens", "bijgewerkt", "kwaliteit", "gezondheid", "leeftijd_s")}
+        vg["per_kwartier"] = [{k: q[k] for k in ("from", "till", "kwh", "w")} for q in vrij["per_kwartier"]]
+    extra = {"kwartieren": plan, "totaal_kwh": round(kwh_bat + kwh_net, 2), "kwh_thuisbatterij": round(kwh_bat, 2), "kwh_net": round(kwh_net, 2),
+             "experiment": "aan" if aan else "uit", "vrijgave_gebruikt": bool(vrij.get("bruikbaar") and aan),
+             "reden_niet": (vrij.get("reden_niet") or ("" if aan else "experiment_uit")), "vrijgave": vg, "auto": car.upper()}
+    return {"ok": True, "state": round(kwh_bat + kwh_net, 2), "sources": sources, "used": used, "extra": extra}
 
 
 def _day_price(row: list[Any], to_ct) -> dict[str, Any] | None:
@@ -533,7 +579,7 @@ def _all_in(hass: HomeAssistant):
 
 
 CALC = {"laadt": _calc_laadt, "laadbehoefte": _calc_laadbehoefte, "waarde_laden_nu": _calc_waarde,
-        "plan": _calc_plan, "laadprijs_dag": _calc_laadprijs_dag, "prijs_verwachting": _calc_verwachting}
+        "plan": _calc_plan, "laadplan": _calc_laadplan, "laadprijs_dag": _calc_laadprijs_dag, "prijs_verwachting": _calc_verwachting}
 
 
 # ---------------------------------------------------------------- manager
@@ -725,11 +771,40 @@ class EmsSwitch(SwitchEntity, RestoreEntity):
         self.async_write_ha_state()
 
 
+class ExperimentAutoSwitch(SwitchEntity, RestoreEntity):
+    """Experiment "Auto 's nachts uit de thuisbatterij laden": OFF by default. Off = HESC only looks (the window shows
+    what Batterijplan Pro releases) and ems.ev.laadplan says net everywhere; on = the parts of the plan that fit in Pro's release get the source thuisbatterij.
+    It changes no charging: only the label in ems.ev.laadplan. It needs the EMS connection (the value of Pro is read there)."""
+
+    _attr_should_poll = False
+    _attr_icon = "mdi:flask-outline"
+
+    def __init__(self, hass: HomeAssistant, entry) -> None:
+        self._attr_unique_id = f"{entry.entry_id}_experiment_auto_thuisbatterij"
+        self._attr_name = "EV-Control Pro " + TEXT[_lang(hass)]["exp"]
+        self._attr_device_info = device_info(entry.entry_id)
+        self.entity_id = ab.EXPERIMENT_SWITCH
+        self._attr_is_on = False
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        self._attr_is_on = bool(last and last.state == "on")
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._attr_is_on = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._attr_is_on = False
+        self.async_write_ha_state()
+
+
 class _EmsBase(RestoreEntity, SensorEntity):
     _attr_should_poll = False
     _attr_has_entity_name = False
     # 23-11-2026: the per-quarter / per-day lists are read live; kept out of the recorder (16 KB limit)
-    _unrecorded_attributes = frozenset({"kwartieren", "dagen"})
+    _unrecorded_attributes = frozenset({"kwartieren", "dagen", "vrijgave"})
 
     def __init__(self, m: EmsManager, key: str, health: bool) -> None:
         self._m = m

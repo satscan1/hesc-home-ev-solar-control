@@ -333,3 +333,5 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F
     from . import contract_entities as _ce
     _ce.add_platform(hass, entry, async_add_entities, "sensor")
     _ems.register_sensor_platform(hass, entry, async_add_entities)
+    from .zonreeks import ZonReeksSensor  # the series of the solar chart
+    async_add_entities([ZonReeksSensor(hass, entry)])

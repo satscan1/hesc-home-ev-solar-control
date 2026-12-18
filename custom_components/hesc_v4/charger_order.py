@@ -32,6 +32,7 @@ REST_ASK_S: Final = 120  # HESC does not charge but the charger does (e.g. a lat
 # would be judged on an old status) and never the opposite one. After that the status is fresh: judge it, and try again
 # when it did not work.
 SETTLE_S: Final = 120
+PLUG_PAUSE_S: Final = 300  # 17-12-2026: pause once at plug-in when HESC does not charge, within this long after plugging in
 SLACK_S: Final = 2  # a round is ~30 s and can come a few ms early
 # (replaces 12:20): SOLAR charging (HESC releases solar charging): solar mode on, then
 # resume. GRID charging (plan, "charge now"), day and night: solar mode OFF, then resume (in its eco mode a
@@ -63,12 +64,14 @@ def pick_values(options: Any, eco_values: list[str]) -> tuple[str | None, str | 
 
 
 def step(st: dict[str, Any], *, want: str, now: float, mode: Any, on_val: str, off_val: str,
-         plugged: bool, at_rest: bool, running: bool, sw_cmd_at: float | None = None, day: bool = True) -> Step:
+         plugged: bool, at_rest: bool, running: bool, sw_cmd_at: float | None = None, day: bool = True, plug_at: float | None = None) -> Step:
     """One round. `st` is changed in place. `mode` is the mode entity's state now; `at_rest` / `running` come from
     charger_guard (status and real power). `sw_cmd_at`: when HESC last sent a command to the start/stop switch
     (seconds, None = not known): within SETTLE_S of it no switch command at all. `day`: a RUN that starts now is
     solar charging (HESC's solar release) and uses the solar mode; False: grid charging, the mode stays off
-    (decision 25-11-2026 13:10)."""
+    (decision 25-11-2026 13:10). `plug_at`: when the car was plugged in (seconds, None = not known): a REST order
+    pauses the charger once at once, within PLUG_PAUSE_S of it, also when it does not draw power yet (17-12-2026:
+    the Wallbox sometimes starts by itself at 8-11 kW when plugged in; waiting for that power is too late)."""
     out = Step()
     settled = sw_cmd_at is None or now - float(sw_cmd_at) >= SETTLE_S - SLACK_S
     if st.get("want") != want:
@@ -106,6 +109,12 @@ def step(st: dict[str, Any], *, want: str, now: float, mode: Any, on_val: str, o
             out.commands.append(("switch", "on"))
             st["swAt"] = now
             out.event = out.event or "order_switch_on"
+    elif want == REST and plug_at is not None and 0 <= now - float(plug_at) < PLUG_PAUSE_S and st.get("plugAt") != plug_at:
+        # 17-12-2026: plugged in and HESC does not charge (no plan quarter, no solar release, no "charge now"): pause at once,
+        # once per plug-in, before the Wallbox starts by itself; after this the rule below keeps it paused
+        out.commands.append(("switch", "off"))
+        st["swAt"], st["plugAt"] = now, plug_at
+        out.event = out.event or "order_plug_pause"
     elif want == REST and not at_rest:
         # also when the charger starts later by itself (a resume the cloud carried out late): pause again, every round
         if st.get("swAt") is None or now - st["swAt"] >= REST_ASK_S - SLACK_S:

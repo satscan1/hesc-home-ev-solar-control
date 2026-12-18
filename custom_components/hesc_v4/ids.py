@@ -59,6 +59,10 @@ def default_id(entry_id: str, domain: str, unique_id: str) -> str | None:
     # these set their id themselves (ems.py, contract_entities.py)
     if key == "ems_connect":
         return "switch.hesc_v4_connect_to_ems"
+    if key == "solar_series":  # zonreeks.py sets its id itself
+        return "sensor.hesc_v4_solar_series"
+    if key == "experiment_auto_thuisbatterij":  # ems.py ExperimentAutoSwitch sets its id itself
+        return "switch.hesc_v4_experiment_auto_thuisbatterij"
     if key.startswith("ems_"):
         return f"{domain}.hesc_{key}"
     if key.startswith("contract_"):

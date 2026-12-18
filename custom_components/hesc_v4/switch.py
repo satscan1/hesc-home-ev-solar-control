@@ -250,7 +250,7 @@ _hesc_setup_switches = async_setup_entry
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:  # noqa: F811
     await _hesc_setup_switches(hass, entry, async_add_entities)
-    async_add_entities([_ems.EmsSwitch(hass, entry)])
+    async_add_entities([_ems.EmsSwitch(hass, entry), _ems.ExperimentAutoSwitch(hass, entry)])
 
 
 # HESC's contract settings (shared codebase with Batterijplan Pro)
