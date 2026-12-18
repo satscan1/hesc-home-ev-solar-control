@@ -9,6 +9,7 @@
 //   custom:hesc-costs              Charging costs: totals or tiles per period
 //   custom:hesc-option-button      One option of a select as a button (the Costs period)
 //   custom:hesc-style              Any card with a little extra CSS (what card-mod did for this dashboard)
+//   custom:hesc-auto-batterij      Experiment window: the car at night from the home battery (what Batterijplan Pro releases next to the charge plan)
 //
 // Entity ids: every card takes `entities:` (EV-Control Pro's own ids); missing ones fall back to EV-Control Pro's default
 // ids. EV-Control Pro's built-in dashboard fills in the ids your installation really uses.
@@ -37,6 +38,10 @@ const boot = () => {
     costs_vat: "number.hesc_v4_costs_vat",
     feed_in: "number.hesc_v4_feed_in_compensation",
     costs_period: "select.hesc_v4_charging_costs_period",
+    solar_series: "sensor.hesc_v4_solar_series",
+    ems_laadplan: "sensor.hesc_ems_laadplan",
+    auto_exp: "switch.hesc_v4_experiment_auto_thuisbatterij",
+    shadow: "switch.hesc_v4_shadow_mode",
   };
 
   // Texts in the user's language (Home Assistant profile). English is the key; a missing text stays English.
@@ -110,6 +115,93 @@ const boot = () => {
     "This dashboard comes from the EV-Control Pro integration. Install EV-Control Pro (HACS → EV-Control Pro), add it under *Settings → Devices & services*, restart Home Assistant and open this page again.":
       "Dieses Dashboard kommt aus der Integration EV-Control Pro. Installiere EV-Control Pro (HACS → EV-Control Pro), füge es unter *Einstellungen → Geräte & Dienste* hinzu, starte Home Assistant neu und öffne diese Seite erneut.",
   };
+  // 17-12-2026: texts of the experiment window "Auto uit thuisbatterij" (card hesc-auto-batterij)
+  Object.assign(TEXTS.nl, {
+    "Tonight the car charges {kwh} kWh from the home battery ({van}-{tot}, up to {kw} kW), the rest from the grid.": "Vannacht laadt de auto {kwh} kWh uit de thuisbatterij ({van}-{tot}, tot {kw} kW), de rest van het net.",
+    "That pays off because grid power is then more expensive than {prijs} ct.": "Dat loont omdat stroom van het net dan duurder is dan {prijs} ct.",
+    "All quarters": "Alle kwartieren", "Status: on - Batterijplan Pro controls the home battery(ies).": "Status: aan - Batterijplan Pro stuurt de thuisbatterij(en) aan.",
+    "Tonight not from the home battery: {reden}. The car charges from the grid.": "Vannacht niet uit de thuisbatterij: {reden}. De auto laadt van het net.",
+    "Status: shadow mode - Batterijplan Pro calculates along, but does not steer the home battery yet.": "Status: schaduwmodus - Batterijplan Pro rekent mee, maar stuurt de thuisbatterij nog niet aan.",
+    "Status: shadow mode - EV-Control Pro does not steer the charger yet, this is only a calculation.": "Status: schaduwmodus - EV-Control Pro stuurt de lader nog niet aan, dit is alleen een berekening.",
+    "Status: the experiment is off - the car charges as always.": "Status: het experiment staat uit - de auto laadt zoals altijd.",
+    "the experiment is off": "het experiment staat uit",
+    "Batterijplan Pro is not found": "Batterijplan Pro is niet gevonden",
+    "Batterijplan Pro shares no value yet": "Batterijplan Pro deelt nog geen waarde",
+    "the value of Batterijplan Pro is not current": "de waarde van Batterijplan Pro is niet actueel",
+    "the value of Batterijplan Pro is not healthy": "de waarde van Batterijplan Pro is niet gezond",
+    "the value of Batterijplan Pro is older than 30 minutes": "de waarde van Batterijplan Pro is ouder dan 30 minuten",
+    "too little is left, the house goes first": "er blijft te weinig over, het huis gaat voor",
+    "it is not worthwhile, keeping it is better": "het is niet voordelig, bewaren is beter",
+    "there is no solar forecast yet": "er is nog geen zonverwachting",
+    "tomorrow's sun is too low to fill it again": "de zon van morgen is te laag om hem weer te vullen",
+    "selling later earns more than the car saves": "later verkopen levert meer op dan de auto bespaart",
+    "Batterijplan Pro is waiting for the prices of the night": "Batterijplan Pro wacht op de prijzen van de nacht",
+    "the electricity price is not filled in completely": "de stroomprijs is niet volledig ingevuld",
+    "it does not fit in the charge plan": "het past niet in het laadplan",
+    "the reason is not known": "de reden is niet bekend",
+    "Car from home battery": "Auto uit thuisbatterij", "experiment": "experiment",
+    "No data yet. Batterijplan Pro must be installed and “Connect to EMS” must be on in the settings of EV-Control Pro.":
+      "Nog geen gegevens. Batterijplan Pro moet geïnstalleerd zijn en “Aansluiten op EMS” moet aan staan in de instellingen van EV-Control Pro.",
+    "Free for the car": "Vrij voor de auto", "Time": "Tijd", "Highest power": "Hoogste vermogen", "Worthwhile above": "Voordelig boven",
+    "Quality": "Kwaliteit", "Health": "Gezondheid", "Age": "Leeftijd", "min": "min",
+    "current": "actueel", "not current": "niet actueel", "healthy": "gezond", "blocked": "geblokkeerd", "failed": "mislukt",
+    "Reason": "Reden", "Per quarter (Batterijplan Pro)": "Per kwartier (Batterijplan Pro)", "Charge plan of EV-Control Pro": "Laadplan van EV-Control Pro",
+    "Source": "Bron", "grid": "net", "home battery": "thuisbatterij", "From the home battery": "Uit de thuisbatterij", "From the grid": "Uit het net",
+    "In use": "In gebruik", "Not used": "Niet gebruikt", "No charging quarters in the plan.": "Geen laadkwartieren in het plan.",
+    "Something is free.": "Er is iets vrij.", "Too little left: the house goes first.": "Te weinig over: het huis gaat voor.",
+    "Not worthwhile: keeping it is better.": "Niet voordelig: bewaren is beter.", "No solar forecast: Pro releases nothing.": "Geen zonverwachting: Pro geeft niets vrij.",
+    "Selling later earns at least 2 cents per kWh more than the car saves.": "Later verkopen levert minstens 2 cent per kWh meer op dan de auto bespaart.",
+    "Pro is waiting for the prices of the night.": "Pro wacht op de prijzen van de nacht.",
+    "The electricity price is not filled in completely (tax, mark-up or VAT): Pro releases nothing.": "De stroomprijs is niet volledig ingevuld (belasting, opslag of btw): Pro geeft niets vrij.",
+    "The experiment is off: the plan is all grid, as before.": "Het experiment staat uit: het plan is overal net, zoals voorheen.",
+    "Batterijplan Pro is not found.": "Batterijplan Pro is niet gevonden.", "Batterijplan Pro shares no value yet.": "Batterijplan Pro deelt nog geen waarde.",
+    "The value of Batterijplan Pro is not current.": "De waarde van Batterijplan Pro is niet actueel.",
+    "The health of the value of Batterijplan Pro is not ok.": "De gezondheid van de waarde van Batterijplan Pro is niet in orde.",
+    "The value of Batterijplan Pro is older than 30 minutes.": "De waarde van Batterijplan Pro is ouder dan 30 minuten.",
+  });
+  Object.assign(TEXTS.de, {
+    "Tonight the car charges {kwh} kWh from the home battery ({van}-{tot}, up to {kw} kW), the rest from the grid.": "Heute Nacht lädt das Auto {kwh} kWh aus dem Heimspeicher ({van}-{tot}, bis {kw} kW), den Rest aus dem Netz.",
+    "That pays off because grid power is then more expensive than {prijs} ct.": "Das lohnt sich, weil Netzstrom dann teurer ist als {prijs} ct.",
+    "All quarters": "Alle Viertelstunden", "Status: on - Batterijplan Pro controls the home battery(ies).": "Status: an - Batterijplan Pro steuert den Heimspeicher bzw. die Heimspeicher an.",
+    "Tonight not from the home battery: {reden}. The car charges from the grid.": "Heute Nacht nicht aus dem Heimspeicher: {reden}. Das Auto lädt aus dem Netz.",
+    "Status: shadow mode - Batterijplan Pro calculates along, but does not steer the home battery yet.": "Status: Schattenmodus - Batterijplan Pro rechnet mit, steuert den Heimspeicher aber noch nicht.",
+    "Status: shadow mode - EV-Control Pro does not steer the charger yet, this is only a calculation.": "Status: Schattenmodus - EV-Control Pro steuert die Ladestation noch nicht, das ist nur eine Berechnung.",
+    "Status: the experiment is off - the car charges as always.": "Status: Das Experiment ist aus - das Auto lädt wie immer.",
+    "the experiment is off": "das Experiment ist aus",
+    "Batterijplan Pro is not found": "Batterijplan Pro wurde nicht gefunden",
+    "Batterijplan Pro shares no value yet": "Batterijplan Pro teilt noch keinen Wert",
+    "the value of Batterijplan Pro is not current": "der Wert von Batterijplan Pro ist nicht aktuell",
+    "the value of Batterijplan Pro is not healthy": "der Wert von Batterijplan Pro ist nicht gesund",
+    "the value of Batterijplan Pro is older than 30 minutes": "der Wert von Batterijplan Pro ist älter als 30 Minuten",
+    "too little is left, the house goes first": "es bleibt zu wenig übrig, das Haus hat Vorrang",
+    "it is not worthwhile, keeping it is better": "es lohnt sich nicht, Behalten ist besser",
+    "there is no solar forecast yet": "es gibt noch keine Solarprognose",
+    "tomorrow's sun is too low to fill it again": "die Sonne von morgen reicht nicht, um ihn wieder zu füllen",
+    "selling later earns more than the car saves": "späteres Verkaufen bringt mehr, als das Auto spart",
+    "Batterijplan Pro is waiting for the prices of the night": "Batterijplan Pro wartet auf die Preise der Nacht",
+    "the electricity price is not filled in completely": "der Strompreis ist nicht vollständig ausgefüllt",
+    "it does not fit in the charge plan": "es passt nicht in den Ladeplan",
+    "the reason is not known": "der Grund ist nicht bekannt",
+    "Car from home battery": "Auto aus Heimspeicher", "experiment": "Experiment",
+    "No data yet. Batterijplan Pro must be installed and “Connect to EMS” must be on in the settings of EV-Control Pro.":
+      "Noch keine Daten. Batterijplan Pro muss installiert sein und „Mit EMS verbinden“ muss in den Einstellungen von EV-Control Pro an sein.",
+    "Free for the car": "Frei für das Auto", "Time": "Zeit", "Highest power": "Höchste Leistung", "Worthwhile above": "Lohnt sich ab",
+    "Quality": "Qualität", "Health": "Zustand", "Age": "Alter", "min": "Min.",
+    "current": "aktuell", "not current": "nicht aktuell", "healthy": "gesund", "blocked": "blockiert", "failed": "fehlgeschlagen",
+    "Reason": "Grund", "Per quarter (Batterijplan Pro)": "Pro Viertelstunde (Batterijplan Pro)", "Charge plan of EV-Control Pro": "Ladeplan von EV-Control Pro",
+    "Source": "Quelle", "grid": "Netz", "home battery": "Heimspeicher", "From the home battery": "Aus dem Heimspeicher", "From the grid": "Aus dem Netz",
+    "In use": "In Gebrauch", "Not used": "Nicht verwendet", "No charging quarters in the plan.": "Keine Ladeviertelstunden im Plan.",
+    "Something is free.": "Es ist etwas frei.", "Too little left: the house goes first.": "Zu wenig übrig: das Haus geht vor.",
+    "Not worthwhile: keeping it is better.": "Lohnt sich nicht: Behalten ist besser.", "No solar forecast: Pro releases nothing.": "Keine Solarprognose: Pro gibt nichts frei.",
+    "Selling later earns at least 2 cents per kWh more than the car saves.": "Späteres Verkaufen bringt mindestens 2 Cent pro kWh mehr, als das Auto spart.",
+    "Pro is waiting for the prices of the night.": "Pro wartet auf die Preise der Nacht.",
+    "The electricity price is not filled in completely (tax, mark-up or VAT): Pro releases nothing.": "Der Strompreis ist nicht vollständig angegeben (Steuer, Aufschlag oder MwSt.): Pro gibt nichts frei.",
+    "The experiment is off: the plan is all grid, as before.": "Das Experiment ist aus: Der Plan ist überall Netz, wie bisher.",
+    "Batterijplan Pro is not found.": "Batterijplan Pro wurde nicht gefunden.", "Batterijplan Pro shares no value yet.": "Batterijplan Pro teilt noch keinen Wert.",
+    "The value of Batterijplan Pro is not current.": "Der Wert von Batterijplan Pro ist nicht aktuell.",
+    "The health of the value of Batterijplan Pro is not ok.": "Der Zustand des Werts von Batterijplan Pro ist nicht in Ordnung.",
+    "The value of Batterijplan Pro is older than 30 minutes.": "Der Wert von Batterijplan Pro ist älter als 30 Minuten.",
+  });
   const WEEKDAYS = { en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], nl: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"], de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] };
   const MONTH_NAMES = { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     nl: ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
@@ -124,6 +216,8 @@ const boot = () => {
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
+  // 18-12-2026: "charging on sun" has one green everywhere: the house green of Batterijplan Pro (--bp-groen)
+  const SUN_GREEN = "var(--bp-groen,#66bb6a)";
   const hm = (d) => pad(d.getHours()) + ":" + pad(d.getMinutes());
   const fmtW = (v) => (Number.isFinite(v) ? Math.round(v).toLocaleString(LANG) + " W" : "—");
   const forecastKey = (setup) =>
@@ -383,7 +477,7 @@ const boot = () => {
   // Solar forecast vs actual · EV (last 12 hours, 5-minute averages from the history)
   class HescSolarChart extends HescChart {
     static getStubConfig() { return { title: "Solar forecast vs actual · EV", icon: "hesc:zon" }; }
-    _watch() { return [this.id("pv_diag"), this.id("forecast_diag"), this.id("p_start")].concat(this._cars().map((c) => c.diag)); }
+    _watch() { return [this.id("pv_diag"), this.id("forecast_diag"), this.id("p_start"), this.id("solar_series")].concat(this._cars().map((c) => c.diag)); }
     // decision 07-11-2026 22:52: one charging area per car, each in the car's own colour (the second only when it exists)
     _cars() {
       const st = (this._hass || {}).states || {}, nm = (k, d) => ((st[`text.hesc_v4_${k}_car_name`] || {}).state) || d;
@@ -399,9 +493,32 @@ const boot = () => {
         { value: fmtW(v("pv_diag")), name: tr("Solar"), color: "#F59E0B" },
         { value: fmtW(v("forecast_diag")), name: tr("Forecast"), color: "#8B5CF6" },
       ].concat(this._cars().map((c) => { const x = Number((this._hass.states[c.diag] || {}).state); return { value: fmtW(Number.isFinite(x) ? x : NaN), name: this._cars().length > 1 ? c.name : tr("EV"), color: c.col }; })));
+      // 17-12-2026: the 5-minute means come from EV-Control Pro itself (sensor.hesc_v4_solar_series, attribute reeks): no history call at every opening.
+      // Only when that sensor is not there (a mix of versions) the chart asks the history as before.
+      this._ser = this._reeks();
+      if (this._ser) { this._draw(); return; }
       const now = Date.now();
       if (!this._hist || now - this._fetched > 300000) this._fetch();
       else { this._appendLive(); this._draw(); }
+    }
+    _reeks() {
+      const s = this.st("solar_series"), r = s && s.state !== "unavailable" && s.state !== "unknown" && s.attributes && s.attributes.reeks;
+      return r && typeof r === "object" ? r : null;
+    }
+    _pts(role, id, x0, x1, sign) {
+      // the points of one line: the stored 5-minute means of EV-Control Pro, and for the bucket that is still filling the value of now
+      if (!this._ser) return this._buckets(id, x0, x1, sign);
+      const step = 300000, now = Date.now(), list = (this._ser[role] || []).filter((p) => Array.isArray(p)), map = new Map(list.map((p) => [p[0] * 1000, p[1]]));
+      const out = [];
+      for (let b = Math.ceil(x0 / step) * step; b < x1; b += step) {
+        let v = map.has(b) ? map.get(b) : undefined;
+        if (v === undefined) {
+          const live = Number(((this._hass.states[id] || {}).state));
+          v = b + step > now ? (Number.isFinite(live) && live >= 0 && live <= 50000 ? live : null) : null;  // a gap stays empty
+        } else if (v === null) v = 0;  // the series was there, this bucket had no value: zero, as before
+        out.push([Math.min(b + step / 2, now), v === null ? null : sign * v]);
+      }
+      return out;
     }
     async _fetch() {
       if (this._busy) return;
@@ -452,9 +569,9 @@ const boot = () => {
       const series = [
         // 11-11-2026: filled areas exactly as in v3 (forecast purple, sun orange, the car below the zero line); with
         // two cars each car gets its own colour, filled the same way
-        { type: "area", color: "#8B5CF6", opacity: 0.45, points: this._buckets(this.id("forecast_diag"), x0, x1, 1) },
-        { type: "area", color: "#F59E0B", opacity: 0.9, points: this._buckets(this.id("pv_diag"), x0, x1, 1) },
-      ].concat(this._cars().map((c) => ({ type: "area", color: c.col, opacity: 0.55, points: this._buckets(c.diag, x0, x1, -1) })));
+        { type: "area", color: "#8B5CF6", opacity: 0.45, points: this._pts("verwachting", this.id("forecast_diag"), x0, x1, 1) },
+        { type: "area", color: "#F59E0B", opacity: 0.9, points: this._pts("zon", this.id("pv_diag"), x0, x1, 1) },
+      ].concat(this._cars().map((c, i) => ({ type: "area", color: c.col, opacity: 0.55, points: this._pts(i ? "ev2" : "ev1", c.diag, x0, x1, -1) })));
       this._series = series;
       const thr = this.num("p_start", NaN);
       let peak = 0;
@@ -533,7 +650,7 @@ const boot = () => {
   const PRICE_SERIES = [
     { key: "price", name: "Price", color: "#cbd5e1" },
     { key: "expected", name: "Expected price", color: "#7b8494" },
-    { key: "sun", name: "Sun: start", color: "#22c55e" },
+    { key: "sun", name: "Sun: start", color: SUN_GREEN },
     { key: "hold", name: "Sun: keep charging", color: "#ff9800" },
     { key: "grid", name: "Grid plan", color: "#2563eb" },
     { key: "cheap", name: "Cheap chance", color: "#a855f7" },
@@ -642,7 +759,7 @@ const boot = () => {
           { type: "area", color: "#cbd5e1", opacity: 0.12, stroke: 2, points: s.price },
           // 3.1.0: the expected (not yet published) prices get an almost empty area, so they read differently
           { type: "area", color: "#7b8494", opacity: 0.02, stroke: 2, dash: 5, points: s.expected },
-          { type: "area", color: "#22c55e", opacity: 0.6, stroke: 0, points: s.sun },
+          { type: "area", color: SUN_GREEN, opacity: 0.6, stroke: 0, points: s.sun },
           { type: "area", color: "#ff9800", opacity: 0.6, stroke: 0, points: s.hold },
           { type: "area", color: "#2563eb", opacity: 0.85, stroke: 0, points: s.grid },
           { type: "area", color: "#a855f7", fill: "url(#hescCheap)", stroke: 0, points: s.cheap },
@@ -705,7 +822,7 @@ const boot = () => {
           chargeMin += slotMin;
           const past = isToday && end <= now;
           const left = pct(t), width = pct(end) - pct(t);
-          slots += '<div style="position:absolute;top:0;bottom:0;left:' + left + "%;width:calc(" + width + "% - 1px);background:" + (cls === "go" ? "#22c55e" : "#ff9800") +
+          slots += '<div style="position:absolute;top:0;bottom:0;left:' + left + "%;width:calc(" + width + "% - 1px);background:" + (cls === "go" ? SUN_GREEN : "#ff9800") +
             ";opacity:" + (past ? 0.35 : 1) + ';border-radius:2px;" title="' + hm(t) + "–" + hm(end) + " · " + tr(cls === "go" ? "can start" : "keeps charging") +
             " (~" + (v / 1000).toFixed(1) + " " + tr("kW forecast") + ')"></div>';
         });
@@ -786,7 +903,7 @@ const boot = () => {
           return '<div style="height:8px;border-radius:4px;background:rgba(148,163,184,.15);overflow:hidden;margin:6px 0 4px"><div style="width:' + w + '%;height:100%;display:flex">' +
             a.parts.map((x, ci) => x && t > 0 ? '<div style="width:' + ((x.sun + x.grid) / t * 100) + '%;background:' + CARS[ci].col + '"></div>' : "").join("") + "</div></div>";
         return '<div style="height:8px;border-radius:4px;background:rgba(148,163,184,.15);overflow:hidden;margin:6px 0 4px"><div style="width:' + w + '%;height:100%;display:flex">' +
-          '<div style="width:' + sp + '%;background:#22c55e"></div><div style="flex:1;background:#94a3b8"></div></div></div>'; };
+          '<div style="width:' + sp + '%;background:' + SUN_GREEN + '"></div><div style="flex:1;background:#94a3b8"></div></div></div>'; };
       const cost = (a) => a.gridCost + a.sunValue;
       const trend = (a, prev) => { if (!prev) return '<span style="color:var(--secondary-text-color)">•</span>'; const c = cost(a), p = cost(prev);
         if (p === 0 && c === 0) return '<span style="color:var(--secondary-text-color)">=</span>';
@@ -858,7 +975,7 @@ const boot = () => {
       this._body.innerHTML = '<div style="font-size:12px;color:var(--secondary-text-color);margin-bottom:6px">' + tr("Totals") + " · " + scope +
         (since ? " · " + tr("counting since") + " " + since.toLocaleDateString(LANG === "de" ? "de-DE" : "nl-NL") : "") + "</div>" +
         '<div style="display:flex;flex-wrap:wrap;gap:12px">' +
-        box(tr("Charged"), n1(tot) + " kWh", "var(--primary-text-color)") + box(tr("From sun"), n1(a.sun) + " kWh · " + pct + "%", "#22c55e") +
+        box(tr("Charged"), n1(tot) + " kWh", "var(--primary-text-color)") + box(tr("From sun"), n1(a.sun) + " kWh · " + pct + "%", SUN_GREEN) +
         box(tr("From grid"), n1(a.grid) + " kWh", "#94a3b8") + box(tr("Grid cost"), eur(a.gridCost), "var(--primary-text-color)") +
         box(tr("Solar value (feed-in)"), eur(a.sunValue), "#22c55e") + box(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh", "var(--primary-text-color)") +
         "</div>" + bar(a, tot) +
@@ -938,7 +1055,7 @@ const boot = () => {
       const how = (A.days || []).some((r) => r.length > 5 && r[5] !== null) ? ({ nl: "energiecontract (all-in)", de: "Energievertrag (Endpreis)" }[LANG] || "energy contract (all-in)")
         : allIn ? tr("price as given by the price source (all-in)") : ("(" + lc(tr("Price")) + " + " + eur(mk) + " " + tr("mark-up") + ") × " + (1 + vat / 100).toFixed(3).replace(".", DEC) + " " + tr("VAT"));
       const totalen = "<div class='tot'><div class='k'>" + esc(tr("Totals") + " · " + scope + (since ? " · " + tr("counting since") + " " + since.toLocaleDateString(LANG === "de" ? "de-DE" : LANG === "en" ? "en-GB" : "nl-NL") : "")) + "</div><div class='bxs'>" +
-        bx(tr("Charged"), n1(tot) + " kWh") + bx(tr("From sun"), n1(a.sun) + " kWh", pct + "%", "#22c55e") + bx(tr("From grid"), n1(a.grid) + " kWh", "", "#94a3b8") +
+        bx(tr("Charged"), n1(tot) + " kWh") + bx(tr("From sun"), n1(a.sun) + " kWh", pct + "%", SUN_GREEN) + bx(tr("From grid"), n1(a.grid) + " kWh", "", "#94a3b8") +
         bx(tr("Costs"), eur(cost(a)), tr("Grid") + " " + eur(a.gridCost) + " · " + lc(tr("sun")) + " " + eur(a.sunValue)) +
         bx(tr("Average"), avg.toFixed(1).replace(".", DEC) + " " + MIN + "/kWh") + "</div>" + bar(a, tot) +
         (perCar ? perCar.map((x, ci) => { const t = x.sun + x.grid; return "<div class='vt'><b style='color:" + CARS[ci].col + "'>" + esc(CARS[ci].name) + "</b> " +
@@ -1063,6 +1180,112 @@ const boot = () => {
     }
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // Experiment window "Car from home battery", the look of Batterijplan Pro's experiment window:
+  // what Batterijplan Pro releases for the car tonight (kWh, power, window, per quarter, reason, health) next to EV-Control Pro's charge plan.
+  // Only reads sensor.hesc_ems_laadplan (ems.py): with the EMS connection off there is nothing to show.
+  class HescAutoBattery extends HescBase {
+    static getStubConfig() { return {}; }
+    _watch() { return [this.id("ems_laadplan"), this.id("auto_exp"), this.id("shadow")]; }
+    getCardSize() { return 6; }
+    _render() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      const S = this._hass.states, st = S[this.id("ems_laadplan")], aan = ((S[this.id("auto_exp")] || {}).state) === "on";
+      const a = (st && st.state !== "unavailable" && st.state !== "unknown" && st.attributes) || null;
+      const num = (x, d) => (typeof x === "number" && Number.isFinite(x) ? x.toLocaleString(LANG, { minimumFractionDigits: d, maximumFractionDigits: d }) : "–");
+      const clock = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "–" : hm(d); };
+      // 18-12-2026: consecutive quarters with the same source become one block from-to (as Batterijplan Pro's plan card does)
+      const blokken = (rows, keyOf) => {
+        const out = [];
+        rows.forEach((q) => {
+          const f = new Date(q.from).getTime(), t = q.till ? new Date(q.till).getTime() : f + 900000, key = keyOf(q), last = out[out.length - 1];
+          if (last && last.key === key && last.t === f) { last.t = t; last.till = q.till || new Date(t).toISOString(); last.items.push(q); }
+          else out.push({ key, from: q.from, till: q.till || new Date(t).toISOString(), t, items: [q] });
+        });
+        return out;
+      };
+      // 18-12-2026: the words Batterijplan Pro shares (Dutch codes) are shown in the language of the page
+      const waarde = (x) => { const W = { actueel: "current", "niet-actueel": "not current", gezond: "healthy", geblokkeerd: "blocked", gefaald: "failed" }; return x ? tr(W[x] || x) : "–"; };
+      const vak = (g, o, kleur) => '<div class="b" style="border-left:3px solid ' + kleur + '"><div class="g" style="color:' + kleur + '">' + esc(g) + '</div><div class="o">' + esc(o) + "</div></div>";
+      const BAT = "#06b6d4", NET = "#94a3b8", MUTED = "var(--secondary-text-color)";
+      const css = "<style>:host{display:block}ha-card{padding:8px 12px}.k{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:2px}.tt{font-size:15px;font-weight:600;color:var(--primary-text-color)}" +
+        ".eb{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#06b6d4;border:1px solid #06b6d4;border-radius:10px;padding:1px 8px}" +
+        ".r{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}@media (min-width:560px){.r{grid-template-columns:repeat(4,1fr)}}" +
+        ".b{border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:6px 8px}.g{font-size:17px;font-weight:600}.o{font-size:12px;color:var(--primary-text-color)}" +
+        ".w{font-size:12px;color:var(--secondary-text-color);margin-top:6px}table{border-collapse:collapse;font-size:12px;margin-top:6px}" +
+        "td,th{padding:2px 14px 2px 0;text-align:left;font-weight:400;color:var(--primary-text-color)}th{color:var(--secondary-text-color);font-size:11px}" +
+        ".cols{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}@media (max-width:700px){.cols{grid-template-columns:1fr}}" +
+        ".bl{display:flex;align-items:baseline;gap:6px;font-size:12px;margin-top:4px;color:var(--primary-text-color)}.bl i{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}.bl span{color:var(--secondary-text-color)}" +
+        "details{border-top:1px solid var(--divider-color);padding-top:8px;margin-top:8px}summary{cursor:pointer;font-size:12px;list-style:none;display:flex;align-items:center;gap:8px}" +
+        "summary::-webkit-details-marker{display:none}summary::before{content:\"›\";font-size:16px;transition:transform .15s}details[open] summary::before{transform:rotate(90deg)}</style>";
+      const kop0 = '<div class="k"><span class="tt">' + esc(tr("Car from home battery")) + '</span><span class="eb">' + esc(tr("experiment")) + "</span></div>";
+      let kop = kop0;
+      if (a) {
+        // 17-12-2026: only what happens tonight, from the real values, and a status line when it only runs in shadow mode
+        const v0 = a.vrijgave && typeof a.vrijgave === "object" ? a.vrijgave : null;
+        const bat = (Array.isArray(a.kwartieren) ? a.kwartieren : []).filter((q) => q.bron === "thuisbatterij");
+        const REDEN = { experiment_uit: "the experiment is off", geen_pro: "Batterijplan Pro is not found", geen_waarde: "Batterijplan Pro shares no value yet", niet_actueel: "the value of Batterijplan Pro is not current",
+          gezondheid: "the value of Batterijplan Pro is not healthy", te_oud: "the value of Batterijplan Pro is older than 30 minutes", te_weinig: "too little is left, the house goes first",
+          niet_voordelig: "it is not worthwhile, keeping it is better", geen_zonverwachting: "there is no solar forecast yet", zon_morgen_te_laag: "tomorrow's sun is too low to fill it again",
+          verkopen_gaat_voor: "selling later earns more than the car saves", wacht_op_prijzen: "Batterijplan Pro is waiting for the prices of the night",
+          prijs_onvolledig: "the electricity price is not filled in completely", vrij: "it does not fit in the charge plan" };
+        let zin;
+        if (a.vrijgave_gebruikt && bat.length && Number(a.kwh_thuisbatterij) > 0) {
+          const van = bat.map((q) => new Date(q.from).getTime()).filter(Number.isFinite), tot = bat.map((q) => new Date(q.till || q.from).getTime()).filter(Number.isFinite);
+          const kwMax = Number(v0 && v0.vermogen_w) > 0 ? Number(v0.vermogen_w) / 1000 : Math.max(...bat.map((q) => Number(q.kw) || 0));
+          zin = tr("Tonight the car charges {kwh} kWh from the home battery ({van}-{tot}, up to {kw} kW), the rest from the grid.").replace("{kwh}", num(Number(a.kwh_thuisbatterij), 1))
+            .replace("{van}", van.length ? hm(new Date(Math.min(...van))) : "–").replace("{tot}", tot.length ? hm(new Date(Math.max(...tot))) : "–").replace("{kw}", num(kwMax, 1));
+          if (v0 && v0.prijs_grens != null && Number.isFinite(Number(v0.prijs_grens))) zin += " " + tr("That pays off because grid power is then more expensive than {prijs} ct.").replace("{prijs}", num(Number(v0.prijs_grens), 1));
+        } else {
+          const code = !aan ? "experiment_uit" : (a.reden_niet || (v0 && v0.reden) || "");
+          zin = tr("Tonight not from the home battery: {reden}. The car charges from the grid.").replace("{reden}", tr(REDEN[code] || "the reason is not known"));
+        }
+        const stat = [];
+        if (((S[this.id("shadow")] || {}).state) === "on") stat.push("Status: shadow mode - EV-Control Pro does not steer the charger yet, this is only a calculation.");
+        if (!aan) stat.push("Status: the experiment is off - the car charges as always.");
+        if (aan && v0 && v0.stand && v0.stand !== "kijken") stat.push("Status: on - Batterijplan Pro controls the home battery(ies).");
+        if (v0 && v0.stand === "kijken") stat.push("Status: shadow mode - Batterijplan Pro calculates along, but does not steer the home battery yet.");
+        kop = kop0 + '<div class="w" style="margin-top:0">' + esc(zin) + "</div>" + stat.map((t) => '<div class="w">' + esc(tr(t)) + "</div>").join("");
+      }
+      if (!a) {
+        this.shadowRoot.innerHTML = css + "<ha-card>" + kop + '<div class="w">' + esc(tr("No data yet. Batterijplan Pro must be installed and “Connect to EMS” must be on in the settings of EV-Control Pro.")) + "</div></ha-card>";
+        return;
+      }
+      const v = a.vrijgave && typeof a.vrijgave === "object" ? a.vrijgave : null;
+      let body = "";
+      if (v) {
+        const vrij = Number(v.kwh) > 0;
+        body += '<div class="r">' + vak(num(v.kwh, 2) + " kWh", tr("Free for the car"), vrij ? BAT : MUTED) + vak(clock(v.van) + " – " + clock(v.tot), tr("Time"), BAT) + "</div>";
+        body += '<div class="w"><b>' + esc(tr("Quality")) + ":</b> " + esc(waarde(v.kwaliteit)) + " · <b>" + esc(tr("Health")) + ":</b> " + esc(waarde(v.gezondheid)) + " · <b>" + esc(tr("Age")) + ":</b> " +
+          (Number.isFinite(Number(v.leeftijd_s)) ? esc(num(Math.round(Number(v.leeftijd_s) / 60), 0) + " " + tr("min")) : "–") + "</div>";
+        const pk = Array.isArray(v.per_kwartier) ? v.per_kwartier : [];
+        if (pk.length) {
+          const bl = blokken(pk, () => "");
+          body += '<div class="w"><b>' + esc(tr("Per quarter (Batterijplan Pro)")) + "</b></div><div class=\"cols\">" + bl.map((x) => '<div class="bl"><i style="background:' + BAT + '"></i><b>' + esc(clock(x.from) + "–" + clock(x.till)) + "</b> <span>" +
+            esc(num(x.items.reduce((t, q) => t + (Number(q.kwh) || 0), 0), 2) + " kWh · " + tr("Highest power") + " " + num(Math.max(...x.items.map((q) => Number(q.w) || 0)), 0) + " W") + "</span></div>").join("") + "</div>" +
+            "<details><summary>" + esc(tr("All quarters")) + "</summary><table><tr><th>" + esc(tr("Time")) + "</th><th>kWh</th><th>W</th></tr>" +
+            pk.map((q) => "<tr><td>" + esc(clock(q.from)) + "</td><td>" + esc(num(q.kwh, 2)) + "</td><td>" + esc(num(q.w, 0)) + "</td></tr>").join("") + "</table></details>";
+        }
+      } else body += '<div class="w">' + esc(tr("Batterijplan Pro shares no value yet.")) + "</div>";
+      const NIET = { experiment_uit: "The experiment is off: the plan is all grid, as before.", geen_pro: "Batterijplan Pro is not found.", geen_waarde: "Batterijplan Pro shares no value yet.",
+        niet_actueel: "The value of Batterijplan Pro is not current.", gezondheid: "The health of the value of Batterijplan Pro is not ok.", te_oud: "The value of Batterijplan Pro is older than 30 minutes." };
+      body += '<div class="w" style="margin-top:12px"><b>' + esc(tr("Charge plan of EV-Control Pro")) + "</b> · " +
+        (a.vrijgave_gebruikt ? esc(tr("In use")) : esc(tr("Not used")) + (a.reden_niet ? ": " + esc(NIET[a.reden_niet] ? tr(NIET[a.reden_niet]) : a.reden_niet) : "")) + "</div>";
+      const kw = Array.isArray(a.kwartieren) ? a.kwartieren : [];
+      if (kw.length) {
+        body += '<div class="r">' + vak(num(a.kwh_thuisbatterij, 2) + " kWh", tr("From the home battery"), BAT) + vak(num(a.kwh_net, 2) + " kWh", tr("From the grid"), NET) + "</div>" +
+          '<div class="cols">' + blokken(kw, (q) => q.bron).map((x) => '<div class="bl"><i style="background:' + (x.key === "thuisbatterij" ? BAT : NET) + '"></i><b>' + esc(clock(x.from) + "–" + clock(x.till)) + "</b> <span>" +
+            esc(tr(x.key === "thuisbatterij" ? "home battery" : "grid") + " · " + num(x.items.reduce((t, q) => t + (Number(q.kw) || 0) * 0.25, 0), 2) + " kWh · " + num(Math.max(...x.items.map((q) => Number(q.kw) || 0)), 1) + " kW") + "</span></div>").join("") + "</div>" +
+          "<details><summary>" + esc(tr("All quarters")) + "</summary><table><tr><th>" + esc(tr("Time")) + "</th><th>kW</th><th>" + esc(tr("Source")) + "</th></tr>" +
+          kw.map((q) => "<tr><td>" + esc(clock(q.from)) + '</td><td>' + esc(num(q.kw, 2)) + '</td><td style="color:' + (q.bron === "thuisbatterij" ? BAT : NET) + '">' + esc(tr(q.bron === "thuisbatterij" ? "home battery" : "grid")) + "</td></tr>").join("") + "</table></details>";
+      } else body += '<div class="w">' + esc(tr("No charging quarters in the plan.")) + "</div>";
+      this.shadowRoot.innerHTML = css + "<ha-card>" + kop + body + "</ha-card>";
+      // an opened list stays open when the card draws again
+      this._dopen = this._dopen || {};
+      this.shadowRoot.querySelectorAll("details").forEach((d, i) => { d.open = !!this._dopen[i]; d.addEventListener("toggle", () => { this._dopen[i] = d.open; }); });
+    }
+  }
+
   customElements.define("ll-strategy-dashboard-hesc", HescDashboardStrategy);
   window.customStrategies = window.customStrategies || [];
   window.customStrategies.push({ type: "hesc", strategyType: "dashboard", name: "EV-Control Pro · EV-Control Pro",
@@ -1076,19 +1299,25 @@ const boot = () => {
   customElements.define("hesc-costs", HescCosts);
   customElements.define("hesc-option-button", HescOptionButton);
   customElements.define("hesc-style", HescStyle);
+  customElements.define("hesc-auto-batterij", HescAutoBattery);
 
   // A dashboard opened while this file was still loading shows an (invisible) error card for each EV-Control Pro
   // card; Home Assistant replaces it once the card exists, but that signal is lost when the error card
-  // was not on the page yet at that moment. Ask those cards to rebuild a few times after loading.
-  const rescue = (root) => {
-    root.querySelectorAll("hui-error-card").forEach((el) => {
-      let cfg = "";
-      try { cfg = JSON.stringify(el._config || el.config || {}); } catch (e) { /* ignore */ }
-      if (/\bhesc-[a-z-]+/.test(cfg)) el.dispatchEvent(new Event("ll-rebuild", { bubbles: true, composed: true }));
-    });
-    root.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) rescue(el.shadowRoot); });
-  };
-  [300, 1000, 2500, 5000, 10000].forEach((ms) => setTimeout(() => rescue(document), ms));
+  // was not on the page yet at that moment. Ask those cards to rebuild for up to 60 seconds after loading (17-12-2026: was 10 seconds;
+  // once per page for all EV-Control Pro files, also panel.js and the tile card).
+  if (!window.__hescRescue) {
+    window.__hescRescue = true;
+    const rescue = (root) => {
+      root.querySelectorAll("hui-error-card").forEach((el) => {
+        let cfg = "";
+        try { cfg = JSON.stringify(el._config || el.config || {}); } catch (e) { /* ignore */ }
+        const m = /"type":"custom:(hesc-[a-z0-9-]+)"/.exec(cfg);
+        if (m ? !!customElements.get(m[1]) : /\bhesc-[a-z-]+/.test(cfg)) el.dispatchEvent(new Event("ll-rebuild", { bubbles: true, composed: true }));
+      });
+      root.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) rescue(el.shadowRoot); });
+    };
+    [300, 1000, 2500, 5000, 10000, 15000, 20000, 30000, 40000, 50000, 60000].forEach((ms) => setTimeout(() => rescue(document), ms));
+  }
 
   window.customCards = window.customCards || [];
   [

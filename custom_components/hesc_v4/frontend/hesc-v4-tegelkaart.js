@@ -3742,3 +3742,21 @@
   if (!customElements.get('hesc-v4t-card')) customElements.define('hesc-v4t-card', BatterijplanProCard);
   window.customCards = window.customCards || [];
 })();
+
+// 17-12-2026: the "Configuration error" after a restart. A dashboard that is built while the cards are still loading shows an error card
+// for each EV-Control Pro card, and Home Assistant does not always replace it. Every EV-Control Pro file asks those cards to build again,
+// for up to 60 seconds, until they are there (once per page, whichever file comes first).
+(function () {
+  if (window.__hescRescue) return;
+  window.__hescRescue = true;
+  var rescue = function (root) {
+    root.querySelectorAll("hui-error-card").forEach(function (el) {
+      var cfg = "";
+      try { cfg = JSON.stringify(el._config || el.config || {}); } catch (e) { /* ignore */ }
+      var m = /"type":"custom:(hesc-[a-z0-9-]+)"/.exec(cfg);
+      if (m ? !!customElements.get(m[1]) : /\bhesc-[a-z-]+/.test(cfg)) el.dispatchEvent(new Event("ll-rebuild", { bubbles: true, composed: true }));
+    });
+    root.querySelectorAll("*").forEach(function (el) { if (el.shadowRoot) rescue(el.shadowRoot); });
+  };
+  [300, 1000, 2500, 5000, 10000, 15000, 20000, 30000, 40000, 50000, 60000].forEach(function (ms) { setTimeout(function () { rescue(document); }, ms); });
+})();
