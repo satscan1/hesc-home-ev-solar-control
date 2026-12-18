@@ -1,5 +1,39 @@
 # Changelog
 
+## EV-Control Pro 5.0.1 – "No Stress" · 18-12-2026
+
+*Smart EV Charging Management*
+
+### English
+- **New experiment: the car charges at night from the home battery.** With Batterijplan Pro 1.1.0, EV-Control Pro plans the car in the quarters where Batterijplan Pro frees room in the home battery; the rest still comes from the grid. The experiment is off by default: switch it on in Settings › Expert › Experiments. The new button "Car from home battery" (top right) shows what happens tonight, with the free energy, the time, the power and the price limit, and the quarters as blocks. It only works with "Connect to EMS" on.
+- **The solar chart opens faster.** EV-Control Pro now keeps the sun, the forecast and the car per 5 minutes itself, so the chart no longer asks the history every time it opens. After a restart the gaps are filled once from the history.
+- **Paused at once when you plug in.** When no plan runs, there is no solar release and "Charge now" is off, EV-Control Pro pauses the charger right after you plug in, before the Wallbox can start by itself at 8–11 kW.
+- **No "Configuration error" after a restart.** The button row, the planning card and the settings tiles now try again for up to 60 seconds until the cards are loaded, so you no longer have to reload the page.
+- **Charging on sun is green in the solar forecast and the cost tiles.**
+- **The report is fully in Dutch and German.** State, reason, last action, advice, sessions and events are now translated, and numbers use the local notation (1.450 W). The short text for a bug report stays English on purpose, with one line above it that says so.
+- **The note under the report names Batterijplan Pro.** It now explains that EV-Control Pro shares the charge plan with Batterijplan Pro (Pro steers the home battery, EV-Control Pro only the charger) and that with HPVC it only switches the on/off switch.
+- **The window "Car from home battery" speaks your language.** The words after "Quality" and "Health" (current, healthy, blocked…) were Dutch in English and German; they are translated now.
+
+### Nederlands
+- **Nieuw experiment: de auto laadt 's nachts uit de thuisbatterij.** Met Batterijplan Pro 1.1.0 plant EV-Control Pro de auto in de kwartieren waarin Batterijplan Pro ruimte in de thuisbatterij vrijgeeft; de rest komt nog steeds van het net. Het experiment staat standaard uit: zet het aan in Instellingen › Expert › Experimenten. De nieuwe knop "Auto uit thuisbatterij" (rechtsboven) laat zien wat er vannacht gebeurt, met de vrije energie, de tijd, het vermogen en de prijsgrens, en de kwartieren als blokken. Het werkt alleen met "Aansluiten op EMS" aan.
+- **De zongrafiek opent sneller.** EV-Control Pro houdt de zon, de verwachting en de auto nu zelf per 5 minuten bij, zodat de grafiek de geschiedenis niet meer bij elke opening opvraagt. Na een herstart worden de gaten één keer uit de geschiedenis gevuld.
+- **Meteen gepauzeerd bij inpluggen.** Als er geen plan loopt, geen zonvrijgave is en "Nu laden" uit staat, pauzeert EV-Control Pro de laadpaal direct na het inpluggen, voordat de Wallbox zelf met 8–11 kW kan beginnen.
+- **Geen "Configuratiefout" meer na een herstart.** De knoppenrij, de planningskaart en de instellingentegels proberen het nu tot 60 seconden opnieuw tot de kaarten geladen zijn, zodat je de pagina niet meer hoeft te verversen.
+- **Laden op zon is groen in de zonverwachting en de kostentegels.**
+- **Het rapport is volledig in het Nederlands en Duits.** Stand, reden, laatste actie, advies, sessies en gebeurtenissen zijn nu vertaald, en getallen gebruiken de plaatselijke notatie (1.450 W). De korte tekst voor een bugmelding blijft bewust Engels, met een regel erboven die dat zegt.
+- **De tekst onder het rapport noemt Batterijplan Pro.** Er staat nu dat EV-Control Pro het laadplan deelt met Batterijplan Pro (Pro stuurt de thuisbatterij, EV-Control Pro alleen de laadpaal) en dat het bij HPVC alleen de aan/uit-schakelaar schakelt.
+- **Het venster "Auto uit thuisbatterij" spreekt je taal.** De woorden achter "Kwaliteit" en "Gezondheid" (actueel, gezond, geblokkeerd…) stonden in het Engels en Duits nog in het Nederlands; ze zijn nu vertaald.
+
+### Deutsch
+- **Neues Experiment: Das Auto lädt nachts aus dem Heimspeicher.** Mit Batterijplan Pro 1.1.0 plant EV-Control Pro das Auto in die Viertelstunden ein, in denen Batterijplan Pro Platz im Heimspeicher freigibt; der Rest kommt weiter aus dem Netz. Das Experiment ist standardmäßig aus: einschalten unter Einstellungen › Expert › Experimente. Die neue Schaltfläche „Auto aus Heimspeicher“ (oben rechts) zeigt, was heute Nacht passiert, mit der freien Energie, der Zeit, der Leistung und der Preisgrenze, und die Viertelstunden als Blöcke. Es funktioniert nur mit „Mit EMS verbinden“ an.
+- **Die Solargrafik öffnet schneller.** EV-Control Pro führt Sonne, Prognose und Auto jetzt selbst im 5-Minuten-Takt, sodass die Grafik nicht mehr bei jedem Öffnen den Verlauf abfragt. Nach einem Neustart werden die Lücken einmal aus dem Verlauf gefüllt.
+- **Sofort pausiert beim Einstecken.** Läuft kein Plan, gibt es keine Solarfreigabe und ist „Jetzt laden“ aus, pausiert EV-Control Pro die Wallbox direkt nach dem Einstecken, bevor sie von selbst mit 8–11 kW starten kann.
+- **Kein „Konfigurationsfehler“ mehr nach einem Neustart.** Die Schaltflächenleiste, die Planungskarte und die Einstellungskacheln versuchen es jetzt bis zu 60 Sekunden lang erneut, bis die Karten geladen sind, sodass du die Seite nicht mehr neu laden musst.
+- **Laden mit Sonne ist grün in der Solarprognose und den Kostenkacheln.**
+- **Der Bericht ist vollständig auf Niederländisch und Deutsch.** Zustand, Grund, letzte Aktion, Empfehlung, Sitzungen und Ereignisse sind jetzt übersetzt, und Zahlen verwenden die lokale Schreibweise (1.450 W). Der kurze Text für eine Fehlermeldung bleibt absichtlich Englisch, mit einer Zeile darüber, die das sagt.
+- **Der Hinweis unter dem Bericht nennt Batterijplan Pro.** Er erklärt jetzt, dass EV-Control Pro den Ladeplan mit Batterijplan Pro teilt (Pro steuert den Heimspeicher, EV-Control Pro nur die Wallbox) und dass es bei HPVC nur den An/Aus-Schalter schaltet.
+- **Das Fenster „Auto aus Heimspeicher“ spricht deine Sprache.** Die Wörter hinter „Zustand“ und „Qualität“ (aktuell, gesund, blockiert …) waren in Englisch und Deutsch noch Niederländisch; sie sind jetzt übersetzt.
+
 ## EV-Control Pro 5.0.0 – "No Stress" · 15-12-2026
 
 *Smart EV Charging Management*

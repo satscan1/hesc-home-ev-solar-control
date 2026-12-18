@@ -34,6 +34,7 @@ The amounts in the picture are sample figures.
 8. **Chart**: electricity price, each car's battery and the solar forecast, from now until tomorrow.
 9. **Bar below the chart**: per quarter when each car charges, from the grid or on sun.
 10. **Coming week**: per car the departure time and desired charge level per day.
+11. **Car from home battery** (experiment, blue border): what Batterijplan Pro releases from the home battery for the car tonight, and when the car charges from it. Off by default; switch it on in Settings › Expert › Experiments.
 
 ## Contents
 

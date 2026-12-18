@@ -34,6 +34,7 @@ De bedragen op de plaat zijn voorbeeldcijfers.
 8. **Grafiek**: stroomprijs, accu van elke auto en de zonverwachting, van nu tot morgen.
 9. **Balk onder de grafiek**: per kwartier wanneer elke auto laadt, van het net of op zon.
 10. **Komende week**: per auto de vertrektijd en het gewenste laadniveau per dag.
+11. **Auto uit thuisbatterij** (experiment, blauwe rand): wat Batterijplan Pro vannacht voor de auto uit de thuisbatterij vrijgeeft, en wanneer de auto daaruit laadt. Standaard uit; aanzetten in Instellingen › Expert › Experimenten.
 
 ## Inhoud
 

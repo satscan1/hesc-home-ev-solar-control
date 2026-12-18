@@ -34,6 +34,7 @@ Die Beträge im Bild sind Beispielzahlen.
 8. **Diagramm**: Strompreis, Akku jedes Autos und die Solarprognose, von jetzt bis morgen.
 9. **Balken unter dem Diagramm**: pro Viertelstunde, wann jedes Auto lädt, aus dem Netz oder mit Sonne.
 10. **Kommende Woche**: pro Auto die Abfahrtszeit und der gewünschte Ladestand pro Tag.
+11. **Auto aus Heimspeicher** (Experiment, blauer Rand): was Batterijplan Pro heute Nacht aus dem Heimspeicher für das Auto freigibt und wann das Auto daraus lädt. Standardmäßig aus; einschalten unter Einstellungen › Experte › Experimente.
 
 ## Inhalt
 
